@@ -26,8 +26,7 @@ export function PathHeader({ p }: { p: Progress }) {
     <PageHeader en="Course path" ar="المسار" detail={[
       tn('{n} unit', '{n} units', units.length),
       t('{n} of {m} lessons done', { n: p.done.size, m: courseOrder.length }),
-      <span lang="ar" className="text-secondary">{RIWAYAH}</span>,
-    ]} />
+    ]} place={RIWAYAH} />
   )
 }
 
@@ -46,8 +45,8 @@ export function PathTabs({ value }: { value: 'plan' | 'progress' }) {
 /** A quiet notice (tip, install, backup) with an optional action and a dismiss ✕. */
 export function Note({ children, action, onDismiss, icon = 'info' }: { children: ReactNode; action?: ReactNode; onDismiss?: () => void; icon?: string }) {
   return (
-    <div role="note" className="flex flex-wrap items-center gap-x-space-sm rounded-card border border-outline-variant bg-surface-container-low py-space-xs ps-space-md pe-space-xs">
-      <Icon name={icon} size={20} className="shrink-0 text-secondary" />
+    <div role="note" className="flex flex-wrap items-center gap-x-space-sm rounded-card border border-outline-variant bg-surface-container py-space-xs ps-space-md pe-space-xs">
+      <Icon name={icon} size={20} className="shrink-0 text-primary" />
       <p className="min-w-0 flex-1 basis-48 py-space-sm text-body-md text-on-surface">{children}</p>
       <span className="ms-auto flex items-center">
         {action}
@@ -101,7 +100,7 @@ export function LevelChip({ level, detail }: { level: Level; detail?: string }) 
   const l = LEVEL[level]
   return (
     <Chip tone={l.tone} icon={l.icon} fill={level === 'strong' || level === 'known'}>
-      {l.label}{detail && <><Sep className="mx-0.5" /><span className="opacity-80">{detail}</span></>}
+      {l.label}{detail && <span className="opacity-80"> ({detail})</span>}{/* brackets: a dot next to the Arabic zero (٠, itself a dot) read as two zeros */}
     </Chip>
   )
 }

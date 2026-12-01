@@ -52,16 +52,21 @@ class _Ext extends StatelessWidget {
         onTap: () => _open(url),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 4,
-            children: [
-              Text(
-                text,
-                style: (style ?? context.type.bodyLg).weight(600).copyWith(color: c.primary, decoration: TextDecoration.underline, decorationColor: c.primary),
-              ),
-              Icon(Icons.open_in_new, size: 16, color: c.primary),
-            ],
+          // the icon rides the title's last line (a Wrap dropped it onto a line of its own)
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: text),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: Icon(Icons.open_in_new, size: 16, color: c.primary),
+                  ),
+                ),
+              ],
+            ),
+            style: (style ?? context.type.bodyLg).weight(600).copyWith(color: c.primary, decoration: TextDecoration.underline, decorationColor: c.primary),
           ),
         ),
       ),
@@ -143,7 +148,7 @@ class Resources extends StatelessWidget {
                                               width: 44,
                                               height: 44,
                                               child: Center(
-                                                child: Text(arDigits(i + 1), style: ty.arabicBody.weight(600).copyWith(color: c.primary)),
+                                                child: Text(digits(i + 1), style: ty.bodyMd.weight(600).copyWith(color: c.primary)),
                                               ),
                                             ),
                                           ),
@@ -275,7 +280,7 @@ class Basics extends StatelessWidget {
                         width: 44,
                         height: 44,
                         margin: const EdgeInsetsDirectional.only(top: 6),
-                        decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+                        decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
                         child: Icon(iconOf(b['icon']), size: 22, color: c.primary),
                       ),
                       PositionedDirectional(
@@ -353,7 +358,7 @@ class Guide extends StatelessWidget {
           children: [
             TextSpan(text: '${t(b['lead'])} '),
             for (final (i, l) in (b['levels'] as List).cast<String>().indexed) ...[
-              if (i > 0) const TextSpan(text: ', '),
+              if (i > 0) TextSpan(text: isAr ? '\u060c ' : ', '),
               TextSpan(
                 text: t(l),
                 style: const TextStyle(fontWeight: FontWeight.w700),

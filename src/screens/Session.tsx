@@ -166,7 +166,7 @@ function InClass({ d, s, index }: { d: UserData; s: SessionT; index: number }) {
 
       {p && (
         <Panel aria-label={t('Passage')} className="gap-space-sm">
-          <h2 className="font-naskh text-[24px] leading-[1.6] font-bold" lang="ar">{refLabel(p.from, p.to)}</h2>
+          <h2 className="text-naskh-24 leading-[1.6] font-bold" lang="ar">{refLabel(p.from, p.to)}</h2>
           {loading && <Skeleton verse lines={3} label={t('Loading the text…')} />}
           {error && <p className="text-on-surface-variant">{error} {t('You can still log a correction on the whole ayah after reconnecting.')}</p>}
           {ayahs && (
@@ -304,7 +304,7 @@ function CorrectionSheet({ target, verse, d, onClose, onSave }: {
           <button key={sv} type="button" aria-pressed={severity === sv} onClick={() => setSeverity(sv)}
             className={cn('flex min-h-20 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control border p-space-sm text-center transition-colors',
               severity === sv ? 'border-2 border-primary bg-primary-container text-on-primary-container' : 'border-outline-variant hover:bg-surface-container')}>
-            <b lang="ar" className="font-naskh text-[22px] leading-snug">{sv === 'jali' ? 'جلي' : 'خفي'}</b>
+            <b lang="ar" className="text-naskh-22 leading-snug">{sv === 'jali' ? 'جلي' : 'خفي'}</b>
             <small className="text-caption text-on-surface-variant">{sv === 'jali' ? t('clear error: a letter or vowel') : t('fine detail of a rule')}</small>
           </button>
         ))}

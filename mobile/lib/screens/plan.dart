@@ -40,8 +40,7 @@ class _PlanState extends State<Plan> {
       PageHeader(en: 'Course path', ar: '\u0627\u0644\u0645\u0633\u0627\u0631', detail: [
         tn('{n} unit', '{n} units', units.length),
         t('{n} of {m} lessons done', {'n': p.done.length, 'm': total}),
-        riwayah,
-      ], secondaryDetail: const {2}),
+      ], place: riwayah),
       Segmented<String>(
         value: 'plan',
         onChanged: (v) => v == 'progress' ? go(context, 'progress') : null,
@@ -100,7 +99,7 @@ class _PlanState extends State<Plan> {
                         style: ty.label.weight(600).copyWith(color: locked ? c.outline : c.secondary, letterSpacing: isAr ? 0 : 1)),
                     Text(u.nameAr,
                         textDirection: TextDirection.rtl,
-                        style: TextStyle(fontFamily: Fonts.naskh, fontSize: 18, height: 1.6, color: locked ? c.onSurfaceVariant : c.onSurface).weight(600)),
+                        style: context.type.naskh(18).copyWith(height: 1.6, color: locked ? c.onSurfaceVariant : c.onSurface).weight(600)),
                     if (!isAr) Text(u.nameEn, style: ty.bodyMd.weight(500).copyWith(color: c.onSurfaceVariant)),
                     Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
                       if (u.lessonIds.isNotEmpty)

@@ -128,9 +128,9 @@ class Note extends StatelessWidget {
     final c = context.c;
     return Container(
       padding: const EdgeInsetsDirectional.only(start: Space.md, end: Space.xs, top: Space.xs, bottom: Space.xs),
-      decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: c.outlineVariant)),
+      decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: c.outlineVariant)),
       child: Row(spacing: Space.sm, children: [
-        Icon(icon, size: 20, color: c.secondary),
+        Icon(icon, size: 20, color: c.primary),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: Space.sm),
@@ -301,7 +301,7 @@ class LessonRow extends StatelessWidget {
                     Wrap(spacing: Space.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
                       Text(ar,
                           textDirection: TextDirection.rtl,
-                          style: TextStyle(fontFamily: Fonts.sansArabic, fontSize: 18, height: 1.6, color: st == RowState.locked ? c.onSurfaceVariant : text)
+                          style: ty.arabicBodyLg.copyWith(height: 1.6, color: st == RowState.locked ? c.onSurfaceVariant : text)
                               .weight(next ? 600 : 400)),
                       if (en.isNotEmpty) Text(en, style: ty.bodyMd.weight(500).copyWith(color: st == RowState.locked ? c.onSurfaceVariant : text)),
                     ]),

@@ -1,4 +1,4 @@
-import { Fragment, type HTMLAttributes, type ReactNode } from 'react'
+import { type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { digits, isAr } from '@/i18n'
 import { Icon } from '@/components/ui/icon'
@@ -59,11 +59,11 @@ export function Divider({ className }: { className?: string }) {
 /**
  * Page title (docs/13 "Page header"): ornament ۞, the title (English · Arabic in the English UI, Arabic only in the
  * Arabic UI), a detail line of real facts (items joined by Sep), and the gold divider. Centred on phones; from lg it
- * sits at the start with `actions` at the end. `stacked`: the Arabic is the title and the English a gloss under it
+ * sits at the start with `actions` at the end. `place`: a gold line under the facts (the riwayah). `stacked`: the Arabic is the title and the English a gloss under it
  * (lessons). `eyebrow` and `actions` share the top row on phones. `plain`: no ornament and no divider (lesson steps).
  */
-export function PageHeader({ en, ar, eyebrow, detail, actions, stacked, plain, className }: {
-  en: string; ar?: string; eyebrow?: ReactNode; detail?: ReactNode[]; actions?: ReactNode; stacked?: boolean; plain?: boolean; className?: string
+export function PageHeader({ en, ar, eyebrow, detail, place, actions, stacked, plain, className }: {
+  en: string; ar?: string; eyebrow?: ReactNode; detail?: ReactNode[]; place?: ReactNode; actions?: ReactNode; stacked?: boolean; plain?: boolean; className?: string
 }) {
   const items = (detail ?? []).filter((x) => x != null && x !== false && x !== '')
   return (
@@ -75,7 +75,7 @@ export function PageHeader({ en, ar, eyebrow, detail, actions, stacked, plain, c
             {actions && <div className="flex shrink-0 items-center gap-space-xs lg:hidden">{actions}</div>}
           </div>
         )}
-        {!eyebrow && !plain && <span aria-hidden lang="ar" className="font-quran text-[22px] leading-none text-gold lg:hidden">۞</span>}
+        {!eyebrow && !plain && <span aria-hidden lang="ar" className="text-ornament text-gold lg:hidden">۞</span>}
         {stacked ? (
           <>
             <h1 lang="ar" className="text-arabic-headline text-on-surface">{ar ?? en}</h1>
@@ -88,16 +88,18 @@ export function PageHeader({ en, ar, eyebrow, detail, actions, stacked, plain, c
             ) : (
               <>
                 <span className="text-headline-lg text-on-surface">{en}</span>
-                {ar && <><Sep className="mx-0 self-center" /><span lang="ar" dir="rtl" className="font-naskh text-[22px] leading-[1.4] font-semibold text-primary sm:text-[26px]">{ar}</span></>}
+                {ar && <><Sep className="mx-0 self-center" /><span lang="ar" dir="rtl" className="text-naskh-22 leading-[1.4] font-semibold text-primary sm:text-naskh-26">{ar}</span></>}
               </>
             )}
           </h1>
         )}
         {items.length > 0 && (
           <p className="flex flex-wrap items-center justify-center text-body-md text-on-surface-variant lg:justify-start">
-            {items.map((x, i) => <Fragment key={i}>{i > 0 && <Sep />}<span>{x}</span></Fragment>)}
+            {items.map((x, i) => <span key={i} className="whitespace-nowrap">{i > 0 && <Sep />}{x}</span>)}{/* Sep + item never part: a line never ends on a bullet */}
           </p>
         )}
+        {/* the place (riwayah) on its own line, in gold: it is not one more fact, and a wrap put a bullet before it */}
+        {place && <p lang="ar" className="text-body-md text-secondary">{place}</p>}
         {!plain && <Divider className="mt-1.5 lg:hidden" />}
       </div>
       {actions && <div className="hidden shrink-0 items-center gap-space-xs lg:flex">{actions}</div>}

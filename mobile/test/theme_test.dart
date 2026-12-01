@@ -3,17 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tajweed/ui/theme.dart';
 
 void main() {
-  test('tokens carry the docs/18 contrast values (generated from app.css)', () {
-    expect(AppColors.light.onSurfaceVariant, const Color(0xff4f4942));
-    expect(AppColors.light.outline, const Color(0xff686157));
-    expect(AppColors.light.gold, const Color(0xff94702a));
-    expect(AppColors.light.error, const Color(0xffb23232));
-    expect(AppColors.light.success, const Color(0xff176f3b));
-    expect(AppColors.dark.surfaceContainerLow, const Color(0xff292724));
-    expect(AppColors.dark.surfaceContainerLowest, const Color(0xff1f1e1b));
-    expect(AppColors.dark.outlineVariant, const Color(0xff45413a));
-    expect(AppColors.dark.primary, const Color(0xff5fd3c2));
-    expect(AppColors.dark.primaryFill, const Color(0xff23756a));
+  test('tokens carry the shared palette (scripts/palette.mjs, as Muqim; generated from app.css)', () {
+    expect(AppColors.light.onSurfaceVariant, const Color(0xff4a4740));
+    expect(AppColors.light.outline, const Color(0xff625e57));
+    expect(AppColors.light.gold, const Color(0xff957200));
+    expect(AppColors.light.error, const Color(0xffa62c37));
+    expect(AppColors.light.success, const Color(0xff366a35));
+    expect(AppColors.dark.surfaceContainerLow, const Color(0xff222019));
+    expect(AppColors.dark.surfaceContainerLowest, const Color(0xff1e1c16));
+    expect(AppColors.dark.outlineVariant, const Color(0xff3f3b35));
+    expect(AppColors.dark.primary, const Color(0xff62c6bf));
+    expect(AppColors.dark.primaryFill, const Color(0xff26695f));
     expect(Radii.control, 14);
     expect(Radii.card, 18);
     expect(Space.target, 48);

@@ -1,241 +1,419 @@
 ---
 name: Sand & Ink
 colors:
-  surface: '#fff8f3'
-  surface-dim: '#dfd9d4'
-  surface-bright: '#fff8f3'
+  background: '#f8f3eb'
+  surface: '#f8f3eb'
   surface-container-lowest: '#ffffff'
-  surface-container-low: '#f9f2ed'
-  surface-container: '#f3ede7'
-  surface-container-high: '#ede7e2'
-  surface-container-highest: '#e7e1dc'
-  on-surface: '#1d1b18'
-  on-surface-variant: '#3f4947'
-  inverse-surface: '#32302d'
-  inverse-on-surface: '#f6f0ea'
-  outline: '#6f7977'
-  outline-variant: '#bec9c6'
-  surface-tint: '#216962'
-  primary: '#00453f'
+  surface-container-low: '#f2eee5'
+  surface-container: '#ece8df'
+  surface-container-high: '#e7e2da'
+  surface-container-highest: '#dedad1'
+  on-surface: '#1e1c16'
+  on-surface-variant: '#4a4740'
+  outline: '#625e57'
+  outline-variant: '#dedad1'
+  inverse-surface: '#34302a'
+  inverse-on-surface: '#f5f1e8'
+  primary: '#004f46'
+  primary-fill: '#004f46'
+  primary-hover: '#00433c'
   on-primary: '#ffffff'
-  primary-container: '#115e57'
-  on-primary-container: '#91d5cc'
-  inverse-primary: '#8fd3ca'
-  secondary: '#7c5802'
+  primary-container: '#daf4ee'
+  on-primary-container: '#004f46'
+  secondary: '#765b06'
+  gold: '#957200'
   on-secondary: '#ffffff'
-  secondary-container: '#fecd73'
-  on-secondary-container: '#785500'
-  tertiary: '#00453e'
-  on-tertiary: '#ffffff'
-  tertiary-container: '#005f55'
-  on-tertiary-container: '#86d7ca'
-  error: '#ba1a1a'
+  secondary-container: '#fde09a'
+  on-secondary-container: '#4c3901'
+  focus-ink: '#004f46'
+  focus-bg: '#daf4ee'
+  error: '#a62c37'
   on-error: '#ffffff'
-  error-container: '#ffdad6'
-  on-error-container: '#93000a'
-  primary-fixed: '#abefe6'
-  primary-fixed-dim: '#8fd3ca'
-  on-primary-fixed: '#00201d'
-  on-primary-fixed-variant: '#00504a'
-  secondary-fixed: '#ffdea7'
-  secondary-fixed-dim: '#efbf67'
-  on-secondary-fixed: '#271900'
-  on-secondary-fixed-variant: '#5e4200'
-  tertiary-fixed: '#9ff2e3'
-  tertiary-fixed-dim: '#84d5c7'
-  on-tertiary-fixed: '#00201c'
-  on-tertiary-fixed-variant: '#005048'
-  background: '#fff8f3'
-  on-background: '#1d1b18'
-  surface-variant: '#e7e1dc'
+  error-container: '#ffe9e8'
+  on-error-container: '#7d021b'
+  success: '#366a35'
+  on-success: '#ffffff'
+  success-container: '#ddf4dc'
+  on-success-container: '#0f4512'
+  dark-background: '#16130d'
+  dark-surface: '#16130d'
+  dark-surface-container-lowest: '#1e1c16'
+  dark-surface-container-low: '#222019'
+  dark-surface-container: '#2d2a23'
+  dark-surface-container-high: '#38352e'
+  dark-surface-container-highest: '#3f3b35'
+  dark-on-surface: '#ece8df'
+  dark-on-surface-variant: '#cac7be'
+  dark-outline: '#aeaba3'
+  dark-outline-variant: '#3f3b35'
+  dark-inverse-surface: '#e7e2da'
+  dark-inverse-on-surface: '#34302a'
+  dark-primary: '#62c6bf'
+  dark-primary-fill: '#26695f'
+  dark-primary-hover: '#418177'
+  dark-on-primary: '#ffffff'
+  dark-primary-container: '#013831'
+  dark-on-primary-container: '#62c6bf'
+  dark-secondary: '#e2b540'
+  dark-gold: '#e2b540'
+  dark-on-secondary: '#251a00'
+  dark-secondary-container: '#4c3901'
+  dark-on-secondary-container: '#fde09a'
+  dark-focus-ink: '#62c6bf'
+  dark-focus-bg: '#013831'
+  dark-error: '#ffb3b2'
+  dark-on-error: '#680014'
+  dark-error-container: '#8e1024'
+  dark-on-error-container: '#ffdad9'
+  dark-success: '#9dd59a'
+  dark-on-success: '#003904'
+  dark-success-container: '#354c34'
+  dark-on-success-container: '#b8f0b5'
 typography:
-  quran-display:
-    fontFamily: Amiri Quran
-    fontSize: 36px
-    fontWeight: '400'
-    lineHeight: 72px
-  quran-display-mobile:
-    fontFamily: Amiri Quran
-    fontSize: 28px
-    fontWeight: '400'
-    lineHeight: 58px
-  arabic-headline-lg:
-    fontFamily: Noto Naskh Arabic
-    fontSize: 28px
-    fontWeight: '700'
-    lineHeight: 42px
-  arabic-headline-md:
-    fontFamily: Noto Naskh Arabic
-    fontSize: 22px
-    fontWeight: '600'
-    lineHeight: 34px
-  arabic-body:
-    fontFamily: Noto Sans Arabic
-    fontSize: 16px
-    fontWeight: '400'
-    lineHeight: 28px
-  arabic-label:
-    fontFamily: Noto Sans Arabic
-    fontSize: 13px
-    fontWeight: '500'
-    lineHeight: 20px
-  headline-lg:
+  caption:
     fontFamily: Inter
-    fontSize: 30px
-    fontWeight: '600'
-    lineHeight: 38px
-  headline-lg-mobile:
-    fontFamily: Inter
-    fontSize: 24px
-    fontWeight: '600'
-    lineHeight: 32px
-  headline-md:
-    fontFamily: Inter
-    fontSize: 20px
-    fontWeight: '600'
-    lineHeight: 28px
-  body-lg:
-    fontFamily: Inter
-    fontSize: 16px
+    fontSize: 11px
     fontWeight: '400'
-    lineHeight: 26px
-  body-md:
-    fontFamily: Inter
-    fontSize: 14px
-    fontWeight: '400'
-    lineHeight: 22px
+    lineHeight: 16px
   label-md:
     fontFamily: Inter
     fontSize: 12px
     fontWeight: '500'
     lineHeight: 18px
     letterSpacing: 0.02em
-  caption:
+  body-md:
     fontFamily: Inter
-    fontSize: 11px
+    fontSize: 14px
     fontWeight: '400'
-    lineHeight: 16px
+    lineHeight: 22px
+  body-lg:
+    fontFamily: Inter
+    fontSize: 16px
+    fontWeight: '400'
+    lineHeight: 26px
+  headline-md:
+    fontFamily: Inter
+    fontSize: 20px
+    fontWeight: '600'
+    lineHeight: 28px
+    letterSpacing: -0.01em
+  headline-lg-mobile:
+    fontFamily: Inter
+    fontSize: 24px
+    fontWeight: '600'
+    lineHeight: 32px
+    letterSpacing: -0.02em
+  headline-lg:
+    fontFamily: Inter
+    fontSize: 30px
+    fontWeight: '600'
+    lineHeight: 38px
+    letterSpacing: -0.02em
+  arabic-caption:
+    fontFamily: Noto Sans Arabic
+    fontSize: 14px
+    fontWeight: '400'
+    lineHeight: 20px
+  arabic-label:
+    fontFamily: Noto Sans Arabic
+    fontSize: 14px
+    fontWeight: '500'
+    lineHeight: 22px
+  arabic-body:
+    fontFamily: Noto Sans Arabic
+    fontSize: 16px
+    fontWeight: '400'
+    lineHeight: 28px
+  arabic-body-lg:
+    fontFamily: Noto Sans Arabic
+    fontSize: 18px
+    fontWeight: '400'
+    lineHeight: 30px
+  arabic-headline-md:
+    fontFamily: Noto Sans Arabic
+    fontSize: 20px
+    fontWeight: '600'
+    lineHeight: 32px
+  arabic-headline-lg:
+    fontFamily: Noto Sans Arabic
+    fontSize: 24px
+    fontWeight: '600'
+    lineHeight: 38px
+  arabic-title:
+    fontFamily: Noto Naskh Arabic
+    fontSize: 22px
+    fontWeight: '700'
+    lineHeight: 34px
+  arabic-title-lg:
+    fontFamily: Noto Naskh Arabic
+    fontSize: 28px
+    fontWeight: '700'
+    lineHeight: 42px
+  quran-display-mobile:
+    fontFamily: Amiri Quran
+    fontSize: 28px
+    fontWeight: '400'
+    lineHeight: 58px
+  quran-display:
+    fontFamily: Amiri Quran
+    fontSize: 36px
+    fontWeight: '400'
+    lineHeight: 74px
 rounded:
-  sm: 0.25rem
-  DEFAULT: 0.5rem
-  md: 0.75rem
-  lg: 1rem
-  xl: 1.5rem
+  fine: 4px
+  segment: 10px
+  control: 14px
+  card: 18px
   full: 9999px
 spacing:
-  gutter: 1rem
-  gutter-md: 1.5rem
-  gutter-lg: 2rem
-  margin: 1rem
-  margin-md: 2rem
-  margin-lg: 3.5rem
-  space-xs: 0.25rem
-  space-sm: 0.5rem
-  space-md: 1rem
-  space-lg: 1.5rem
-  space-xl: 2.5rem
+  space-xs: 4px
+  space-sm: 8px
+  space-md: 16px
+  space-lg: 24px
+  space-xl: 40px
+  gutter: 16px
+  gutter-md: 32px
+  gutter-lg: 56px
+  target: 48px
 ---
 
-## Brand & Style
+# Tajweed Path design system
 
-This design system establishes an environment of meditative reverence, academic rigor, and adult dignity for mastering Tajweed according to the Hafs ‘an ‘Asim transmission. It deliberately avoids behavioral hooks, streak flames, fluorescent gamification badges, or high-pressure micro-copy. 
+The one design reference for the web app (`src/`) and the mobile app (`mobile/`), kept in step with the Stitch
+project **"Tajweed Path Learning App"** (`9221109099842782442`, design system "Sand & Ink") and with the sister app
+Muqim (`~/athan`, `lib/theme.dart`, its own `docs/DESIGN.md`). Stitch is the hard reference: a design change is made in
+Stitch first, then here and in code (see `CLAUDE.md`).
 
-The aesthetic style is "Sand and Ink"—drawing heritage from classical manuscript traditions translated into an austere, highly functional modern interface. The emotional tone is contemplative, scholarly, and unhurried:
-- **Atmosphere:** Clean, open, calm parchment-like surfaces meeting deep calligraphic inks.
-- **Clarity & Respect:** Typography takes precedence above all decoration. Quranic script retains complete orthographic precision without optical distortion.
-- **Subtlety:** Structure is defined through fine hairlines, generous breathing room, and soft tint fills rather than heavy drop shadows or saturated surfaces.
+Feel: calm, devotional, Arabic first. Paper and ink, a teal that leads, gold that ornaments. No streaks, confetti,
+sound effects or pressure.
 
-## Colors
+## Colour
 
-The palette reproduces the chromatic balance of raw cotton paper, ground carbon ink, oxidized brass leaf, and verdigris wash.
+### Seeds and method
 
-### Light Mode (Default)
-- **Canvas / Background:** `#F8F5EF` (Raw sand / unbleached parchment).
-- **Surface (Elevated & Cards):** `#FFFFFF` (Pristine paper).
-- **Subtle Fill / Secondary Surface:** `#F1EBDF` (Pressed sand for subtle inset panels and state rests).
-- **Primary Ink (Text / Core Glyphs):** `#1C1A17` (Deep carbon ink).
-- **Muted Ink (Subtitles / Rules / Metadata):** `#5F5850` (Tuscan earth).
-- **Hairlines & Dividers:** `#E3DCCF` (1px structure line).
-- **Primary Brand (Deep Teal):** `#115E57` (Verdigris teal) with strictly white `#FFFFFF` foreground text.
-- **Secondary Accent (Dull Gold):** `#A9802E` (Illuminated manuscript gold) for step rings, chapter accents, and subtle micro-rules.
-- **Phonetic & Tajweed Focus Highlight:** Foreground `#0B6E63` against background container `#E2EEEC`.
+Five tonal families keyed on colours from Wada Sanzo's *A Dictionary of Color Combinations* (wscolors.com), the same
+as Muqim's:
 
-### Dark Mode (Night Recitation)
-- **Canvas / Background:** `#121110` (Deep obsidian stone).
-- **Surface:** `#1C1B19` (Charcoal slate).
-- **Subtle Fill:** `#252320`.
-- **Primary Ink:** `#EFE9DF` (Warm ivory).
-- **Muted Ink:** `#9E978D` (Soft pebble).
-- **Hairlines & Dividers:** `#2D2A26`.
-- **Primary Brand:** `#23756A` (Luminous verdigris).
-- **Secondary Accent:** `#D9B46A` (Pale metallic gold).
-- **Phonetic Focus Highlight:** Foreground `#5FD3C2` against background container `#273834`.
+| Family | Seed | Book combinations |
+|---|---|---|
+| Teal (brand) | Dusky Green `#004f46`; Venice Green `#62c6bf` for dark-mode text | #278, #94, #338 |
+| Gold (accent) | Yellow Ocher `#e2b540` | #126, #325 |
+| Sand (neutral) | Ivory Buff's hue (`#ebd3a2`) at chroma 0.0125 | #94, #126 |
+| Error | Carmine Red `#a62c37` | #338, #225 |
+| Success | Cossack Green `#437742` | #278 |
 
-## Typography
+Each family is a ramp on Material 3's tone steps, where a tone is CIE L*. Hue is held in OKLCH; chroma is the seed's,
+cut to what sRGB holds at that lightness. A seed sits on its own step unchanged. Tints at L* ≥ 94 keep 40% of the
+family's chroma so they never look neon (never the sand). Steps both apps use carry Muqim's exact hex
+(`MUQIM_PINS`, within ΔE OK 0.004 of the method), so the two apps match exactly: `node scripts/palette.mjs --muqim
+~/athan/lib/theme.dart` must print 54 of 54.
 
-The type hierarchy resolves multi-script complexity across Arabic classical scripture, modern Arabic interface labels, and English pedagogical instructions:
+### Meaning
 
-- **Sacred Scripture (`Amiri Quran`):** Reserved exclusively for Quranic excerpts. Line heights are purposefully enlarged (minimum 1.8x to 2.0x font size) to provide ample room for complex harakat, shaddah, sukun, and madd signs without clipping. Verse numbers utilize classic end-of-ayah glyphs `﴿١﴾`.
-- **Arabic Structural & Didactic Titles (`Noto Naskh Arabic`):** Provides formal, scholarly authority for lesson concepts, rules (e.g., الإدغام بغنة, أحكام النون الساكنة), and surah names.
-- **Arabic UI & Controls (`Noto Sans Arabic`):** Optimized for high-legibility micro-copy, tabs, buttons, and system statuses.
-- **Latin Typography (`Inter`):** Clean, structural, and neutral. Paired to support technical phonetics and explanations without competing visually with the Arabic glyphs.
+- **Teal**: the way forward. Primary buttons, play, links, the current tab, the chosen segment, icons on rows that open
+  something, the lesson focus letter.
+- **Gold**: ornament and place, from illuminated muṣḥaf margins. The star divider, ۞, ayah brackets, eyebrows, the
+  Hijri date and riwayah, the ring and pip of the current step or day, the callout edge. **Never a call to action**
+  (a button on a teal banner is white with teal text).
+- **Sand and ink**: paper and ink, so the Quran text leads.
+- **Error**: something went wrong; destructive actions; the record button.
+- **Success**: done and correct. Kept 40°+ of hue away from the teal.
+- No warning or info colour: the app shows neither. Status is never colour alone: a word or an icon goes with it.
+- The muṣḥaf tajweed palette (`--t-*`) is its own family with fixed meanings; it is checked against the page and
+  cards but never re-tinted.
 
-## Layout & Spacing
+About 60% sand, 30% teal, 10% gold on a screen.
 
-Layouts conform to a responsive fluid grid that enforces high-density vertical margins to sustain an unhurried visual cadence.
+### Roles (light and dark)
 
-- **Breakpoints:**
-  - Compact (Mobile): `< 640px` | 4-column layout | `margin: 1rem` | `gutter: 1rem`
-  - Medium (Tablet): `640px – 1024px` | 8-column layout | `margin: 2rem` | `gutter: 1.5rem`
-  - Expanded (Desktop): `> 1024px` | 12-column layout (max content container `960px` centered) | `margin: 3.5rem` | `gutter: 2rem`
-- **Touch Ergonomics:** All interactive targets (audio controls, step indicators, phonetic toggles) adhere to a strict minimum hit-box of `48px x 48px`.
-- **RTL / LTR Symmetry:** The layout engine mirrors grid flow automatically based on language mode, maintaining identical gutter intervals and edge padding.
+Light uses the dark tones for text and the light tones for fills; dark mode reverses it. One sand family serves both.
 
-## Elevation & Depth
+| Role | Light | Dark | Use |
+|---|---|---|---|
+| `background` | `#f8f3eb` sand 96 | `#16130d` sand 6 | the page (canvas), behind everything |
+| `surface` | `#f8f3eb` sand 96 | `#16130d` sand 6 | = background (page surface) |
+| `surface-container-lowest` | `#ffffff` white | `#1e1c16` sand 10 | cards, sheets, inputs |
+| `surface-container-low` | `#f2eee5` sand 94 | `#222019` sand 12 | hover on cards, the desktop side rail |
+| `surface-container` | `#ece8df` sand 92 | `#2d2a23` sand 17 | tiles, insets, example panels, icon discs, segmented track, chips |
+| `surface-container-high` | `#e7e2da` sand 90 | `#38352e` sand 22 | pressed; disabled filled button |
+| `surface-container-highest` | `#dedad1` sand 87 | `#3f3b35` sand 25 | rails, tracks, inactive dots |
+| `on-surface` | `#1e1c16` sand 10 | `#ece8df` sand 92 | ink: titles and body |
+| `on-surface-variant` | `#4a4740` sand 30 | `#cac7be` sand 80 | muted ink: second lines, meta |
+| `outline` | `#625e57` sand 40 | `#aeaba3` sand 70 | small labels, inactive icons, input borders |
+| `outline-variant` | `#dedad1` sand 87 | `#3f3b35` sand 25 | 1px hairlines, card borders |
+| `inverse-surface` | `#34302a` sand 20 | `#e7e2da` sand 90 | inverse panel (dark strip on light, light on dark) |
+| `inverse-on-surface` | `#f5f1e8` sand 95 | `#34302a` sand 20 | text on inverse |
+| `primary` | `#004f46` Dusky Green | `#62c6bf` Venice Green | teal text, icons, links, focus ring, current tab |
+| `primary-fill` | `#004f46` Dusky Green | `#26695f` teal 40 | teal fill behind white (primary buttons, play) |
+| `primary-hover` | `#00433c` teal 25 | `#418177` teal 50 | hover on primary-fill |
+| `on-primary` | `#ffffff` white | `#ffffff` white | text on primary-fill; the white button on a teal banner |
+| `primary-container` | `#daf4ee` teal 94 | `#013831` teal 20 | current tab pill, chosen segment, selected row |
+| `on-primary-container` | `#004f46` Dusky Green | `#62c6bf` Venice Green | text on primary-container |
+| `secondary` | `#765b06` gold 40 | `#e2b540` Yellow Ocher | gold text (eyebrows, Hijri date, riwayah) |
+| `gold` | `#957200` gold 50 | `#e2b540` Yellow Ocher | gold graphics: ornaments, ring of the current step, dots, callout edge |
+| `on-secondary` | `#ffffff` white | `#251a00` gold 10 | text on a gold fill |
+| `secondary-container` | `#fde09a` gold 90 | `#4c3901` gold 25 | gold chips (unit, in progress) |
+| `on-secondary-container` | `#4c3901` gold 25 | `#fde09a` gold 90 | text on secondary-container |
+| `focus-ink` | `#004f46` Dusky Green | `#62c6bf` Venice Green | the lesson focus letter |
+| `focus-bg` | `#daf4ee` teal 94 | `#013831` teal 20 | behind the focus letter |
+| `error` | `#a62c37` Carmine Red | `#ffb3b2` error 80 | errors, destructive |
+| `on-error` | `#ffffff` white | `#680014` error 20 | text on error |
+| `error-container` | `#ffe9e8` error 94 | `#8e1024` error 30 | error banners |
+| `on-error-container` | `#7d021b` error 25 | `#ffdad9` error 90 | text on error-container |
+| `success` | `#366a35` success 40 | `#9dd59a` success 80 | done, correct |
+| `on-success` | `#ffffff` white | `#003904` success 20 | text on success |
+| `success-container` | `#ddf4dc` success 94 | `#354c34` success 30, half chroma | done chips |
+| `on-success-container` | `#0f4512` success 25 | `#b8f0b5` success 90 | text on success-container |
 
-This design system avoids high-blur, saturated drop shadows. Depth is achieved via tonal surface layering and precise hairline boundaries:
+Shadcn names in `app.css` (`card`, `muted`, `border`, `ring`, `destructive` …) are aliases of these roles.
 
-- **Flat Spatial Planes:** Depth relies on the separation between the sand canvas (`#F8F5EF`) and white card tiles (`#FFFFFF`).
-- **Hairline Framing:** Interfaces utilize `1px solid #E3DCCF` borders on all discrete cards, lesson modules, and segmented panels. In dark mode, borders turn to `1px solid #2D2A26`.
-- **Ephemeral State Shadow:** Floating playheads or fixed bottom audio bars employ a single resting shadow tinted with carbon ink: `0 4px 20px -2px rgba(28, 26, 23, 0.05)`.
-- **Active Focus Depth:** Focus states never use blur rings; they employ an offset outline of `1.5px solid #115E57` with a `2px` offset.
+### Contrast
 
-## Shapes
+Text ≥ 4.5:1 and graphics ≥ 3:1 on every surface they sit on: 161 pairs, checked by `node scripts/palette.mjs
+--contrast` and `src/styles/tokens.test.ts`. One recorded exception: the dark card hairline (`outline-variant` on the
+page) is 1.67:1, Muqim's value, kept on 2026-12-01 (docs/18 had 1.85); the test guards ≥ 1.65.
 
-The geometry balances soft, humanistic curvature with architectural stability:
-- **Interactive Controls:** Form inputs, action buttons, audio pills, and recitation tooltips use `14px` border radii.
-- **Panels & Lesson Cards:** Content modules and scripture display containers use `18px` border radii.
-- **Step Indicators & Badges:** Progress nodes along the learning path use circular geometry (`9999px`).
-- **Icons:** Standardized at `24px` bounding boxes with a consistent `1.75px` stroke weight, rounded caps, and open joins.
+Tiles, insets and icon discs that sit on a card use `surface-container`, never `surface-container-low` (1.05:1 on a
+dark card).
 
-## Components
+## Type
 
-### Buttons & Action Triggers
-- **Primary Action:** Solid background `#115E57`, text `#FFFFFF`, border radius `14px`, height `48px`, padding `0 24px`. Hover: `#0D4D47`. Active: `#093B37`.
-- **Secondary Action:** Transparent background, hairline border `1px solid #E3DCCF`, text `#1C1A17`. Hover: background `#F1EBDF`.
-- **Tertiary Action:** Borderless, text `#115E57`, underline-offset `4px`.
-- **Audio Control Floating Button:** Rounded circle (`56px x 56px`), background `#115E57`, icon white `24px` with `1.75px` stroke weight.
+Families: **Inter** (Latin UI), **Noto Sans Arabic** (Arabic UI), **Noto Naskh Arabic** (Arabic titles, rule and surah
+names), **Amiri Quran** with Amiri and Naskh as fallbacks (Quran text only; a mark and its letter come from one
+font). Inter and both Noto faces are variable: set weight with `weight()` on mobile so the axis follows.
 
-### Lesson Cards & Ayah Modules
-- **Container:** Pure `#FFFFFF` background, `18px` corner radius, `1px solid #E3DCCF` border, inner padding `space-lg` (24px).
-- **Tajweed Focus Highlight Area:** Inset within cards, words under recitation study receive a background tint of `#E2EEEC` with text colored `#0B6E63`, set in medium weight with a `6px` border radius padding.
-- **Rule Annotation Callout:** Left border (or right border in RTL) accented with a `2px solid #A9802E` indicator, accompanied by a muted `#5F5850` instructional note.
+The UI face follows the language; Arabic is never below 14 px.
 
-### Tajweed Path Progress Tracker
-- **Path Spine:** `1.5px` vertical or horizontal hairline in `#E3DCCF`.
-- **Step Node (Unfinished):** `32px` diameter, `#F8F5EF` fill, `1px solid #E3DCCF` outline, muted index number.
-- **Step Node (Current):** `32px` diameter, `#FFFFFF` fill, `1.5px solid #A9802E` outline, central `#A9802E` pip.
-- **Step Node (Mastered):** `32px` diameter, `#115E57` fill, white checkmark (`1.75px` stroke). No confetti or pulsing animations.
+| Role | English | Arabic UI | Weight | Use |
+|---|---|---|---|---|
+| `caption` | 11/16 | 14/20 | 400 | footnotes, tab sublabels |
+| `label` | 12/18, +0.02em | 14/22 | 500 | chips, eyebrows (caps in English), meta |
+| `body-md` | 14/22 | 16/28 | 400 | body |
+| `body-lg` | 16/26 | 18/30 | 400 | lead lines, list titles |
+| `headline-md` | 20/28, −0.01em | 20/32 | 600 | card titles |
+| `headline-lg` | 24/32, −0.02em (30/38 from 640 px) | 24/38 (30 from 640 px) | 600 | page titles |
+| `arabic-label` | 14/22 | 14/22 | 500 | Arabic beside English |
+| `arabic-body` | 16/28 | 16/28 | 400 | Arabic paragraphs in English pages |
+| `arabic-headline` | Naskh 22/34 (28/42 from 640 px) | same | 700 | rule and surah names |
+| `quran` | Amiri Quran 28, line 2.05 (36 from 640 px) | same | 400 | verses |
 
-### Audio Waveform & Playback Strip
-- **Track Rail:** Height `4px`, background `#E3DCCF`, corner radius `2px`.
-- **Progress Fill:** Background `#115E57`.
-- **Ayah Scrubber:** Circular thumb `16px`, background `#FFFFFF`, border `2px solid #115E57`.
+Display sizes the screens still set directly (to become roles): Naskh 22 px for the brand and topic titles; Quran
+24–36 px for the focus word and the drill letter; 30–44 px for the rule card title. Keep to these values.
 
-### Selection Controls (Radio & Checkbox)
-- **Checkbox:** `20px x 20px`, `4px` radius, `1px solid #E3DCCF`. Checked: `#115E57` background with `#FFFFFF` check glyph.
-- **Radio:** `20px x 20px`, circle, `1px solid #E3DCCF`. Selected: inner concentric ring of `#115E57` (`6px` fill) against `#FFFFFF` body.
+Text rules: headings balance their lines, web paragraphs use `text-wrap: pretty`. A Latin run inside Arabic and an
+Arabic run inside English are isolated (`<T>` / `bidi()`), keep their name whole across `/` and `-`, and equations
+(`رَبِّ = رَبْ + بِ`) never break at `=` or `+`. A separator dot travels with the item after it. Counts next to Arabic
+words go in brackets (`متمكّن (٠)`): a dot beside ٠ reads as two zeros. Digits are Arabic-Indic in the Arabic UI and
+Western in English (`digits()`), Quran references always Arabic-Indic.
 
-### Chips & Metadata Badges
-- **Makhraj & Sifah Badges:** Height `28px`, padding `0 12px`, radius `14px`, background `#F1EBDF`, text `#5F5850`, font size `12px`.
-- **Rule Indicator (Active):** Height `28px`, background `#E2EEEC`, text `#0B6E63`, border `1px solid #A4D3CC`.
+## Spacing
+
+| Token | Value | Use |
+|---|---|---|
+| `space-xs` | 4 | icon to label, chip gaps |
+| `space-sm` | 8 | within a row |
+| `space-md` | 16 | card padding, between rows |
+| `space-lg` | 24 | between sections |
+| `space-xl` | 40 | page top and bottom |
+| `gutter` | 16 | page side margin on phones |
+| `gutter-md` / `gutter-lg` | 32 / 56 | tablet / desktop margins |
+| `target` | 48 | every tap target, at least |
+
+Content widths (web): 480 (tab bar), 560 (onboarding, recovery), 640 (lesson, review), 680–760 (reading pages), 1120
+(desktop grid). Cards stack with `space-md`; sections with `space-lg`.
+
+## Radius
+
+| Token | Value | Use |
+|---|---|---|
+| `card` | 18 | cards, panels, sheets |
+| `control` | 14 | buttons, inputs, tiles, callouts |
+| segment | 10 (12 small) | a segment inside its 14 px track |
+| full | 9999 | chips, pills, step dots, round buttons |
+| fine | 2–6 | progress bars, focus-letter highlight, checkboxes |
+
+## Heights
+
+| Element | Height |
+|---|---|
+| Top bar | 64 |
+| Tab bar | 72 (+ safe area) |
+| Button | 48 (small 44, large 52) |
+| Input, select | 44–48 |
+| Segmented control | 48 (small 40, segments 36 with an outset hit area to 48) |
+| Chip | 28–32 |
+| Play button | 56 in a lesson, 64 in Listen |
+| List row | ≥ 64 with a second line, ≥ 48 single |
+| Step node | 32 (ring 1.5 px) |
+
+## Depth
+
+Depth comes from tone and hairlines, not shadows.
+
+- Page `background` → cards `surface-container-lowest` with a 1 px `outline-variant` border → tiles `surface-container`.
+- One resting shadow, `shadow-card` (`0 4 20 −2`, ink at 5%; black at 30% in dark), on what floats (the lesson
+  stepper, round play buttons). `shadow-bar` above the bottom bar, `shadow-top` under the
+  top bar with its hairline.
+- Mobile never uses Material `elevation` (its black shadow draws a ring in dark mode): use the token shadows.
+- Focus: a 2 px `primary` outline offset 2 px, never a blur ring.
+- Scrim: ink at 50% (black at 60% in dark).
+
+## Ornament
+
+- **Gold divider** under page titles: two 1 px gold rules and a small filled star.
+- **۞** in gold above a page title when it has no eyebrow; between the two halves of a mutun bayt.
+- **Ayah brackets** ﴿ ﴾ and verse numbers in gold.
+- **Callout**: a 2 px gold edge on the start side.
+- **Current step or day**: a gold ring (1.5–2 px) and gold pip; done is a teal fill with a white check.
+- **Separator**: a 4 px gold dot (`Sep`), never the "·" character.
+- Hairlines are 1 px `outline-variant`; the path spine is 1.5 px.
+- Letter-spacing: English caps eyebrows +0.08em (`tracking-wider`); Arabic never letter-spaced.
+
+## Motion
+
+Short and quiet; nothing loops for attention. `prefers-reduced-motion` turns every animation and transition off (web
+`app.css`; mobile follows the platform setting).
+
+| What | Duration | Curve | Where |
+|---|---|---|---|
+| Colour, background, hover | 150 ms | `cubic-bezier(0.4, 0, 0.2, 1)` (Tailwind default) | web `transition-colors` |
+| Press | instant scale to 0.95–0.99 | same | play buttons, buttons |
+| Fold chevron, fades | 150 ms | linear (Flutter default) | `AnimatedRotation`, `AnimatedOpacity` |
+| Scroll an item into view | 250 ms | ease | Rules topic, unit lesson |
+| Dialog, sheet | 200–500 ms in, out | tw-animate-css defaults | `ui/dialog`, `ui/sheet` |
+| Loading | `animate-pulse` | — | play button while audio loads, skeletons |
+| Progress bars | width transition | default | review, downloads |
+| Audio | 120 ms padding after an ayah; 600 ms between reciter and take; 700 ms between loops | — | `player.dart`, `compare.dart`, `study.dart` |
+
+## Haptics
+
+None. A gentle haptic on a correct answer was proposed (docs/11 C1) and set aside: it conflicts with the
+no-feedback-effects rule (docs/03 §1). Add one only through Stitch and this file.
+
+## States
+
+Every screen is designed in each state it can reach, each as its own Stitch screen.
+
+| State | What the learner sees |
+|---|---|
+| Normal | the screen with real data |
+| First run | onboarding in three steps (Welcome, Reading check, How it works) ending in "Start lesson 1"; then Today with lesson 1 and no review |
+| Loading | the page with its text; a pulsing play button or a skeleton where audio or remote data is coming; never a blank page |
+| Empty | `EmptyState`: an icon disc, one line on what will appear, and the action that fills it ("Nothing to review yet. It starts with your first lesson.") |
+| Offline | text works; audio shows "Audio needs a connection. The text is here; recording still works." Downloaded audio plays |
+| Permission denied | microphone: "Recording is off." and where to turn it on; the rest of the step still works |
+| Error | unreadable saved data opens Recovery (download my data, reload, restore, start over), never a fresh welcome; a failed save shows a banner |
+
+Locked lessons show a dashed card with why and when they open, and a way to read the card meanwhile.
+
+## Navigation
+
+- **Tabs** (bottom bar on phones, side rail from `lg` on the web): Today · Rules · Teacher (web) · Path. Each tab shows
+  its English and Arabic name; the current one is teal on a teal-container pill.
+- **Top bar**: brand or page title, Help and Settings.
+- **Lesson** (`#/learn/:id`): full screen with Close, the step bar (Hear · Learn · Say · Check · Recite), and one primary
+  action pinned in the bottom bar.
+- **Review**, **Listen**, **Unit**, **Rule card**, **Mutun**, **Resources**, **Settings**, **Guide** open over the tabs
+  with a back arrow.
+- Routes are hash routes (`src/app/router.ts`, mirrored in `mobile/lib/app/router.dart`).
+- The Listen player's Next and Prev follow the Quran's direction (Next on the left) in both languages.

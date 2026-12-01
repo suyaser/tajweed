@@ -56,7 +56,7 @@ export default function Mutun({ params }: ScreenProps) {
 }
 
 function Line({ l, memorise, marked }: { l: MatnLine; memorise: boolean; marked: boolean }) {
-  const verse = 'font-naskh text-[20px] leading-[1.9] text-on-surface'
+  const verse = 'text-naskh-20 leading-[1.9] text-on-surface'
   const rules = l.lessonIds.map(getLesson).filter(Boolean)
   return (
     <li id={`line-${l.n}`} className={cn('flex gap-space-md rounded-card border px-space-md py-space-sm',
@@ -72,7 +72,7 @@ function Line({ l, memorise, marked }: { l: MatnLine; memorise: boolean; marked:
             <p lang="ar" dir="rtl" className={`${verse} text-primary`}>{l.ajz}</p>
           </details>
         ) : (
-          <p lang="ar" dir="rtl" className={verse}>{l.sadr} <span aria-hidden className="text-gold">۞</span> {l.ajz}</p>
+          <p lang="ar" dir="rtl" className={verse}>{/* a bayt breaks between its halves, not inside one */}<span className="inline-block">{l.sadr}</span> <span aria-hidden className="text-gold">۞</span> <span className="inline-block">{l.ajz}</span></p>
         )}
         {!memorise && l.gloss && <p className="text-label text-on-surface-variant"><Tx>{l.gloss}</Tx></p>}
         {!memorise && rules.length > 0 && (

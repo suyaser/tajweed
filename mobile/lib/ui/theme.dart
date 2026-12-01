@@ -75,6 +75,20 @@ class AppType extends ThemeExtension<AppType> {
     );
   }
 
+  /// The Naskh title scale (web `text-naskh-*`, docs/DESIGN.md Type): [px] is one of its steps.
+  TextStyle naskh(double px) {
+    assert(naskhSteps.contains(px), 'naskh($px) is not on the scale $naskhSteps');
+    return _s(Fonts.naskh, px, px * 1.4, fallback: const [Fonts.amiri]);
+  }
+
+  static const naskhSteps = [18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0, 36.0];
+
+  /// The ۞ ornament (web `text-ornament`).
+  TextStyle get ornament => const TextStyle(fontFamily: Fonts.quran, fontSize: 22, height: 1);
+
+  /// Arabic body-lg (18/30) wherever Arabic sits in an English screen too (web `:lang(ar)` body-lg).
+  TextStyle get arabicBodyLg => _s(Fonts.sansArabic, 18, 30);
+
   @override
   AppType copyWith() => this;
 

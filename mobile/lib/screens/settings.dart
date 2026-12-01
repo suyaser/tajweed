@@ -91,9 +91,7 @@ class _SettingsState extends State<SettingsScreen> {
           detail: [
             reciter.nameAr,
             t('Wird at {time}', {'time': digits(s.wirdTime)}),
-            riwayah,
-          ],
-          secondaryDetail: const {2},
+          ], place: riwayah,
         ),
         Group(
           en: 'Language and display',
@@ -121,7 +119,7 @@ class _SettingsState extends State<SettingsScreen> {
                   seg<String>(s.textSize, (v) => _set({'textSize': v}), [('m', t('Normal')), ('l', t('Large')), ('xl', t('Larger'))]),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-                    decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+                    decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
                     child: VerseBlock(
                       ayah: const QAyah(key: '112:1', words: [..._ikhlasWords]),
                       reference: verseRef('112:1'),
@@ -528,7 +526,7 @@ class _DataState extends State<_Data> {
                 Container(
                   padding: const EdgeInsets.all(Space.md),
                   decoration: BoxDecoration(
-                    color: c.surfaceContainerLow,
+                    color: c.surfaceContainer,
                     borderRadius: BorderRadius.circular(Radii.card),
                     border: Border.all(color: c.outlineVariant),
                   ),

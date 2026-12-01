@@ -68,9 +68,7 @@ class Progress extends StatelessWidget {
             detail: [
               tn('{n} unit', '{n} units', content.units.length),
               t('{n} of {m} lessons done', {'n': p.done.length, 'm': content.courseOrder.length}),
-              riwayah,
-            ],
-            secondaryDetail: const {2},
+            ], place: riwayah,
           ),
           Segmented<String>(
             value: 'progress',
@@ -193,7 +191,7 @@ class _Recitation extends StatelessWidget {
                                     Container(
                                       width: 12,
                                       height: 12,
-                                      decoration: BoxDecoration(color: c.error, borderRadius: BorderRadius.circular(3)),
+                                      decoration: BoxDecoration(color: c.error, borderRadius: BorderRadius.circular(Radii.bar)),
                                     ),
                                   for (var i = 0; i < k; i++)
                                     Container(
@@ -201,7 +199,7 @@ class _Recitation extends StatelessWidget {
                                       height: 12,
                                       decoration: BoxDecoration(
                                         border: Border.all(color: c.outline, width: 1.5),
-                                        borderRadius: BorderRadius.circular(3),
+                                        borderRadius: BorderRadius.circular(Radii.bar),
                                       ),
                                     ),
                                 ],
@@ -462,7 +460,7 @@ class _Goals extends StatelessWidget {
         for (final (id, name, value) in goals)
           Container(
             padding: const EdgeInsets.all(Space.md),
-            decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+            decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 2,

@@ -1,8 +1,9 @@
 // App icon and splash images, drawn from the web's icon (public/icon.svg: the green tile, the gold eight-point star of
 // two squares and the letter ta in Amiri). Run after changing the design:
 //   cd mobile && flutter test tool/gen_icons.dart
-// Writes the Android launcher icons (legacy and the adaptive foreground), the splash image, and the iOS 1024 icon
-// (opaque, as App Store Connect requires) and launch image. Colours are the SVG's; keep both in step.
+// Writes the Android launcher icons (legacy and the adaptive foreground), the splash image, the iOS 1024 icon
+// (opaque, as App Store Connect requires) and launch image, and the web PNGs in public/. Colours are the SVG's; keep both
+// in step (scripts/palette.mjs seeds).
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -11,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const green = Color(0xFF0F5B45), gold = Color(0xFFD8B45C), letter = Color(0xFFF3D98F);
+const green = Color(0xFF004F46), gold = Color(0xFFE2B540), letter = Color(0xFFFDE09A); // Dusky Green, Yellow Ocher, gold 90 (as Muqim)
 
 enum Kind {
   rounded, // the web's tile with rx 96/512 (Android legacy icon, splash image)
@@ -119,6 +120,11 @@ void main() {
         'ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png': (112, Kind.rounded),
         'ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png': (224, Kind.rounded),
         'ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png': (336, Kind.rounded),
+        // the web's PNGs beside icon.svg (vite.config.ts manifest, index.html apple-touch-icon)
+        '../public/icon-192.png': (192, Kind.rounded),
+        '../public/icon-512.png': (512, Kind.rounded),
+        '../public/icon-maskable-512.png': (512, Kind.square),
+        '../public/apple-touch-icon.png': (180, Kind.square),
       };
       for (final MapEntry(key: path, value: (px, kind)) in out.entries) {
         File(path)

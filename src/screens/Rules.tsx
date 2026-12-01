@@ -110,7 +110,7 @@ export default function Rules(_: ScreenProps) {
                 <header className="flex items-start gap-space-md">
                   <span className="grid size-10 shrink-0 place-items-center rounded-full border border-gold bg-surface-container-lowest text-label font-bold text-secondary">{digits(tp.order + 1)}</span>
                   <div className="flex min-w-0 flex-col gap-0.5">
-                    <h2 id={`topic-${tp.id}`} tabIndex={-1} lang="ar" className="scroll-mt-24 font-naskh text-[22px] leading-snug font-bold text-on-surface">{tp.nameAr}</h2>
+                    <h2 id={`topic-${tp.id}`} tabIndex={-1} lang="ar" className="scroll-mt-24 text-naskh-22 leading-snug font-bold text-on-surface">{tp.nameAr}</h2>
                     <p className="text-body-md text-on-surface-variant"><T>{isAr ? tp.intro : `${tp.nameEn}. ${tp.intro}`}</T></p>
                   </div>
                 </header>
@@ -131,10 +131,14 @@ export default function Rules(_: ScreenProps) {
                           <span className="flex min-w-0 flex-1 flex-col">
                             <span lang="ar" className="font-naskh text-body-lg leading-snug font-semibold">{l.nameAr}</span>
                             {!isAr && <span className="text-body-md font-medium text-on-surface-variant">{l.nameEn}</span>}
-                            {facts.length > 0 && <span className="text-label font-normal text-on-surface-variant">{facts.map((f, i) => <span key={i}>{i > 0 && <Sep />}{f}</span>)}</span>}
+                            {facts.length > 0 && <span className="text-label font-normal text-on-surface-variant">{facts.map((f, i) => <span key={i} className="whitespace-nowrap">{i > 0 && <Sep />}{f}</span>)}</span>}
+                            {/* on a phone the chips go under the name: beside it they squeezed the name and broke its facts line */}
+                            {<span className="flex flex-wrap gap-1 pt-1 sm:hidden">{s.correction && <Chip tone="error" icon="flag" fill>{t('correction open')}</Chip>}<LevelChip level={s.level} /></span>}
                           </span>
-                          {s.correction && <Chip tone="error" icon="flag" fill>{t('correction open')}</Chip>}
-                          <LevelChip level={s.level} />
+                          <span className="contents max-sm:hidden">
+                            {s.correction && <Chip tone="error" icon="flag" fill>{t('correction open')}</Chip>}
+                            <LevelChip level={s.level} />
+                          </span>
                           <Icon name="chevron_right" rtlFlip className="text-outline lg:hidden" />
                         </a>
                       </li>
@@ -159,7 +163,7 @@ function Chooser({ topicId, ls }: { topicId: string; ls: Lesson[] }) {
   return (
     <details className="group rounded-card bg-surface-container">
       <summary className={chooserSummary}>
-        <Icon name={ASK[topicId] ? 'help' : 'straighten'} size={20} className="text-secondary" />
+        <Icon name={ASK[topicId] ? 'help' : 'straighten'} size={20} className="text-primary" />
         <span className="flex-1"><T>{ASK[topicId] ?? t('Lengths at a glance · solid = required, striped = allowed')}</T></span>
         <Icon name="expand_more" size={20} className="transition-transform group-open:rotate-180" />
       </summary>
@@ -185,7 +189,7 @@ function MindMap({ status, onTopic }: { status: Map<string, LessonStatus>; onTop
       <div dir="rtl" lang="ar" className="flex flex-col items-start gap-space-md">
         <div aria-hidden="true" className="flex items-center gap-space-sm rounded-full bg-primary-fill px-space-lg py-space-sm text-on-primary">
           <Icon name="auto_awesome" size={20} />
-          <span className="font-naskh text-[22px] font-bold">التجويد</span>
+          <span className="text-naskh-22 font-bold">التجويد</span>
           {!isAr && <small lang="en" className="text-caption tracking-widest opacity-80">TAJWEED</small>}
         </div>
         <ul aria-label="التجويد" className="grid w-full gap-space-md border-s-2 border-gold/60 ps-space-md sm:grid-cols-2 xl:grid-cols-3">

@@ -82,7 +82,7 @@ class _OnboardingState extends State<Onboarding> {
             const SizedBox(height: Space.xs * 2),
             Text(
               _brand,
-              style: TextStyle(fontFamily: Fonts.naskh, fontSize: 32, height: 1.4, color: c.primary).weight(700),
+              style: context.type.naskh(32).copyWith(color: c.primary).weight(700),
             ),
             Text(
               'TAJWEED PATH',
@@ -92,7 +92,7 @@ class _OnboardingState extends State<Onboarding> {
             Container(
               width: 48,
               height: 2,
-              decoration: BoxDecoration(color: c.gold, borderRadius: BorderRadius.circular(1)),
+              decoration: BoxDecoration(color: c.gold, borderRadius: BorderRadius.circular(Radii.bar)),
             ),
           ],
         ),
@@ -128,7 +128,7 @@ class _OnboardingState extends State<Onboarding> {
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+                    decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
                     child: Icon(icon, size: 22, color: c.primary),
                   ),
                   Expanded(
@@ -211,7 +211,7 @@ class _Steps extends StatelessWidget {
                 Container(
                   width: i == step ? 16 : 6,
                   height: 6,
-                  decoration: BoxDecoration(color: i <= step ? c.primary : c.surfaceContainerHighest, borderRadius: BorderRadius.circular(3)),
+                  decoration: BoxDecoration(color: i <= step ? c.primary : c.surfaceContainerHighest, borderRadius: BorderRadius.circular(Radii.bar)),
                 ),
             ],
           ),
@@ -274,7 +274,7 @@ class Choice extends StatelessWidget {
       button: true,
       toggled: on,
       child: Material(
-        color: on ? c.surfaceContainerLowest : c.surfaceContainerLow,
+        color: on ? c.surfaceContainerLowest : c.surfaceContainer,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.card),
           side: BorderSide(color: on ? c.primary : c.outlineVariant, width: on ? 2 : 1),
@@ -326,7 +326,7 @@ class _LangChoice extends StatelessWidget {
       child: Choice(
         on: !isAr,
         onTap: () => saveLang(Lang.en),
-        child: Text('English', style: TextStyle(fontFamily: Fonts.inter, fontSize: 16).weight(600)),
+        child: Text('English', style: AppType.of(ar: false).bodyLg.weight(600)),
       ),
     );
     return Semantics(

@@ -72,7 +72,7 @@ export default function Rule({ params }: ScreenProps) {
     const lit = state.verseKey === e.verseKey && state.word ? state.word[0] + 1 : undefined
     const playingThis = busy && started === e.id
     return (
-      <div key={e.id} className="flex flex-col gap-space-xs rounded-control bg-surface-container-low p-space-md">
+      <div key={e.id} className="flex flex-col gap-space-xs rounded-control bg-surface-container p-space-md">
         <VerseBlock
           text={v?.text ?? e.text}
           focus={v ? [e.wordFrom, e.wordTo] : undefined}
@@ -113,7 +113,7 @@ export default function Rule({ params }: ScreenProps) {
                 if (!ls.length) return null
                 const here = tp.id === topic.id
                 return (
-                  <li key={tp.id} className={cn(here && 'rounded-control bg-surface-container-low pb-space-xs')}>
+                  <li key={tp.id} className={cn(here && 'rounded-control bg-surface-container pb-space-xs')}>
                     <a href={href('rules', here ? lesson.id : ls[0].id)} aria-current={here ? 'true' : undefined}
                       className="flex min-h-11 items-center gap-space-sm rounded-control px-space-sm text-on-surface no-underline hover:bg-surface-container">
                       <Icon name={here ? 'expand_more' : 'chevron_right'} size={18} rtlFlip={!here} className="text-outline" />
@@ -151,7 +151,7 @@ export default function Rule({ params }: ScreenProps) {
               {lesson.colour && <Chip tone="outline"><ColourDot colour={lesson.colour} /><span lang="ar">{COLOURS[lesson.colour].ar}</span></Chip>}
             </div>
             <div className={cn('flex flex-col', !isAr && 'lg:flex-row-reverse lg:flex-wrap lg:items-baseline lg:justify-between lg:gap-x-space-lg')}>
-              <h2 lang="ar" className="font-naskh text-[30px] leading-[1.5] font-bold text-on-surface sm:text-[36px] lg:text-primary">{lesson.nameAr}</h2>
+              <h2 lang="ar" className="text-naskh-30 leading-[1.5] font-bold text-on-surface sm:text-naskh-36 lg:text-primary">{lesson.nameAr}</h2>
               {!isAr && <p className="-mt-space-xs text-headline-md font-medium text-on-surface-variant lg:mt-0 lg:text-headline-lg lg:text-on-surface">{lesson.nameEn}</p>}
             </div>
             <div className="flex flex-wrap items-center gap-space-xs">
@@ -249,7 +249,7 @@ export default function Rule({ params }: ScreenProps) {
               )}
               {matn.length > 0 && (
                 <p className="flex flex-wrap items-center gap-space-sm text-body-md">
-                  <Icon name="history_edu" size={20} className="text-secondary" />
+                  <Icon name="history_edu" size={20} className="text-primary" />
                   {matn.map((m) => (
                     <a key={m.k} href={`${href('mutun', m.k)}?from=${m.from}&to=${m.to}`} className="font-medium text-primary underline-offset-4 hover:underline">{t('In the matn:')} <bdi lang="ar" className="font-arabic">{m.name} {m.range}</bdi></a>
                   ))}
@@ -261,7 +261,7 @@ export default function Rule({ params }: ScreenProps) {
           {(lesson.sources.length > 0 || lesson.review.status === 'verified') && (
             <details className={cn('group rounded-card border border-outline-variant bg-surface-container-lowest max-lg:order-6', !(lesson.confusableWith.length > 0 || matn.length > 0) && 'lg:col-span-2')}>
               <summary className="flex min-h-12 cursor-pointer list-none items-center gap-space-sm px-space-md text-body-md font-semibold [&::-webkit-details-marker]:hidden">
-                <Icon name="menu_book" size={20} className="text-secondary" />
+                <Icon name="menu_book" size={20} className="text-primary" />
                 <span className="flex-1">{t('Sources ({n})', { n: lesson.sources.length })}</span>
                 <Icon name="expand_more" size={20} className="transition-transform group-open:rotate-180" />
               </summary>
@@ -286,7 +286,7 @@ export default function Rule({ params }: ScreenProps) {
             ) : (
               <>
                 <p className="flex-1 text-body-md opacity-90"><T>{t("Reading a card doesn't add it to your review. Learning it does. You'll meet it in unit {n} of the course.", { n: unitOf(lesson.id)?.n ?? '–' })}</T></p>
-                <Button href={href('learn', lesson.id)} className="bg-secondary-container text-on-secondary-container hover:bg-secondary-container/90">
+                <Button href={href('learn', lesson.id)} className="bg-on-primary text-primary-fill hover:bg-on-primary/90">
                   {t('Learn this')}<Icon name="arrow_forward" rtlFlip size={20} />
                 </Button>
               </>

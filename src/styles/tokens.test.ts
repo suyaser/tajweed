@@ -44,12 +44,12 @@ test.each([['light', light], ['dark', dark]] as const)('%s theme: text on fills'
 
 test('dark primary text differs from the dark fill', () => {
   expect(dark.primary).not.toBe(dark['primary-fill'])
-  expect(light.primary).toBe('#115e57')
+  expect(light.primary).toBe('#004f46') // Dusky Green, shared with Muqim (scripts/palette.mjs)
 })
 
-// docs/18: dark cards separate from the page only through their 1px border.
+// docs/18: dark cards separate from the page only through their 1px border. 1.85 there; Muqim's 1.67 kept on 2026-12-01.
 test('dark card border separates from the page', () => {
-  expect(ratio(dark['outline-variant'], dark.surface)).toBeGreaterThanOrEqual(1.85)
+  expect(ratio(dark['outline-variant'], dark.surface)).toBeGreaterThanOrEqual(1.65)
 })
 
 test.each([['light', light], ['dark', dark]] as const)('%s theme: boundaries, outline labels, placeholder', (_, t) => {

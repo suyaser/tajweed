@@ -30,9 +30,9 @@ const bi = (en: string, ar: string) => ({ en: t(en), ar })
 function TermRow({ term, from }: { term: Term; from?: string }) {
   const lesson = from ? getLesson(from) : undefined
   return (
-    <li className="flex flex-col gap-0.5 rounded-control bg-surface-container-low p-space-md">
+    <li className="flex flex-col gap-0.5 rounded-control bg-surface-container p-space-md">
       <span className="flex flex-wrap items-baseline gap-x-space-sm">
-        <span lang="ar" className="font-naskh text-[22px] leading-[1.5] font-bold text-primary">{term.term}</span>
+        <span lang="ar" className="text-naskh-22 leading-[1.5] font-bold text-primary">{term.term}</span>
         {!isAr && <span className="text-body-md text-on-surface-variant italic">{term.say}</span>}
       </span>
       <span className="text-body-md text-on-surface"><Tx>{isAr ? term.ar : term.en}</Tx></span>
@@ -64,7 +64,7 @@ function Glossary({ lesson, teach }: { lesson: Lesson; teach?: TeachT }) {
   return (
     <details className="group rounded-card border border-outline-variant bg-surface-container-lowest p-space-md">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-space-sm text-body-md font-semibold text-on-surface [&::-webkit-details-marker]:hidden">
-        <Icon name="menu_book" size={20} className="text-secondary" />
+        <Icon name="menu_book" size={20} className="text-primary" />
         <span className="flex-1">{t('Glossary ({n})', { n: aside.length + used.length })}</span>
         <Icon name="expand_more" size={20} className="text-outline transition-transform group-open:rotate-180" />
       </summary>
@@ -110,21 +110,21 @@ export function Teach({ lesson, anchor, audio }: { lesson: Lesson; anchor?: Exam
             </li>
           ))}
         </ol>
-        <p className="mt-space-md rounded-control bg-surface-container-low p-space-md leading-relaxed">
+        <p className="mt-space-md rounded-control bg-surface-container p-space-md leading-relaxed">
           <span className="font-semibold text-on-surface">{t('Why: ')}</span><Tx>{x.why}</Tx>
         </p>
       </SectionCard>
       {x.spot && (
         <SectionCard n={++n} {...bi('Spot it in the muṣḥaf', 'كيف تعرفه في المصحف')}>
           <p className="leading-relaxed"><Tx>{x.spot}</Tx></p>
-          {anchor && <ExampleCard ex={anchor} eyebrow={false} className="mt-space-sm rounded-control border-0 bg-surface-container-low" audio={audio} played={played} onPlayed={() => setPlayed(true)} />}
+          {anchor && <ExampleCard ex={anchor} eyebrow={false} className="mt-space-sm rounded-control border-0 bg-surface-container" audio={audio} played={played} onPlayed={() => setPlayed(true)} />}
         </SectionCard>
       )}
       {x.mistakes.length > 0 && (
         <SectionCard n={++n} {...bi('Common mistakes', 'أخطاء شائعة')}>
           <ul className="flex flex-col gap-space-sm">
             {x.mistakes.map((m, i) => (
-              <li key={i} className="flex flex-col gap-1 rounded-control bg-surface-container-low p-space-md">
+              <li key={i} className="flex flex-col gap-1 rounded-control bg-surface-container p-space-md">
                 <span className="flex gap-space-xs text-on-surface-variant"><Icon name="close" size={18} className="mt-0.5 shrink-0 text-error" /><Tx>{m.wrong}</Tx></span>
                 <span className="flex gap-space-xs text-on-surface"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-success" /><Tx>{m.right}</Tx></span>
               </li>

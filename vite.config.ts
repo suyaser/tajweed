@@ -19,8 +19,8 @@ export default defineConfig({
         name: 'Tajweed Path · مسار التجويد',
         short_name: 'Tajweed Path',
         description: 'A daily tajweed study companion for Hafs, with review, recitation audio and a teacher log.',
-        theme_color: '#f8f5ef',
-        background_color: '#f8f5ef',
+        theme_color: '#f8f3eb',
+        background_color: '#f8f3eb',
         display: 'standalone',
         start_url: './#/today',
         icons: [

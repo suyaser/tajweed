@@ -225,7 +225,7 @@ function CircleView({ id, userId }: { id: string; userId: string }) {
 
       <Group en="Invite" ar="الدعوة">
         <div className="flex flex-col gap-space-sm p-space-md">
-          <p>{t('Code:')} <bdi dir="ltr" className="rounded-sm bg-surface-container px-2 py-0.5 font-mono text-body-lg tracking-widest">{circle.invite_code}</bdi></p>
+          <p>{t('Code:')} <bdi dir="ltr" className="rounded-fine bg-surface-container px-2 py-0.5 font-mono text-body-lg tracking-widest">{circle.invite_code}</bdi></p>
           <CopyField text={inviteLink(circle.invite_code)} label={t('Invite link')} />
           <p className="text-body-md text-on-surface-variant">{t('Anyone with the code or link who signs in can join (up to 20 members).')}</p>
           {owner && <Button variant="secondary" className="self-start" onClick={() => void rpc('rotate_invite', { p_circle: id })}><Icon name="autorenew" size={20} />{t('Change the code')}</Button>}

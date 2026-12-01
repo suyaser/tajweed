@@ -207,7 +207,7 @@ export default function Listen({ params }: ScreenProps) {
     <Hint id="listen">{t('Play to hear the reciter, repeat in the pause after each ayah. Tap a word to hear it alone. Record yourself, then play “reciter, then me”.')}</Hint>
     <div data-listen className="grid items-start gap-space-lg lg:grid-cols-[minmax(0,1fr)_360px]">
       <header className="flex flex-wrap items-center justify-between gap-x-space-md gap-y-space-sm lg:col-span-2">
-        <h2 className="font-naskh text-[24px] leading-snug font-bold sm:text-[28px]" lang="ar" dir="rtl">{label}</h2>
+        <h2 className="text-naskh-24 leading-snug font-bold sm:text-naskh-28" lang="ar" dir="rtl">{label}</h2>
         <label className="flex items-center gap-space-sm">
           <span className="text-label font-semibold text-on-surface-variant">{t('Reciter')}</span>
           <select value={reciter.id} onChange={(e) => { cancelCompare(); setReciterId(e.target.value) }} dir="auto"
@@ -249,7 +249,7 @@ export default function Listen({ params }: ScreenProps) {
               }}
             />
             {colours && (
-              <div className="flex flex-col gap-space-sm rounded-control bg-surface-container-low p-space-md text-body-md">
+              <div className="flex flex-col gap-space-sm rounded-control bg-surface-container p-space-md text-body-md">
                 <Legend colours={shownColours} isolate={isolate} onIsolate={setIsolate} />
                 <p className="text-on-surface-variant"><T>{t('Colours come from the quran-tajweed markup. It does not mark every rule (for example الراء and الإظهار), so a word without colour may still carry a rule.')}</T></p>
               </div>
@@ -313,9 +313,9 @@ export default function Listen({ params }: ScreenProps) {
           )}
 
           {recs.length > 0 && (
-            <details className="group rounded-control bg-surface-container-low">
+            <details className="group rounded-control bg-surface-container">
               <summary className="flex min-h-12 cursor-pointer list-none items-center gap-space-sm px-space-md text-body-md font-semibold [&::-webkit-details-marker]:hidden">
-                <Icon name="library_music" size={20} className="text-secondary" />
+                <Icon name="library_music" size={20} className="text-primary" />
                 <span className="flex-1">{t('Recordings · {n} · latest {time}', { n: recs.length, time: mmss(recs[0].durationMs) })}</span>
                 <Icon name="expand_more" size={20} className="transition-transform group-open:rotate-180" />
               </summary>

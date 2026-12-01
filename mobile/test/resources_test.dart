@@ -13,7 +13,7 @@ void main() {
       openTemp(language: l);
       seedLearner(1);
       await open(tester, 'resources');
-      expect(find.text('Qutor'), findsOneWidget);
+      expect(find.textContaining('Qutor', findRichText: true), findsOneWidget); // a link title is rich text: its icon rides inline
       expect(find.bySemanticsLabel(t('Episode {n}', {'n': 6})), findsOneWidget);
       expect(find.textContaining('Bring your teacher log'), findsNothing); // phase 2
       expect(find.text(t('Fonts')), findsOneWidget);

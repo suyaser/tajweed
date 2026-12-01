@@ -19,7 +19,7 @@ export function Basics() {
     <ol className="flex flex-col gap-space-sm">
       {BASICS.map((b, i) => (
         <li key={b.en} className="flex items-start gap-space-md rounded-card border border-outline-variant bg-surface-container-lowest p-space-md">
-          <span aria-hidden className="relative grid size-11 shrink-0 place-items-center rounded-control bg-surface-container-low text-primary">
+          <span aria-hidden className="relative grid size-11 shrink-0 place-items-center rounded-control bg-surface-container text-primary">
             <Icon name={b.icon} size={22} />
             <span className="absolute -end-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-secondary-container text-caption font-bold text-on-secondary-container">{digits(i + 1)}</span>
           </span>
@@ -58,7 +58,7 @@ function GuideBlock({ b }: { b: Block }) {
     }
     case 'link': return <p><a className="inline-flex min-h-12 items-center font-semibold text-primary no-underline" href={href(b.to!)}>{t(b.text)}<Icon name="chevron_right" size={20} rtlFlip /></a></p>
     case 'levels': return (
-      <p className="text-body-md">{t(b.lead!)} {b.levels!.map((l, i) => <Fragment key={l}>{i > 0 && ', '}<b>{t(l)}</b></Fragment>)}{t(b.tail!)}</p>
+      <p className="text-body-md">{t(b.lead!)} {b.levels!.map((l, i) => <Fragment key={l}>{i > 0 && (isAr ? '، ' : ', ')}<b>{t(l)}</b></Fragment>)}{t(b.tail!)}</p>
     )
   }
   return null

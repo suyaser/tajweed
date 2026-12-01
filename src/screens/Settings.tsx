@@ -43,8 +43,7 @@ export default function Settings({ params }: ScreenProps) {
       <PageHeader en="Settings" ar="الإعدادات" className="mb-space-xs" detail={[
         <bdi lang="ar">{reciter.nameAr}</bdi>,
         t('Wird at {time}', { time: digits(s.wirdTime) }),
-        <span lang="ar" className="text-secondary">{RIWAYAH}</span>,
-      ]} />
+      ]} place={RIWAYAH} />
       {hasBackend && (
         <Group en="Account and backup" ar="الحساب والنسخ الاحتياطي">
           <div className="px-space-md py-space-sm"><BackupBadge /></div>
@@ -66,7 +65,7 @@ export default function Settings({ params }: ScreenProps) {
           <div className="flex w-full flex-col gap-space-sm">
             <SegmentedControl size="sm" label={t('Text size')} value={s.textSize} onChange={(v) => set({ textSize: v })} className="w-full"
               options={[{ value: 'm', label: t('Normal') }, { value: 'l', label: t('Large') }, { value: 'xl', label: t('Larger') }]} />
-            <div className="rounded-control bg-surface-container-low px-space-sm"><VerseBlock text="قُلْ هُوَ ٱللَّهُ أَحَدٌ" reference="الإخلاص ١" size="read" /></div>
+            <div className="rounded-control bg-surface-container px-space-sm"><VerseBlock text="قُلْ هُوَ ٱللَّهُ أَحَدٌ" reference="الإخلاص ١" size="read" /></div>
           </div>
         </Row>
         <Row icon="contrast" label={t('Theme')}>
@@ -108,7 +107,7 @@ export default function Settings({ params }: ScreenProps) {
 
       <Group id="set-wird" en="Study time and teacher" ar="الورد والشيخ">
         <Row icon="schedule" label={t('Wird time')}>
-          <input type="time" className={fieldCls('h-11 w-36')} value={s.wirdTime} onChange={(e) => e.target.value && set({ wirdTime: e.target.value })} aria-label={t('Wird time')} />
+          <input type="time" dir="ltr" className={fieldCls('h-11 w-40')} value={s.wirdTime} onChange={(e) => e.target.value && set({ wirdTime: e.target.value })} aria-label={t('Wird time')} />
         </Row>
         <Row icon="event" label={t('Add to calendar')} hint={t('A daily event at your wird time, plus your teacher day. Open the file to add it.')}>
           <Button variant="secondary" size="sm" onClick={() => download('tajweed-wird.ics', makeWirdIcs(s, location.href), 'text/calendar')}>
@@ -132,7 +131,7 @@ export default function Settings({ params }: ScreenProps) {
         </Row>
         <Row icon="person" label={t("Teacher's name")}>
           <input
-            type="text" dir="auto" lang="ar" value={name} placeholder="الشيخ…" aria-label={t("Teacher's name")} className={fieldCls('sm:w-56')}
+            type="text" dir={name ? "auto" : "rtl"} lang="ar" value={name} placeholder="الشيخ…" aria-label={t("Teacher's name")} className={fieldCls('sm:w-56')}
             onChange={(e) => setName(e.target.value)} onBlur={() => set({ teacherName: name.trim() || undefined })}
           />
         </Row>

@@ -69,7 +69,7 @@ class _MutunState extends State<Mutun> {
         _open.clear();
       }),
     );
-    final verse = TextStyle(fontFamily: Fonts.naskh, fontSize: 20, height: 1.9, color: c.onSurface);
+    final verse = context.type.naskh(20).copyWith(height: 1.9, color: c.onSurface);
     return PageBody(
       gap: Space.md,
       items: [
@@ -148,19 +148,16 @@ class _MutunState extends State<Mutun> {
                                 style: verse.copyWith(color: c.primary),
                               ),
                           ] else ...[
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(text: '${l.sadr} '),
-                                  TextSpan(
-                                    text: '\u06de',
-                                    style: TextStyle(color: c.gold),
-                                  ),
-                                  TextSpan(text: ' ${l.ajz}'),
-                                ],
-                              ),
+                            // a bayt breaks between its halves, not inside one (as the web's inline-block halves)
+                            Wrap(
                               textDirection: TextDirection.rtl,
-                              style: verse,
+                              spacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(l.sadr, textDirection: TextDirection.rtl, style: verse),
+                                Text('\u06de', style: verse.copyWith(color: c.gold)),
+                                Text(l.ajz, textDirection: TextDirection.rtl, style: verse),
+                              ],
                             ),
                             if (l.gloss != null) Tx(l.gloss!, style: ty.label.weight(400).copyWith(color: c.onSurfaceVariant)),
                             if (rules.isNotEmpty)

@@ -64,7 +64,7 @@ const bi = (en: string) => ({ en: t(en), ar: SECTION_AR[en] })
 function MoreExample({ ex, audio }: { ex: Example; audio: StudyAudio }) {
   const vs = useVerse(ex.verseKey)
   return (
-    <li className="flex items-center gap-space-sm rounded-control bg-surface-container-low px-space-sm">
+    <li className="flex items-center gap-space-sm rounded-control bg-surface-container px-space-sm">
       <PlayButton audio={audio} label={verseRef(ex.verseKey)} onClick={vs.verse && (() => audio.example(vs.verse!, ex))} />
       <div className="min-w-0 flex-1">
         <ExampleVerse ex={ex} vs={vs} spanOnly reference />
@@ -112,10 +112,10 @@ function Matn({ lines }: { lines: MatnLine[] }) {
   const shown = lines.slice(0, 3)
   return (
     <SectionCard {...bi('In the matn')}>
-      <div className="flex flex-col gap-space-sm rounded-control bg-surface-container-low p-space-md text-center">
+      <div className="flex flex-col gap-space-sm rounded-control bg-surface-container p-space-md text-center">
         {shown.map(m => (
           <figure key={m.id} className="flex flex-col gap-0.5">
-            <blockquote lang="ar" dir="rtl" className="font-naskh text-[19px] leading-[1.9] text-on-surface">
+            <blockquote lang="ar" dir="rtl" className="text-naskh-20 leading-[1.9] text-on-surface">
               {m.sadr} <span aria-hidden className="text-gold">۞</span> {m.ajz}
             </blockquote>
             {!isAr && m.gloss && <figcaption className="text-label font-normal text-on-surface-variant"><Tx>{m.gloss}</Tx></figcaption>}
@@ -188,7 +188,7 @@ export function RuleBody({ lesson, audio, onRead, example }: { lesson: Lesson; a
   if (counts)
     put(main, 'long',
       <SectionCard n={++n} {...bi('How long')} className={EMPH}>
-        <div className="flex flex-wrap items-center justify-between gap-space-sm rounded-control bg-surface-container-low p-space-md">
+        <div className="flex flex-wrap items-center justify-between gap-space-sm rounded-control bg-surface-container p-space-md">
           <span className="text-headline-md text-on-surface">{countsText(counts.min === counts.max ? counts.min : `${counts.min}–${counts.max}`)}</span>
           <CountBeats min={counts.min} max={counts.max} className="flex-wrap" />
         </div>
@@ -201,7 +201,7 @@ export function RuleBody({ lesson, audio, onRead, example }: { lesson: Lesson; a
       <SectionCard n={++n} {...bi('When it applies')} className={EMPH}>
         <ol className="flex flex-col gap-space-sm">
           {(allConds ? conds : conds.slice(0, SHOW)).map((c, i) => (
-            <li key={i} className="flex gap-space-sm rounded-control bg-surface-container-low p-space-sm ps-space-md">
+            <li key={i} className="flex gap-space-sm rounded-control bg-surface-container p-space-sm ps-space-md">
               <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-container-lowest text-label font-semibold text-primary">{digits(i + 1)}</span>
               <span className="min-w-0 leading-relaxed"><Tx>{c}</Tx></span>
             </li>
@@ -218,7 +218,7 @@ export function RuleBody({ lesson, audio, onRead, example }: { lesson: Lesson; a
   if (ex0)
     put(side.length ? main : side, 'ex',
       <SectionCard n={++n} {...bi('Example')}>
-        <ExampleCard ex={ex0} eyebrow={false} className="mt-space-xs rounded-control border-0 bg-surface-container-low" audio={audio} played={played} onPlayed={() => setPlayed(true)} />
+        <ExampleCard ex={ex0} eyebrow={false} className="mt-space-xs rounded-control border-0 bg-surface-container" audio={audio} played={played} onPlayed={() => setPlayed(true)} />
       </SectionCard>,
     )
 
@@ -240,7 +240,7 @@ export function RuleBody({ lesson, audio, onRead, example }: { lesson: Lesson; a
       {hasMore && (
         <Accordion type="single" collapsible className="rounded-card border border-outline-variant bg-surface-container-lowest px-space-md">
           <AccordionItem value="more">
-            <AccordionTrigger><span className="flex items-center gap-space-sm"><Icon name="library_books" size={20} className="text-secondary" />{t('More')}</span></AccordionTrigger>
+            <AccordionTrigger><span className="flex items-center gap-space-sm"><Icon name="library_books" size={20} className="text-primary" />{t('More')}</span></AccordionTrigger>
             <AccordionContent className="flex flex-col gap-space-md">
               {detail && <div><h4 className={SUB}>{t('In detail')}</h4><p><Tx>{detail}</Tx></p></div>}
               {moreEx.length > 0 && (

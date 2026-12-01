@@ -56,7 +56,8 @@ class LevelChip extends StatelessWidget {
       icon: icon,
       tone: tone,
       fill: level != 'not-started',
-      label: iconOnly ? null : '${t(word)}${detail == null ? '' : ' · $detail'}',
+      // the count in brackets: a dot beside the Arabic zero (itself a dot) read as two zeros
+      label: iconOnly ? null : '${t(word)}${detail == null ? '' : ' ($detail)'}',
       semanticLabel: iconOnly ? t(word) : null,
     );
   }
@@ -70,7 +71,7 @@ class ColourDot extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 10,
     height: 10,
-    decoration: BoxDecoration(color: colour == null ? context.c.gold : tajweedColour(context.c, colour!), shape: BoxShape.circle),
+    decoration: BoxDecoration(color: colour == null ? context.c.outline : tajweedColour(context.c, colour!), shape: BoxShape.circle),
   );
 }
 
@@ -86,7 +87,7 @@ class ContentLine extends StatelessWidget {
         ? Text(
             x,
             textDirection: TextDirection.rtl,
-            style: TextStyle(fontFamily: Fonts.quran, fontFamilyFallback: Fonts.quranFallback, fontSize: 24, height: 2, color: context.c.onSurface),
+            style: TextStyle(fontFamily: Fonts.quran, fontFamilyFallback: Fonts.quranFallback, fontSize: VerseSize.inline.px, height: 2, color: context.c.onSurface),
           )
         : Tx(x);
   }
@@ -289,7 +290,7 @@ class _RulesState extends State<Rules> {
                               child: Text(
                                 x.tp.nameAr,
                                 textDirection: TextDirection.rtl,
-                                style: TextStyle(fontFamily: Fonts.naskh, fontSize: 22, height: 1.4, color: c.onSurface).weight(700),
+                                style: context.type.naskh(22).copyWith(color: c.onSurface).weight(700),
                               ),
                             ),
                             Tx(isAr ? x.tp.intro : '${x.tp.nameEn}. ${x.tp.intro}', style: ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
@@ -338,7 +339,7 @@ class _RulesState extends State<Rules> {
         for (final l in rows)
           Container(
             padding: const EdgeInsets.all(Space.sm),
-            decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+            decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -415,7 +416,8 @@ class _RuleRow extends StatelessWidget {
       if (status.correction) AppChip(tone: ChipTone.error, icon: Icons.flag, fill: true, label: t('correction open')),
       LevelChip(level: status.level),
     ];
-    final big = MediaQuery.textScalerOf(context).scale(1) >= 1.5; // no room beside the name: chips go under it
+    // no room beside the name on a phone or at large text: the chips go under it (beside it they broke the facts line)
+    final big = MediaQuery.textScalerOf(context).scale(1) >= 1.5 || MediaQuery.sizeOf(context).width < 600;
     return InkWell(
       onTap: () => go(context, href('rules', l.id)),
       child: Container(
@@ -439,10 +441,15 @@ class _RuleRow extends StatelessWidget {
                     Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        for (final (i, f) in facts.indexed) ...[
-                          if (i > 0) const Sep(),
-                          Text(f, style: ty.label.weight(400).copyWith(color: c.onSurfaceVariant)),
-                        ],
+                        // a fact keeps its separator: a line never ends on a bullet
+                        for (final (i, f) in facts.indexed)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (i > 0) const Sep(),
+                              Flexible(child: Text(f, style: ty.label.weight(400).copyWith(color: c.onSurfaceVariant))),
+                            ],
+                          ),
                       ],
                     ),
                   if (big) Wrap(spacing: Space.xs, runSpacing: Space.xs, children: chips),
@@ -491,7 +498,7 @@ class _MindMap extends StatelessWidget {
                       Icon(Icons.auto_awesome, size: 20, color: c.onPrimary),
                       Text(
                         '\u0627\u0644\u062a\u062c\u0648\u064a\u062f',
-                        style: TextStyle(fontFamily: Fonts.naskh, fontSize: 22, height: 1.4, color: c.onPrimary).weight(700),
+                        style: context.type.naskh(22).copyWith(color: c.onPrimary).weight(700),
                       ),
                       if (!isAr)
                         Text(
@@ -634,7 +641,7 @@ class _RuleState extends State<RuleScreen> {
         final lit = s.verseKey == e.verseKey && s.word != null ? s.word!.$1 + 1 : null;
         return Container(
           padding: const EdgeInsets.all(Space.md),
-          decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+          decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.xs,
@@ -753,7 +760,7 @@ class _RuleState extends State<RuleScreen> {
                   height: 28,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(Radii.control),
                     border: Border.all(color: c.outlineVariant),
                   ),
                   child: Row(
@@ -776,7 +783,7 @@ class _RuleState extends State<RuleScreen> {
             child: Text(
               lesson.nameAr,
               textDirection: TextDirection.rtl,
-              style: TextStyle(fontFamily: Fonts.naskh, fontSize: 30, height: 1.5, color: c.onSurface).weight(700),
+              style: context.type.naskh(30).copyWith(height: 1.5, color: c.onSurface).weight(700),
             ),
           ),
           if (!isAr) Text(lesson.nameEn, style: ty.headlineMd.weight(500).copyWith(color: c.onSurfaceVariant)),
@@ -854,7 +861,7 @@ class _RuleState extends State<RuleScreen> {
                   style: ty.bodyMd.copyWith(color: c.onPrimary.withValues(alpha: 0.9)),
                 ),
                 Material(
-                  color: c.secondaryContainer,
+                  color: c.onPrimary, // the banner's action: white on the teal fill (gold is ornament, never an action)
                   borderRadius: BorderRadius.circular(Radii.control),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(Radii.control),
@@ -866,8 +873,8 @@ class _RuleState extends State<RuleScreen> {
                         mainAxisSize: MainAxisSize.min,
                         spacing: 8,
                         children: [
-                          Flexible(child: Text(t('Learn this'), style: ty.bodyMd.weight(600).copyWith(color: c.onSecondaryContainer))),
-                          Icon(Icons.arrow_forward, size: 20, color: c.onSecondaryContainer),
+                          Flexible(child: Text(t('Learn this'), style: ty.bodyMd.weight(600).copyWith(color: c.primaryFill))),
+                          Icon(Icons.arrow_forward, size: 20, color: c.primaryFill),
                         ],
                       ),
                     ),
@@ -1019,7 +1026,7 @@ class _RuleState extends State<RuleScreen> {
                     runSpacing: Space.xs,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Icon(Icons.history_edu_outlined, size: 20, color: c.secondary),
+                      Icon(Icons.history_edu_outlined, size: 20, color: c.primary),
                       for (final m in matn)
                         InkWell(
                           onTap: () => go(context, '${href('mutun', m.k)}?from=${m.from}&to=${m.to}'),

@@ -99,7 +99,7 @@ export function EmptyState({ title, children, action, icon }: { title: ReactNode
 export function Nudge({ children, action, onDismiss }: { children: ReactNode; action?: ReactNode; onDismiss?: () => void }) {
   return (
     <div role="note" className="flex items-start gap-space-sm rounded-card border border-outline-variant bg-surface-container-lowest py-space-sm ps-space-md pe-space-xs text-body-md text-on-surface">
-      <Icon name="info" size={20} className="mt-3 text-secondary" />
+      <Icon name="info" size={20} className="mt-3 text-primary" />
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-space-sm gap-y-space-xs py-space-xs">
         <p className="min-w-0 flex-1 basis-56 py-1.5">{children}</p>
         {action}

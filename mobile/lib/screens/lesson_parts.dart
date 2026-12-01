@@ -27,7 +27,7 @@ class Instruction extends StatelessWidget {
     final c = context.c;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
-      decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.card)),
+      decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.card)),
       child: Row(spacing: Space.sm, children: [
         Container(
           width: 32,
@@ -281,10 +281,10 @@ class _TermRow extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Space.md),
-      decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+      decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
         Wrap(spacing: Space.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text(term.term, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: Fonts.naskh, fontSize: 22, height: 1.5, color: c.primary).weight(700)),
+          Text(term.term, textDirection: TextDirection.rtl, style: context.type.naskh(22).copyWith(height: 1.5, color: c.primary).weight(700)),
           if (!isAr) Text(term.say, style: ty.bodyMd.copyWith(color: c.onSurfaceVariant, fontStyle: FontStyle.italic)),
         ]),
         Tx(isAr ? term.ar : term.en, style: ty.bodyMd.copyWith(color: c.onSurface)),
@@ -326,7 +326,7 @@ class _FoldState extends State<Fold> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 44),
               child: Row(spacing: Space.sm, children: [
-                Icon(widget.icon, size: 20, color: c.secondary),
+                Icon(widget.icon, size: 20, color: c.primary),
                 Expanded(child: Text(widget.title, style: context.type.bodyMd.weight(600).copyWith(color: c.onSurface))),
                 AnimatedRotation(turns: _open ? 0.5 : 0, duration: const Duration(milliseconds: 150), child: Icon(Icons.expand_more, size: 20, color: c.outline)),
               ]),
@@ -418,7 +418,7 @@ class _TeachViewState extends State<TeachView> {
           Container(
             margin: const EdgeInsets.only(top: Space.sm),
             padding: const EdgeInsets.all(Space.md),
-            decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+            decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
             child: Text.rich(TextSpan(children: [
               TextSpan(text: t('Why: '), style: p.weight(600)),
               TextSpan(text: bidi(x.why), style: p),
@@ -447,7 +447,7 @@ class _TeachViewState extends State<TeachView> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(Space.md),
-                decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+                decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
                   Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
                     Padding(padding: const EdgeInsets.only(top: 4), child: Icon(Icons.close, size: 18, color: c.error)),
@@ -556,7 +556,7 @@ class _RuleBodyState extends State<RuleBody> {
         sec('In the matn', Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.sm, children: [
           Container(
             padding: const EdgeInsets.all(Space.md),
-            decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+            decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
             child: Column(spacing: Space.sm, children: [
               for (final m in shown)
                 Column(children: [
@@ -564,7 +564,7 @@ class _RuleBodyState extends State<RuleBody> {
                     TextSpan(children: [TextSpan(text: '${m.sadr} '), TextSpan(text: '\u06de', style: TextStyle(color: c.gold)), TextSpan(text: ' ${m.ajz}')]),
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.rtl,
-                    style: TextStyle(fontFamily: Fonts.naskh, fontSize: 19, height: 1.9, color: c.onSurface),
+                    style: context.type.naskh(20).copyWith(height: 1.9, color: c.onSurface),
                   ),
                   if (!isAr && m.gloss != null) Tx(m.gloss!, textAlign: TextAlign.center, style: ty.label.weight(400).copyWith(color: c.onSurfaceVariant)),
                 ]),
@@ -595,7 +595,7 @@ class _RuleBodyState extends State<RuleBody> {
         sec('How long', Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.sm, children: [
           Container(
             padding: const EdgeInsets.all(Space.md),
-            decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+            decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
             child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: Space.sm, runSpacing: Space.sm, children: [
               Text(countsText(counts.min == counts.max ? counts.min : '${counts.min}\u2013${counts.max}'), style: ty.headlineMd.copyWith(color: c.onSurface)),
               CountBeats(min: counts.min, max: counts.max),
@@ -608,7 +608,7 @@ class _RuleBodyState extends State<RuleBody> {
           for (final (i, x) in (_allConds ? conds : conds.take(3)).indexed)
             Container(
               padding: const EdgeInsetsDirectional.fromSTEB(Space.md, Space.sm, Space.sm, Space.sm),
-              decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+              decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.sm, children: [
                 Text(digits(i + 1), style: ty.label.weight(600).copyWith(color: c.primary)),
                 Expanded(child: Tx(x, style: ty.bodyMd.copyWith(color: c.onSurface))),
@@ -639,7 +639,7 @@ class _RuleBodyState extends State<RuleBody> {
                 from: ex.verseKey,
                 builder: (context, vs, _) => Container(
                   padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-                  decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+                  decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
                   child: Row(spacing: Space.sm, children: [
                     PlayButton(audio: widget.audio, label: verseRef(ex.verseKey), onTap: vs == null ? null : () => widget.audio.example(vs.first, ex)),
                     Expanded(child: ExampleVerse(ex: ex, verse: vs?.first, spanOnly: true, reference: true)),
@@ -684,7 +684,7 @@ class Drill extends StatelessWidget {
     return Panel(children: [
       Text(t('Say each one slowly, from its place. Record yourself, then listen back.'), style: context.type.bodyLg.copyWith(color: c.onSurface)),
       Text(syllables.join('\u060c '), textAlign: TextAlign.center, textDirection: TextDirection.rtl,
-          style: TextStyle(fontFamily: Fonts.quran, fontFamilyFallback: Fonts.quranFallback, fontSize: 32, height: 2, color: c.onSurface)),
+          style: TextStyle(fontFamily: Fonts.quran, fontFamilyFallback: Fonts.quranFallback, fontSize: VerseSize.read.px, height: 2, color: c.onSurface)),
       recorderCards(from: 'drill:${lesson.id}', audio: audio, recordN: 1),
     ]);
   }
@@ -839,7 +839,7 @@ class ReviewSummary extends StatelessWidget {
     Widget stat(String label, String value) => Expanded(
       child: Container(
         padding: const EdgeInsets.all(Space.md),
-        decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.card)),
+        decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.card)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: ty.label.copyWith(color: c.onSurfaceVariant)),
           Text(value, style: ty.headlineLg.copyWith(color: c.onSurface)),

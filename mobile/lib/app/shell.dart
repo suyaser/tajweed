@@ -200,7 +200,7 @@ class _CloseButton extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(Radii.control),
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
@@ -229,7 +229,7 @@ class _TabBarTop extends StatelessWidget {
         header: true,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(meta['onboarding']!.ar,
-              style: TextStyle(fontFamily: Fonts.naskh, fontSize: 22, height: 1.25, color: c.primary).weight(700)),
+              style: context.type.naskh(22).copyWith(height: 1.25, color: c.primary).weight(700)),
           if (!isAr) Text('TAJWEED PATH', style: ty.caption.copyWith(color: c.onSurfaceVariant, letterSpacing: 1.1)),
         ]),
       ),
@@ -275,7 +275,7 @@ class _TabBar extends StatelessWidget {
                       Container(
                         width: 56,
                         height: 28,
-                        decoration: BoxDecoration(color: on ? c.primaryContainer : null, borderRadius: BorderRadius.circular(14)),
+                        decoration: BoxDecoration(color: on ? c.primaryContainer : null, borderRadius: BorderRadius.circular(Radii.control)),
                         child: Icon(on ? tab.on : tab.icon, size: 22, color: fg),
                       ),
                       if (isAr)

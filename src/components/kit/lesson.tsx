@@ -108,7 +108,7 @@ export function LetterTile({ letter, name, selected, onClick, className }: {
   )
   const body = (
     <>
-      <span lang="ar" dir="rtl" className="font-naskh text-[28px] leading-[1.3] font-semibold">{letter}</span>
+      <span lang="ar" dir="rtl" className="text-naskh-28 leading-[1.3] font-semibold">{letter}</span>
       {name && <span className="text-caption text-on-surface-variant">{name}</span>}
     </>
   )

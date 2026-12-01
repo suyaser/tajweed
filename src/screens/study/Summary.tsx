@@ -43,12 +43,12 @@ export function Summary({ results, items, corrections, today, onMore }: {
         <h2 id="sum-h" className="text-headline-lg text-on-surface">{t('Review done.')}</h2>
       </div>
       <div className="grid grid-cols-2 gap-space-sm">
-        <div className="rounded-card bg-surface-container-low p-space-md">
+        <div className="rounded-card bg-surface-container p-space-md">
           <p className="text-label text-on-surface-variant">{t('Reviewed')}</p>
           <p className="text-headline-lg text-on-surface">{digits(results.length)}</p>
         </div>
         {quiz.length > 0 && (
-          <div className="rounded-card bg-surface-container-low p-space-md">
+          <div className="rounded-card bg-surface-container p-space-md">
             <p className="text-label text-on-surface-variant">{t('Correct')}</p>
             <p className="text-headline-lg text-on-surface">{t('{n} of {m}', { n: right, m: quiz.length })}</p>
           </div>

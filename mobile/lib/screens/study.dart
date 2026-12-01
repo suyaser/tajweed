@@ -413,7 +413,7 @@ class _ExampleCardState extends State<ExampleCard> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: Space.md),
-                  decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+                  decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
                   child: ExampleVerse(ex: ex, verse: v, size: VerseSize.read),
                 ),
             ],

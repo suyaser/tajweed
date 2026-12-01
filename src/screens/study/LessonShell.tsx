@@ -100,7 +100,7 @@ export function StepNav({ stateOf, onGo }: { stateOf: (id: StepId) => StepState;
 /** The step's one instruction line (its h2), with the step's icon. */
 export function Instruction({ icon, children }: { icon: string; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-space-sm rounded-card bg-surface-container-low px-space-md py-space-sm">
+    <div className="flex items-start gap-space-sm rounded-card bg-surface-container px-space-md py-space-sm">
       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary-container text-on-secondary-container"><Icon name={icon} size={18} /></span>
       <h2 className="min-w-0 self-center text-body-lg font-medium text-on-surface outline-none" tabIndex={-1}>{children}</h2>
     </div>

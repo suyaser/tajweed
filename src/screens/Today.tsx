@@ -62,7 +62,7 @@ function StepLine({ steps }: { steps?: LessonSteps }) {
 
 /** The inset panel at the heart of the Continue card. */
 function Inset({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('flex flex-col gap-space-sm rounded-card bg-surface-container-low p-space-md', className)}>{children}</div>
+  return <div className={cn('flex flex-col gap-space-sm rounded-card bg-surface-container p-space-md', className)}>{children}</div>
 }
 
 export default function Today() {
@@ -186,7 +186,7 @@ export default function Today() {
 
       <aside className="flex min-w-0 flex-col gap-space-lg">
         <Panel as="div" className="flex-row flex-wrap items-center gap-space-md">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface-container-low text-primary"><Icon name="history_edu" /></span>
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface-container text-primary"><Icon name="history_edu" /></span>
           <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
             <h2 className="flex flex-wrap items-baseline gap-x-space-sm">
               <span className="text-body-lg font-semibold text-on-surface">{t('Review')}</span>

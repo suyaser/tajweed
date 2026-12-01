@@ -76,7 +76,7 @@ class _TodayState extends State<Today> {
     Widget inset(List<Widget> children, {bool center = false}) => Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Space.md),
-      decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.card)),
+      decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.card)),
       child: Column(crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start, spacing: Space.sm, children: children),
     );
     final body = ty.bodyMd.copyWith(color: c.onSurfaceVariant);
@@ -182,7 +182,7 @@ class _TodayState extends State<Today> {
           Container(
             width: 48,
             height: 48,
-            decoration: BoxDecoration(color: c.surfaceContainerLow, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: c.surfaceContainer, shape: BoxShape.circle),
             child: Icon(Icons.history_edu_outlined, color: c.primary),
           ),
           Expanded(
@@ -215,7 +215,7 @@ class _TodayState extends State<Today> {
               LinkRow(
                 onTap: () => go(context, href('listen', p.from == p.to ? p.from : '${p.from}-${p.to}')),
                 child: Wrap(spacing: Space.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Text(rangeRef(p.from, p.to), textDirection: TextDirection.rtl, style: TextStyle(fontFamily: Fonts.naskh, fontSize: 18, height: 1.6, color: c.onSurface).weight(600)),
+                  Text(rangeRef(p.from, p.to), textDirection: TextDirection.rtl, style: context.type.naskh(18).copyWith(height: 1.6, color: c.onSurface).weight(600)),
                   Text(content.getLesson(p.id)?.nameAr ?? '', textDirection: TextDirection.rtl, style: ty.arabicLabel.weight(400).copyWith(color: c.onSurfaceVariant)),
                 ]),
               ),

@@ -46,4 +46,4 @@ export function Item({ children, end, className }: { children: ReactNode; end?: 
 }
 
 /** A verse reference as a big Arabic link / label. */
-export const refCls = 'font-naskh text-[20px] leading-[1.6] font-semibold text-on-surface no-underline hover:text-primary'
+export const refCls = 'text-naskh-20 leading-[1.6] font-semibold text-on-surface no-underline hover:text-primary'

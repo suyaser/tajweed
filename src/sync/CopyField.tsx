@@ -20,7 +20,7 @@ export function CopyField({ text, label }: { text: string; label: string }) {
   }
   return (
     <div className="flex flex-col gap-space-sm">
-      <input ref={ref} className={fieldCls('bg-surface-container-low font-mono text-body-md')} dir="ltr" readOnly value={text} aria-label={label} onFocus={(e) => e.target.select()} />
+      <input ref={ref} className={fieldCls('bg-surface-container font-mono text-body-md')} dir="ltr" readOnly value={text} aria-label={label} onFocus={(e) => e.target.select()} />
       <div className="flex flex-wrap items-center gap-space-sm">
         <Button variant="secondary" onClick={copy}><Icon name="content_copy" size={20} />{t('Copy {label}', { label: label.toLowerCase() })}</Button>
         {msg && <span className="text-body-md text-on-surface-variant" role="status">{msg}</span>}

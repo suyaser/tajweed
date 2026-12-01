@@ -216,7 +216,7 @@ export function ExampleCard({ ex, eyebrow, audio, played, onPlayed, hidden = fal
               <Button variant="tertiary" size="sm" aria-expanded={whole} onClick={() => setWhole(!whole)}>
                 {whole ? t('Hide the whole ayah') : t('Show the whole ayah')}<Icon name={whole ? 'expand_less' : 'expand_more'} size={20} />
               </Button>
-              {whole && <div className="w-full rounded-control bg-surface-container-low px-space-md"><ExampleVerse ex={ex} vs={vs} size="read" /></div>}
+              {whole && <div className="w-full rounded-control bg-surface-container px-space-md"><ExampleVerse ex={ex} vs={vs} size="read" /></div>}
             </div>
           )}
           {children}

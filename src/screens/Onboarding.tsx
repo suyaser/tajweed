@@ -80,7 +80,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
     <>
       <header className="flex flex-col items-center gap-space-xs pt-space-md text-center">
         <span aria-hidden className="grid size-14 place-items-center rounded-full bg-secondary-container text-on-secondary-container"><Icon name="auto_stories" size={28} /></span>
-        <p lang="ar" className="mt-space-xs font-naskh text-[32px] leading-[1.4] font-bold text-primary">مسار التجويد</p>
+        <p lang="ar" className="mt-space-xs text-naskh-32 leading-[1.4] font-bold text-primary">مسار التجويد</p>
         <p lang="en" className="text-label tracking-[0.2em] text-on-surface-variant uppercase">Tajweed Path</p>
         <span aria-hidden className="mt-space-xs h-0.5 w-12 rounded-full bg-gold" />
       </header>
@@ -105,7 +105,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
             ['record_voice_over', t("Keeps your teacher's corrections, if you have one")],
           ] as const).map(([icon, text]) => (
             <li key={icon} className="flex items-center gap-space-md rounded-card border border-outline-variant bg-surface-container-lowest p-space-md">
-              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-container-low text-primary"><Icon name={icon} size={22} /></span>
+              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-container text-primary"><Icon name={icon} size={22} /></span>
               <span className="text-body-lg text-on-surface">{text}</span>
             </li>
           ))}
@@ -168,7 +168,7 @@ function Choice({ on, onClick, children }: { on: boolean; onClick: () => void; c
     <button type="button" aria-pressed={on} onClick={onClick}
       className={cn(
         'flex min-h-16 flex-1 cursor-pointer items-center justify-between gap-space-sm rounded-card border px-space-md text-start transition-colors',
-        on ? 'border-2 border-primary bg-surface-container-lowest text-primary' : 'border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container',
+        on ? 'border-2 border-primary bg-surface-container-lowest text-primary' : 'border-outline-variant bg-surface-container text-on-surface hover:bg-surface-container',
       )}>
       {children}
       <Icon name={on ? 'check_circle' : 'radio_button_unchecked'} size={22} fill={on} className={on ? 'text-primary' : 'text-outline'} />

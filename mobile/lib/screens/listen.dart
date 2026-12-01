@@ -258,7 +258,7 @@ class _ListenState extends State<Listen> {
                 if (colours)
                   Container(
                     padding: const EdgeInsets.all(Space.md),
-                    decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(Radii.control)),
+                    decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: Space.sm,
@@ -302,7 +302,7 @@ class _ListenState extends State<Listen> {
             Text(
               label,
               textDirection: TextDirection.rtl,
-              style: TextStyle(fontFamily: Fonts.naskh, fontSize: 24, height: 1.4, color: c.onSurface).weight(700),
+              style: context.type.naskh(24).copyWith(color: c.onSurface).weight(700),
             ),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -441,7 +441,7 @@ class _ReciterPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c;
     return Container(
-      width: 200,
+      width: 280, // the longest name (محمود خليل الحصري (المعلّم)) whole; the Wrap puts it under its label when narrow
       constraints: const BoxConstraints(minHeight: 48),
       padding: const EdgeInsets.symmetric(horizontal: Space.sm),
       decoration: BoxDecoration(
@@ -685,7 +685,7 @@ class _Transport extends StatelessWidget {
                                     height: i == s.index ? 6 : 4,
                                     decoration: BoxDecoration(
                                       color: i <= s.index ? c.primary : c.surfaceContainerHighest,
-                                      borderRadius: BorderRadius.circular(3),
+                                      borderRadius: BorderRadius.circular(Radii.bar),
                                     ),
                                   ),
                                 ),
@@ -739,14 +739,17 @@ class _Transport extends StatelessWidget {
                       excludeSemantics: true,
                       child: Opacity(
                         opacity: unavailable != null ? 0.5 : 1,
-                        child: Material(
-                          color: c.primaryFill,
-                          shape: const CircleBorder(),
-                          elevation: 2,
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: unavailable != null ? null : onPlay,
-                            child: SizedBox(width: 64, height: 64, child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 32, color: c.onPrimary)),
+                        // the token shadow, as the web (elevation drew a black ring in dark mode)
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: c.shadowCard),
+                          child: Material(
+                            color: c.primaryFill,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: unavailable != null ? null : onPlay,
+                              child: SizedBox(width: 64, height: 64, child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 32, color: c.onPrimary)),
+                            ),
                           ),
                         ),
                       ),

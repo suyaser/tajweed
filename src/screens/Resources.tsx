@@ -4,7 +4,7 @@ import { RECITERS } from '../quran'
 import videos from '../../content/videos.json'
 import resources from '../../content/resources.json'
 import { Bdi, Group, T } from '../components'
-import { isAr, t } from '../i18n'
+import { digits, isAr, t } from '../i18n'
 import { Page, PageHeader, Sep } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 
@@ -110,9 +110,9 @@ function Episodes() {
   return (
     <span className="flex flex-wrap gap-space-xs pt-1">
       {EPISODES.map((id, i) => (
-        <a key={id} href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener" aria-label={t('Episode {n}', { n: i + 1 })} lang="ar"
-          className="grid size-11 place-items-center rounded-full bg-surface-container text-arabic-body font-semibold text-primary no-underline hover:bg-primary-container">
-          {'١٢٣٤٥٦'[i]}
+        <a key={id} href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener" aria-label={t('Episode {n}', { n: i + 1 })} 
+          className="grid size-11 place-items-center rounded-full bg-surface-container text-body-md font-semibold text-primary no-underline hover:bg-primary-container">
+          {digits(i + 1)}
         </a>
       ))}
     </span>

@@ -147,9 +147,16 @@ bool _latinLine(String s) => _latinLetter.allMatches(s).length > _arChar.allMatc
 /// every Latin run is an LTR isolate and digits are Arabic-Indic; an untranslated English line inside the Arabic UI
 /// stays one LTR isolate with Arabic islands. [surahName] turns `(16:125)` references into surah names.
 String bidi(String s, {String Function(int)? surahName}) {
-  final c = carryMarks(surahName == null ? s : arRefs(s, surahName));
-  String arIslands(String x) => splitBidi(x).map((p) => p.island ? '$rli${p.text}$pdi' : p.text).join();
+  // an equation (رَبِّ = رَبْ + بِ) never breaks at its = or +, nor a name at its al-
+  final c = carryMarks(surahName == null ? s : arRefs(s, surahName)).replaceAllMapped(RegExp(r' ([=+]) '), (m) => '\u00a0${m[1]}\u00a0')
+      .replaceAllMapped(RegExp(r'\b([Aa][lnrsdtz]|[Aa]sh)-(?=[A-Z])'), (m) => '${m[1]}\u2011') // al-Husary stays whole
+      .replaceAllMapped(RegExp(r'\S+/\S+'), (m) => m[0]!.replaceAllMapped(RegExp(r'([/-])(?=\S)'), (k) => '${k[1]}\u2060')) // a path
+      .replaceAllMapped(RegExp('(\\d) (?=[\u0600-\u06ff])'), (m) => '${m[1]}\u00a0'); // 2 حركات
+  // a short Arabic run (≤ 5 words) or a bracketed group in English never breaks inside: a break flipped its brackets
+  String keep(String t) => t.trim().split(RegExp(r'\s+')).length <= 5 || t.trim().startsWith('(') ? t.replaceAll(' ', '\u00a0') : t;
+  String arIslands(String x) => splitBidi(x).map((p) => p.island ? '$rli${keep(p.text)}$pdi' : p.text).join();
   if (isAr && _latinLine(c)) return '$lri${arIslands(c)}$pdi';
-  if (isAr) return splitLatin(digits(c)).map((p) => p.island ? '$lri${p.text}$pdi' : p.text).join();
+  // a word joiner after / and - keeps a Latin name or URL (cpfair/quran-align) whole; it breaks only at its spaces
+  if (isAr) return splitLatin(digits(c)).map((p) => p.island ? '$lri${p.text.replaceAllMapped(RegExp(r'([/-])(?=\S)'), (m) => '${m[1]}\u2060')}$pdi' : p.text).join();
   return arIslands(c);
 }

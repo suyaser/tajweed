@@ -6,3 +6,6 @@ dist
 tsconfig.tsbuildinfo
 supabase/.temp
 supabase/.branches
+
+# Stitch captures for porting a screen (CLAUDE.md)
+/build/

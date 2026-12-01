@@ -91,8 +91,8 @@ function Recitation({ d }: { d: UserData }) {
                     <li key={s.id} className="grid min-h-8 grid-cols-[7.5em_1fr_auto] items-center gap-x-space-sm">
                       <span className="text-label text-on-surface-variant">{dayLabel(s.on)}</span>
                       <span className="flex flex-wrap gap-[3px]" aria-hidden="true">
-                        {Array.from({ length: j }, (_, i) => <i key={'j' + i} className="size-3 rounded-[3px] bg-error" />)}
-                        {Array.from({ length: k }, (_, i) => <i key={'k' + i} className="size-3 rounded-[3px] border-[1.5px] border-outline" />)}
+                        {Array.from({ length: j }, (_, i) => <i key={'j' + i} className="size-3 rounded-bar bg-error" />)}
+                        {Array.from({ length: k }, (_, i) => <i key={'k' + i} className="size-3 rounded-bar border-[1.5px] border-outline" />)}
                       </span>
                       <span className="text-label text-on-surface"><Tx>{`${digits(j)} جلي${SEP}${digits(k)} خفي`}</Tx></span>
                     </li>
@@ -245,7 +245,7 @@ function Goals({ d }: { d: UserData }) {
       </summary>
       <dl className="grid gap-space-sm border-t border-outline-variant p-space-md sm:grid-cols-2 sm:p-space-lg">
         {goals.map(([id, name, value]) => (
-          <div key={id} className="flex flex-col gap-0.5 rounded-control bg-surface-container-low p-space-md">
+          <div key={id} className="flex flex-col gap-0.5 rounded-control bg-surface-container p-space-md">
             <dt className="text-label text-on-surface-variant"><b className="text-secondary">{isAr ? digits(id.slice(1)) : id}</b><Sep />{name}</dt>
             <dd className="text-body-md text-on-surface"><Tx>{value}</Tx></dd>
           </div>

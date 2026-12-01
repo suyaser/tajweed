@@ -9,11 +9,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary-fill text-on-primary hover:bg-primary-hover",
+        // disabled: a quiet sand fill, not a faded teal that reads as broken (docs/18)
+        primary: "bg-primary-fill text-on-primary hover:bg-primary-hover disabled:bg-surface-container-high disabled:text-outline disabled:opacity-100",
         secondary: "border border-outline-variant bg-transparent text-on-surface hover:bg-surface-container",
         tertiary: "text-primary underline-offset-4 hover:underline",
         ghost: "text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
-        destructive: "bg-error text-on-error hover:opacity-90",
+        destructive: "bg-error text-on-error hover:opacity-90 disabled:bg-surface-container-high disabled:text-outline disabled:opacity-100",
       },
       size: {
         default: "h-12 px-6",

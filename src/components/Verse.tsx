@@ -12,7 +12,7 @@ import { Sep } from '@/components/kit'
 // keep their plain class names (other screens and tests hook on them).
 const TEXT = cn(
   'verse-text min-w-0 font-quran text-start break-words text-on-surface',
-  '[&_.w]:rounded-md [&_.w]:transition-colors',
+  '[&_.w]:rounded-mark [&_.w]:transition-colors',
   '[&_.w[role=button]]:cursor-pointer [&_.w[role=button]]:py-[0.15em] [&_.w[role=button]]:focus-visible:outline-offset-0',
   '[&_.w[data-mark=lamp]]:bg-secondary-container',
   '[&_.w[data-mark=lamp-dotted]]:bg-transparent [&_.w[data-mark=lamp-dotted]]:outline-2 [&_.w[data-mark=lamp-dotted]]:outline-dotted [&_.w[data-mark=lamp-dotted]]:outline-gold',
@@ -20,7 +20,7 @@ const TEXT = cn(
   '[&_.w[data-mark=found]]:bg-success-container [&_.w[data-mark=found]]:shadow-[0_0_0_2px_var(--color-success)]',
   '[&_.w[data-mark=missed]]:outline-2 [&_.w[data-mark=missed]]:outline-offset-1 [&_.w[data-mark=missed]]:outline-dashed [&_.w[data-mark=missed]]:outline-gold',
   '[&_.w[data-mark=wrong]]:outline-2 [&_.w[data-mark=wrong]]:outline-offset-1 [&_.w[data-mark=wrong]]:outline-dotted [&_.w[data-mark=wrong]]:outline-outline',
-  '[&_mark.focus]:rounded-md [&_mark.focus]:bg-focus-bg [&_mark.focus]:shadow-[0_0_0_0.12em_var(--color-focus-bg)] [&_mark.focus]:[box-decoration-break:clone] [&_mark.focus]:text-focus-ink [&_mark.focus]:[-webkit-text-stroke:0.025em_currentColor]',
+  '[&_mark.focus]:rounded-mark [&_mark.focus]:bg-focus-bg [&_mark.focus]:shadow-[0_0_0_0.12em_var(--color-focus-bg)] [&_mark.focus]:[box-decoration-break:clone] [&_mark.focus]:text-focus-ink [&_mark.focus]:[-webkit-text-stroke:0.025em_currentColor]',
   '[&_.pause]:text-[0.8em] [&_.pause]:text-secondary [&_.br]:text-[0.85em] [&_.br]:text-gold',
 )
 /** Find: each tappable word a chip on its own tinted tile. */
@@ -41,9 +41,9 @@ function Badge({ mark }: { mark: WordMark }) {
   )
 }
 const SIZE = {
-  inline: 'text-[24px] leading-[2.1] sm:text-[26px]',
-  read: 'text-[30px] leading-[2.2] sm:text-[36px]',
-  focus: 'text-[36px] leading-[2.1] text-center sm:text-[44px]',
+  inline: 'text-verse-inline',
+  read: 'text-verse-read',
+  focus: 'text-verse-focus text-center',
 } as const
 const AYAH_END = 'ayah-end inline-grid min-h-12 min-w-12 place-items-center border-0 bg-transparent px-0.5 font-quran text-[0.85em] leading-none text-gold'
 
@@ -66,7 +66,7 @@ const BASMALA = BASMALA_PREFIX.trim()
 /** Surah title, and the basmala line for every surah except الفاتحة (its ayah 1) and التوبة (none). Not a numbered ayah. */
 export function SurahOpening({ surah }: { surah: number }) {
   return (
-    <span className="surah-open mt-2 mb-1 block text-center text-on-surface [&>span]:block [&>[role=heading]]:border-y [&>[role=heading]]:border-secondary-container [&>[role=heading]]:py-0.5 [&>[role=heading]]:font-naskh [&>[role=heading]]:text-[1.1rem] [&>[role=heading]]:leading-[1.6] [&>[role=heading]]:font-bold [&>[role=heading]]:text-secondary">
+    <span className="surah-open mt-2 mb-1 block text-center text-on-surface [&>span]:block [&>[role=heading]]:border-y [&>[role=heading]]:border-secondary-container [&>[role=heading]]:py-0.5 [&>[role=heading]]:text-naskh-18 [&>[role=heading]]:leading-[1.6] [&>[role=heading]]:font-bold [&>[role=heading]]:text-secondary">
       <span className="surah-name" role="heading" aria-level={3}>سورة {surahName(surah)}</span>
       {surah !== 1 && surah !== 9 && (
         <span className="basmala">
@@ -344,7 +344,7 @@ const AyahRun = memo(function AyahRun({ a, tajweed, isolate, marks, isCurrent, w
   }, a.key + '/')
   const end = `﴿${arDigits(a.n)}﴾`
   return (
-    <span className="ayah rounded-lg transition-colors data-[current]:bg-secondary-container/45" data-current={isCurrent || undefined}>
+    <span className="ayah rounded-mark transition-colors data-[current]:bg-secondary-container/45" data-current={isCurrent || undefined}>
       {join(toks.slice(0, -1))}{toks.length > 1 && ' '}
       {/* the last word and its marker wrap together: ﴿٥﴾ never sits alone on a line (m17) */}
       <span className="whitespace-nowrap">

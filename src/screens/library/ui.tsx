@@ -27,7 +27,7 @@ export function LevelMark({ level }: { level: Level }) {
 
 /** The rule's muṣḥaf colour as a small dot (colours views only). */
 export function ColourDot({ colour, className }: { colour?: ColourKey | null; className?: string }) {
-  return <span aria-hidden="true" className={cn('inline-block size-2.5 shrink-0 rounded-full', colour ? RULE_BG[colour] : 'bg-gold', className)} />
+  return <span aria-hidden="true" className={cn('inline-block size-2.5 shrink-0 rounded-full', colour ? RULE_BG[colour] : 'bg-outline', className)} />
 }
 
 /** Tiles for a letters string. Content may carry groups (`·`), group labels (`الهمس:`) and a gloss in brackets

@@ -342,7 +342,7 @@ class _MarksPainter extends CustomPainter {
         final base = box.top + (box.bottom - box.top) * ratio;
         yield RRect.fromRectAndRadius(
           Rect.fromLTRB(box.left - em * spread, base - em * 1.25, box.right + em * spread, base + em * 0.75),
-          const Radius.circular(6),
+          Radius.circular(Radii.mark),
         );
       }
     }
@@ -419,11 +419,11 @@ class WordToken extends StatelessWidget {
     final px = size.px;
     final (Color bg, Color? border) = switch (mark) {
       WordMark.lamp => (c.secondaryContainer, null),
-      WordMark.lampDotted || WordMark.missed => (c.surfaceContainerLow, c.gold),
+      WordMark.lampDotted || WordMark.missed => (c.surfaceContainer, c.gold),
       WordMark.ring => (c.focusBg, c.focusInk),
       WordMark.found => (c.successContainer, c.success),
-      WordMark.wrong => (c.surfaceContainerLow, c.outline),
-      null => (c.surfaceContainerLow, null),
+      WordMark.wrong => (c.surfaceContainer, c.outline),
+      null => (c.surfaceContainer, null),
     };
     final text = Text.rich(
       TextSpan(
@@ -458,12 +458,12 @@ class WordToken extends StatelessWidget {
           Material(
             color: bg,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(Radii.mark),
               side: border == null ? BorderSide.none : BorderSide(color: border, width: 2),
             ),
             child: InkWell(
               onTap: onTap,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(Radii.mark),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 child: Padding(
@@ -517,7 +517,7 @@ class SurahOpening extends StatelessWidget {
                 '\u0633\u0648\u0631\u0629 ${content.surahName(surah)}',
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
-                style: TextStyle(fontFamily: Fonts.naskh, fontSize: 17.6, height: 1.6, color: c.secondary).weight(700),
+                style: context.type.naskh(18).copyWith(height: 1.6, color: c.secondary).weight(700),
               ),
             ),
           ),
@@ -607,7 +607,7 @@ class VerseBlock extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
             border: Border.all(color: c.onSurface),
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(Radii.fine),
           ),
           child: Text.rich(
             TextSpan(

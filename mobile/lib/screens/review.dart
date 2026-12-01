@@ -251,7 +251,7 @@ class _ReviewState extends State<ReviewScreen> {
           style: ty.label.copyWith(color: c.onSurfaceVariant),
         ),
         ClipRRect(
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(Radii.bar),
           child: LinearProgressIndicator(value: n / (base < 1 ? 1 : base), minHeight: 6, color: c.primary, backgroundColor: c.surfaceContainerHigh),
         ),
       ],

@@ -90,7 +90,10 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    // a disabled filled button is a quiet sand fill, not a faded teal that reads as broken (docs/18)
+    final filledOff = onPressed == null && (variant == ButtonVariant.primary || variant == ButtonVariant.destructive);
     final (Color bg, Color fg, BorderSide side) = switch (variant) {
+      _ when filledOff => (c.surfaceContainerHigh, c.outline, BorderSide.none),
       ButtonVariant.primary => (c.primaryFill, c.onPrimary, BorderSide.none),
       ButtonVariant.secondary => (Colors.transparent, c.onSurface, BorderSide(color: c.outlineVariant)),
       ButtonVariant.tertiary => (Colors.transparent, c.primary, BorderSide.none),
@@ -111,7 +114,7 @@ class AppButton extends StatelessWidget {
       excludeSemantics: semanticLabel != null,
       onTap: semanticLabel != null ? onPressed : null,
       child: Opacity(
-        opacity: onPressed == null ? 0.5 : 1,
+        opacity: onPressed == null && !filledOff ? 0.5 : 1,
         child: Material(
           color: bg,
           shape: shape,
@@ -299,20 +302,22 @@ class Segmented<V> extends StatelessWidget {
 
   Widget _segment(BuildContext context, ({V value, String label, IconData? icon}) o, bool on) {
     final c = context.c;
-    final style = (small && !isAr ? context.type.label : context.type.bodyMd).weight(on ? 600 : 500).copyWith(color: on ? c.onSurface : c.onSurfaceVariant);
+    final style = (small && !isAr ? context.type.label : context.type.bodyMd).weight(on ? 600 : 500).copyWith(color: on ? c.onPrimaryContainer : c.onSurfaceVariant);
     final r = BorderRadius.circular(small ? 12 : 10);
     return Semantics(
       button: true,
       selected: on,
       inMutuallyExclusiveGroup: true,
       child: Material(
-        color: on ? c.surfaceContainerLowest : Colors.transparent,
+        // the chosen segment in the teal container (the current choice), as the tab bar: a card-coloured segment
+        // sank below its track in dark mode, where cards are darker than containers
+        color: on ? c.primaryContainer : Colors.transparent,
         borderRadius: r,
         child: InkWell(
           borderRadius: r,
           onTap: () => onChanged(o.value),
           child: Container(
-            decoration: BoxDecoration(borderRadius: r, boxShadow: on ? c.shadowCard : null),
+            decoration: BoxDecoration(borderRadius: r),
             padding: EdgeInsets.symmetric(horizontal: small ? 12 : 16),
             alignment: Alignment.center,
             child: Row(
@@ -469,8 +474,12 @@ class PageHeader extends StatelessWidget {
     this.plain = false,
     this.ornament = true,
     this.secondaryDetail = const {},
+    this.place,
   });
   final String en;
+
+  /// A gold line under the facts (the riwayah): not one more fact, and a wrap put a bullet before it.
+  final String? place;
 
   /// Indexes of [detail] items shown in the secondary (gold) colour (Today's Hijri date).
   final Set<int> secondaryDetail;
@@ -522,7 +531,7 @@ class PageHeader extends StatelessWidget {
           ExcludeSemantics(
             child: Text(
               '\u06de',
-              style: TextStyle(fontFamily: Fonts.quran, fontSize: 22, height: 1, color: c.gold),
+              style: ty.ornament.copyWith(color: c.gold),
             ),
           ),
         const SizedBox(height: 4),
@@ -548,7 +557,7 @@ class PageHeader extends StatelessWidget {
                 Text(
                   ar!,
                   textDirection: TextDirection.rtl,
-                  style: TextStyle(fontFamily: Fonts.naskh, fontSize: 22, height: 1.4, color: c.primary).weight(600),
+                  style: ty.naskh(22).copyWith(color: c.primary).weight(600),
                 ),
               ],
             ],
@@ -559,12 +568,18 @@ class PageHeader extends StatelessWidget {
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              for (final (i, (x, gold)) in items.indexed) ...[
-                if (i > 0) const Sep(),
-                Text(x, style: ty.bodyMd.copyWith(color: gold ? c.secondary : c.onSurfaceVariant)),
-              ],
+              // the separator travels with the item after it, so a wrapped line never ends on a bullet
+              for (final (i, (x, gold)) in items.indexed)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (i > 0) const Sep(),
+                    Flexible(child: Text(x, style: ty.bodyMd.copyWith(color: gold ? c.secondary : c.onSurfaceVariant))),
+                  ],
+                ),
             ],
           ),
+          if (place != null) Text(place!, textAlign: TextAlign.center, style: ty.bodyMd.copyWith(color: c.secondary)),
         ],
         if (!plain) ...[const SizedBox(height: 10), const GoldDivider()],
       ],
@@ -753,7 +768,7 @@ class Nudge extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Icon(Icons.info_outline, size: 20, color: c.secondary),
+              child: Icon(Icons.info_outline, size: 20, color: c.primary),
             ),
             const SizedBox(width: Space.sm),
             Expanded(
@@ -837,7 +852,7 @@ Future<T?> showAppSheet<T>(BuildContext context, {required String title, require
               child: Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: c.surfaceContainerHighest, borderRadius: BorderRadius.circular(Radii.bar)),
               ),
             ),
             const SizedBox(height: Space.sm),
@@ -887,7 +902,7 @@ class Callout extends StatelessWidget {
       decoration: BoxDecoration(
         color: box,
         border: BorderDirectional(start: BorderSide(color: c.gold, width: 2)),
-        borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(4), end: Radius.circular(Radii.card)),
+        borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(Radii.fine), end: Radius.circular(Radii.card)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1006,7 +1021,7 @@ class ProgressBar extends StatelessWidget {
       label: label,
       value: '${(value * 100).round()}%',
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(Radii.fine),
         child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: 8, color: c.primaryFill, backgroundColor: c.surfaceContainerHigh),
       ),
     );
@@ -1061,7 +1076,7 @@ class PagerDots extends StatelessWidget {
                 height: 6,
                 decoration: BoxDecoration(
                   color: i == index || (played?.call(i) ?? false) ? c.primary : c.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(Radii.bar),
                 ),
               );
               if (onPick == null) return SizedBox(width: 12, height: 24, child: Center(child: dot));
@@ -1133,7 +1148,7 @@ class ExampleFrame extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(
-        color: flat ? c.surfaceContainerLow : c.surfaceContainerLowest,
+        color: flat ? c.surfaceContainer : c.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(flat ? Radii.control : Radii.card),
         border: flat ? null : Border.all(color: c.outlineVariant),
       ),
@@ -1227,14 +1242,17 @@ class AudioControls extends StatelessWidget {
           excludeSemantics: true,
           child: Opacity(
             opacity: onPlay == null ? 0.5 : 1,
-            child: Material(
-              color: c.primaryFill,
-              shape: const CircleBorder(),
-              elevation: 1,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onPlay,
-                child: SizedBox(width: 56, height: 56, child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 28, color: c.onPrimary)),
+            // the token shadow, as the web: Material elevation's black shadow drew a dark ring in dark mode
+            child: DecoratedBox(
+              decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: c.shadowCard),
+              child: Material(
+                color: c.primaryFill,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onPlay,
+                  child: SizedBox(width: 56, height: 56, child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 28, color: c.onPrimary)),
+                ),
               ),
             ),
           ),
@@ -1319,7 +1337,7 @@ class LetterTile extends StatelessWidget {
           Text(
             letter,
             textDirection: TextDirection.rtl,
-            style: TextStyle(fontFamily: Fonts.naskh, fontSize: 28, height: 1.3, color: c.onSurface).weight(600),
+            style: context.type.naskh(28).copyWith(height: 1.3, color: c.onSurface).weight(600),
           ),
           if (name != null) Text(name!, style: context.type.caption.copyWith(color: c.onSurfaceVariant)),
         ],

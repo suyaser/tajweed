@@ -1,7 +1,7 @@
 # 13 · Design system (Tailwind + shadcn/ui + kit)
 
-The visual reference is `docs/reference/stitch/` (DESIGN.md "Sand & Ink", plus `*/code.html` and `screen.png`).
-This doc is the contract for migrating screens off the legacy CSS.
+The design reference is Stitch (project "Tajweed Path Learning App"); the spec in words, with every value, meaning,
+motion and state, is `docs/DESIGN.md`. This doc is the class-level contract for writing screens with those tokens.
 
 ## Stack
 
@@ -33,11 +33,11 @@ the same rule, but you should rarely need it.
 |---|---|
 | `background`, `surface` | page canvas (sand / obsidian) |
 | `surface-container-lowest` | cards, sheets, dialogs (white / charcoal) |
-| `surface-container-low` · `surface-container` · `-high` · `-highest` | insets, chips, tracks, rails (light → stronger) |
+| `surface-container-low` · `surface-container` · `-high` · `-highest` | hover · tiles, insets, chips (on cards: `surface-container`) · pressed · tracks, rails |
 | `on-surface` · `on-surface-variant` | ink · muted ink |
 | `outline` · `outline-variant` | inactive icons / control borders · 1px hairlines |
-| `primary` | teal **text**, icons, borders, focus outline (light #115e57, dark #5fd3c2: ≥4.5:1) |
-| `primary-fill` · `primary-hover` · `on-primary` | teal **fill** (`bg-primary-fill`, dark #23756a), its hover, text on it |
+| `primary` | teal **text**, icons, borders, focus outline (light #004f46, dark #62c6bf: ≥4.5:1) |
+| `primary-fill` · `primary-hover` · `on-primary` | teal **fill** (`bg-primary-fill`, dark #26695f), its hover, text on it |
 | `primary-container` · `on-primary-container` | tinted teal fill + its text (selected, played) |
 | `secondary` | gold **text** (eyebrows, Arabic labels) |
 | `gold` | gold **graphics only**: callout edge, current-dot ring, pips, ornaments |

@@ -15,7 +15,7 @@ export function Drill({ lesson, audio }: { lesson: Lesson; audio: StudyAudio }) 
   return (
     <Panel>
       <p className="text-body-lg text-on-surface">{t('Say each one slowly, from its place. Record yourself, then listen back.')}</p>
-      <p className="text-center font-quran text-[32px] leading-[2] text-on-surface" lang="ar" dir="rtl">{syllables.join('، ')}</p>
+      <p className="text-center text-verse-read leading-[2] text-on-surface" lang="ar" dir="rtl">{syllables.join('، ')}</p>
       <Recorder from={drillKey(lesson.id)} audio={audio} />
     </Panel>
   )
