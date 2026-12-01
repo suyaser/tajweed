@@ -64,7 +64,7 @@ const WEEK = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 export function WeekDots({ days, today: ti, compact }: { days: DayMark[]; today?: number; compact?: boolean }) {
   const n = days.filter((d) => d === 'studied').length
   return (
-    <ol className={cn('grid grid-cols-7 text-center', compact ? 'w-fit gap-1' : '-mx-space-sm')}
+    <ol className="-mx-space-sm grid grid-cols-7 text-center" /* compact rows share the week's seven columns */
       aria-label={n === 1 ? t('1 day studied this week') : t('{n} days studied this week', { n })}>
       {days.map((d, i) => {
         const isToday = ti === i

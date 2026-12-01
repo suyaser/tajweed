@@ -5,10 +5,11 @@ import { cn } from '@/lib/utils'
 
 /** One explicit Arabic island inside Latin text. */
 export function Bdi({ children }: { children: ReactNode }) {
-  // Short runs (≤ 5 words: a term, a letter set, a mnemonic) and bracketed groups never wrap mid-run (m12): a break
-  // inside an RTL island in English text flipped its brackets.
-  const nw = typeof children === 'string' && (children.trim().split(/\s+/).length <= 5 || children.trim().startsWith('('))
-  return <bdi className={cn('font-arabic', !isAr && 'text-[1.1em] leading-none', nw && 'whitespace-nowrap')} lang="ar">{children}</bdi>
+  // A short run (≤ 30 characters: a term, a letter set, a mnemonic, a bracketed vowel list) never wraps mid-run (m12):
+  // a break inside an RTL island in English text flipped its brackets. Longer runs (a title) wrap.
+  const nw = typeof children === 'string' && children.trim().length <= 30
+  // leading-none only on a run that cannot wrap: a wrapped one needs its line height, or its underline hits the next line
+  return <bdi className={cn('font-arabic', !isAr && 'text-[1.1em]', !isAr && nw && 'leading-none', nw && 'whitespace-nowrap')} lang="ar">{children}</bdi>
 }
 
 const latinLine = (s: string) => (s.match(/[A-Za-z]/g)?.length ?? 0) > (s.match(/[؀-ۿ]/g)?.length ?? 0)

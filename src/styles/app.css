@@ -282,4 +282,11 @@
   font-family: var(--font-quran); font-size: 36px; line-height: var(--tw-leading, 2.1);
   @media (width >= 40rem) { font-size: 44px; }
 }
+/* a horizontal scroller below lg: its end edge fades, so a chip cut there reads as "more", not a clipped word */
+@utility fade-end {
+  @media (width < 64rem) {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    &:dir(rtl) { mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); }
+  }
+}
 @utility text-ornament { font-family: var(--font-quran); font-size: 22px; line-height: 1; }

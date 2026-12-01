@@ -76,7 +76,7 @@ export default function Rules(_: ScreenProps) {
 
       {/* the map shows every topic itself: no topic list beside it, so its columns get the width */}
       <div className={cn('grid items-start gap-space-lg', view !== 'map' && 'lg:grid-cols-[260px_1fr]')}>
-        <nav aria-label={t('Topics')} hidden={view === 'map'} className="-mx-gutter overflow-x-auto px-gutter md:-mx-gutter-md md:px-gutter-md lg:sticky lg:top-24 lg:mx-0 lg:px-0">
+        <nav aria-label={t('Topics')} hidden={view === 'map'} className="fade-end -mx-gutter overflow-x-auto px-gutter md:-mx-gutter-md md:px-gutter-md lg:sticky lg:top-24 lg:mx-0 lg:px-0">
           <ul className="flex gap-space-sm lg:flex-col lg:gap-space-xs lg:rounded-card lg:border lg:border-outline-variant lg:bg-surface-container-lowest lg:p-space-sm">
             {byTopic.map(({ tp, all }) => {
               const known = all.filter((l) => isKnown(status.get(l.id)!)).length

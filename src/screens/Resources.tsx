@@ -20,8 +20,8 @@ const AR_LETTER = /[\u0600-\u06FF]/
 
 /** Every outside link looks the same: teal, underlined, with the "opens elsewhere" icon. */
 const Ext = ({ to, children }: { to: string; children: ReactNode }) => (
-  <a href={to} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold text-primary underline underline-offset-4">
-    {children}<Icon name="open_in_new" size={16} />
+  <a href={to} target="_blank" rel="noopener" className="font-semibold text-primary underline underline-offset-4">
+    {children}<Icon name="open_in_new" size={16} className="ms-1 align-middle" />{/* inline: the icon follows the title's last word when it wraps */}
   </a>
 )
 

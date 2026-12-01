@@ -152,8 +152,8 @@ String bidi(String s, {String Function(int)? surahName}) {
       .replaceAllMapped(RegExp(r'\b([Aa][lnrsdtz]|[Aa]sh)-(?=[A-Z])'), (m) => '${m[1]}\u2011') // al-Husary stays whole
       .replaceAllMapped(RegExp(r'\S+/\S+'), (m) => m[0]!.replaceAllMapped(RegExp(r'([/-])(?=\S)'), (k) => '${k[1]}\u2060')) // a path
       .replaceAllMapped(RegExp('(\\d) (?=[\u0600-\u06ff])'), (m) => '${m[1]}\u00a0'); // 2 حركات
-  // a short Arabic run (≤ 5 words) or a bracketed group in English never breaks inside: a break flipped its brackets
-  String keep(String t) => t.trim().split(RegExp(r'\s+')).length <= 5 || t.trim().startsWith('(') ? t.replaceAll(' ', '\u00a0') : t;
+  // a short Arabic run (≤ 30 characters) in English never breaks inside: a break flipped its brackets; a title wraps
+  String keep(String t) => t.trim().length <= 30 ? t.replaceAll(' ', '\u00a0') : t;
   String arIslands(String x) => splitBidi(x).map((p) => p.island ? '$rli${keep(p.text)}$pdi' : p.text).join();
   if (isAr && _latinLine(c)) return '$lri${arIslands(c)}$pdi';
   // a word joiner after / and - keeps a Latin name or URL (cpfair/quran-align) whole; it breaks only at its spaces

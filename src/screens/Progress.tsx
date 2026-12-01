@@ -202,10 +202,10 @@ function Consistency({ d }: { d: UserData }) {
         {w.total > 1 && t(' Studied 5 or more days in {n} of the last {weeks}.', { n: w.full, weeks: weeksN(w.total) })}
       </p>
       <WeekDots days={thisWeek.marks} today={thisWeek.marks.includes('future') ? thisWeek.marks.indexOf('future') - 1 : 6} />
-      {shown.length > 1 && <ol className="grid gap-x-space-lg gap-y-space-sm sm:grid-cols-2 lg:grid-cols-3" aria-label={t('Days studied per week, oldest first')}>
+      {shown.length > 1 && <ol className="flex flex-col gap-space-sm" aria-label={t('Days studied per week, oldest first')}>
         {shown.slice(0, -1).map((x) => (
-          <li key={x.start} className="flex flex-wrap items-center gap-x-space-sm gap-y-1">
-            <span className="w-[7.5em] text-label text-on-surface-variant">{dayLabel(x.start)}</span>
+          <li key={x.start} className="flex flex-col gap-1">
+            <span className="text-label text-on-surface-variant">{dayLabel(x.start)}</span>
             <WeekDots days={x.marks} compact />
           </li>
         ))}

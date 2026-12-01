@@ -216,41 +216,51 @@ class _RulesState extends State<Rules> {
         ),
         if (_legend) Panel(children: [Legend(colours: colourKeys.toList())]),
         if (_view == 'list')
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            child: Row(
-              spacing: Space.sm,
-              children: [
-                for (final x in byTopic)
-                  if (x.all.isNotEmpty)
-                    _Pill(
-                      onTap: () => _goToTopic(x.tp.id),
-                      children: [
-                        Text(
-                          x.tp.nameAr,
-                          textDirection: TextDirection.rtl,
-                          style: ty.arabicBody.weight(600).copyWith(color: c.onSurface),
-                        ),
-                        Text(
-                          t('{known}/{all} known', {'known': x.all.where((l) => _known(status[l.id]!)).length, 'all': x.all.length}),
-                          style: ty.caption.copyWith(color: c.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                _Pill(
-                  onTap: () => go(context, 'resources'),
-                  children: [
-                    Icon(Icons.library_books_outlined, size: 20, color: c.primary),
-                    Text(
-                      '\u0627\u0644\u0645\u0635\u0627\u062f\u0631',
-                      textDirection: TextDirection.rtl,
-                      style: ty.arabicBody.copyWith(color: c.primary),
-                    ),
-                    if (!isAr) Text(t('Resources and credits'), style: ty.caption.copyWith(color: c.onSurfaceVariant)),
-                  ],
-                ),
-              ],
+          // the end edge fades (the web's fade-end), so a chip cut there reads as "more", not a clipped word
+          ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => LinearGradient(
+              begin: isAr ? Alignment.centerRight : Alignment.centerLeft,
+              end: isAr ? Alignment.centerLeft : Alignment.centerRight,
+              colors: const [Colors.black, Colors.black, Colors.transparent],
+              stops: [0, 1 - 40 / r.width, 1],
+            ).createShader(r),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              child: Row(
+                spacing: Space.sm,
+                children: [
+                  for (final x in byTopic)
+                    if (x.all.isNotEmpty)
+                      _Pill(
+                        onTap: () => _goToTopic(x.tp.id),
+                        children: [
+                          Text(
+                            x.tp.nameAr,
+                            textDirection: TextDirection.rtl,
+                            style: ty.arabicBody.weight(600).copyWith(color: c.onSurface),
+                          ),
+                          Text(
+                            t('{known}/{all} known', {'known': x.all.where((l) => _known(status[l.id]!)).length, 'all': x.all.length}),
+                            style: ty.caption.copyWith(color: c.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                  _Pill(
+                    onTap: () => go(context, 'resources'),
+                    children: [
+                      Icon(Icons.library_books_outlined, size: 20, color: c.primary),
+                      Text(
+                        '\u0627\u0644\u0645\u0635\u0627\u062f\u0631',
+                        textDirection: TextDirection.rtl,
+                        style: ty.arabicBody.copyWith(color: c.primary),
+                      ),
+                      if (!isAr) Text(t('Resources and credits'), style: ty.caption.copyWith(color: c.onSurfaceVariant)),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         if (_view == 'map')

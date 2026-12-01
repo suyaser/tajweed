@@ -370,28 +370,35 @@ class _Consistency extends StatelessWidget {
             child: Column(
               spacing: Space.sm,
               children: [
+                // the date above, the seven days in the week's own columns (beside a label they did not line up)
                 for (final x in shown.take(shown.length - 1))
-                  Row(
-                    spacing: Space.sm,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: Space.xs,
                     children: [
-                      SizedBox(
-                        width: 104,
-                        child: Text(dayLabel(x.start), style: ty.label.copyWith(color: c.onSurfaceVariant)),
+                      Text(dayLabel(x.start), style: ty.label.copyWith(color: c.onSurfaceVariant)),
+                      Row(
+                        children: [
+                          for (final m in x.marks)
+                            Expanded(
+                              child: Center(
+                                child: Container(
+                                  width: 14,
+                                  height: 14,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: m == 'studied'
+                                        ? c.primaryFill
+                                        : m == 'future'
+                                        ? null
+                                        : c.surfaceContainer,
+                                    border: m == 'future' ? Border.all(color: c.outlineVariant) : null,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                      for (final m in x.marks)
-                        Container(
-                          width: 14,
-                          height: 14,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: m == 'studied'
-                                ? c.primaryFill
-                                : m == 'future'
-                                ? null
-                                : c.surfaceContainer,
-                            border: m == 'future' ? Border.all(color: c.outlineVariant) : null,
-                          ),
-                        ),
                     ],
                   ),
               ],
