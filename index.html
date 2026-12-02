@@ -8,7 +8,7 @@
     <!-- parity runs only (scripts/parity.mjs, localhost): ?parity=<light|dark>-<ar|en> starts the app as a fresh learner
          onboarded on 2026-11-01, in that theme and language, matching the Figma frames. Options:
          &seed=mid  16 lessons done and unit 1's finale recited, Hidden noon (ikhfa) next, as the refresh frames draw it
-         &step=<hear|…|recite>  that lesson step open; &fresh=1  no saved data (the welcome)
+         &step=<hear|…|recite>  that lesson step open; &fresh=1  not onboarded yet (the welcome), only the theme saved
          &nosabaq=1  Review skips today's new-lesson offer and opens on its due list
          The clock is pinned to Wednesday 2 December 2026, 09:00, the frames' date. -->
     <script>
@@ -20,7 +20,8 @@
         var D = function () { return arguments.length ? new (Function.prototype.bind.apply(Real, [null].concat([].slice.call(arguments))))() : new Real(fixed) }
         D.prototype = Real.prototype; D.now = function () { return fixed }; D.parse = Real.parse; D.UTC = Real.UTC; window.Date = D
         localStorage.setItem('tajweed-path:lang', m[2])
-        if (q.get('fresh')) { localStorage.removeItem('tajweed-path:v1'); return }
+        if (q.get('fresh')) { localStorage.setItem('tajweed-path:v1', JSON.stringify({ schemaVersion: 2, updatedAt: '2026-11-01T00:00:00.000Z',
+          settings: { theme: m[1] }, introductions: [], items: [], attempts: [], sessions: [], corrections: [], days: [], finales: [] })); return }
         var done = q.get('seed') === 'mid' ? ['basics', 'istiadha', 'tabii', 'arid', 'iwad', 'tafkhim', 'ibtida', 'lam-q', 'lam-s',
           'lam-jh', 'lam-jl', 'ghunnah', 'izhar', 'idgh-g', 'idgh-n', 'iqlab'] : []
         var day = function (n) { return new Real(Real.UTC(2026, 11, 2 - n)).toISOString().slice(0, 10) }

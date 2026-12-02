@@ -95,7 +95,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
         <h1 className="text-center text-body-lg font-semibold text-on-surface">{t('A tajweed course on real Quran words, one lesson at a time.')}</h1>
         <ul className="flex flex-col gap-space-sm">
           {([
-            ['headphones', t('Lessons are short (about 15 minutes): hear it, say it, then learn the rule')],
+            ['headphones', t('Short lessons: hear it, say it, then learn the rule')],
             ['menu_book', t('Each lesson ends on a real passage you recite')],
             ['history_edu', t('Brings rules back before you forget them')],
             ['record_voice_over', t("Keeps your teacher's corrections, if you have one")],

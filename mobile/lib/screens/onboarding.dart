@@ -91,7 +91,7 @@ class _OnboardingState extends State<Onboarding> {
         spacing: Space.sm,
         children: [
           for (final (icon, text) in [
-            (Icons.headphones_outlined, t('Lessons are short (about 15 minutes): hear it, say it, then learn the rule')),
+            (Icons.headphones_outlined, t('Short lessons: hear it, say it, then learn the rule')),
             (Icons.menu_book_outlined, t('Each lesson ends on a real passage you recite')),
             (Icons.history_edu_outlined, t('Brings rules back before you forget them')),
             (Icons.record_voice_over_outlined, t("Keeps your teacher's corrections, if you have one")),
