@@ -1119,7 +1119,7 @@
    "breakpoint": 375,
    "theme": "light",
    "lang": "ar",
-   "node": "48:4548",
+   "node": "56:22225",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
@@ -1130,7 +1130,7 @@
    "breakpoint": 375,
    "theme": "light",
    "lang": "ar",
-   "node": "48:4548",
+   "node": "56:22225",
    "route": "today",
    "query": "seed=mid",
    "platform": "mobile"
@@ -1141,7 +1141,7 @@
    "breakpoint": 768,
    "theme": "light",
    "lang": "ar",
-   "node": "48:4857",
+   "node": "56:22551",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
@@ -1152,7 +1152,7 @@
    "breakpoint": 768,
    "theme": "light",
    "lang": "ar",
-   "node": "48:4857",
+   "node": "56:22551",
    "route": "today",
    "query": "seed=mid",
    "platform": "mobile"
@@ -1163,7 +1163,7 @@
    "breakpoint": 1440,
    "theme": "light",
    "lang": "ar",
-   "node": "48:5081",
+   "node": "56:22843",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
@@ -1174,7 +1174,7 @@
    "breakpoint": 375,
    "theme": "light",
    "lang": "en",
-   "node": "48:5331",
+   "node": "56:23139",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
@@ -1185,7 +1185,7 @@
    "breakpoint": 375,
    "theme": "light",
    "lang": "en",
-   "node": "48:5331",
+   "node": "56:23139",
    "route": "today",
    "query": "seed=mid",
    "platform": "mobile"
@@ -1196,7 +1196,7 @@
    "breakpoint": 768,
    "theme": "light",
    "lang": "en",
-   "node": "48:5650",
+   "node": "56:23470",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
@@ -1207,7 +1207,7 @@
    "breakpoint": 768,
    "theme": "light",
    "lang": "en",
-   "node": "48:5650",
+   "node": "56:23470",
    "route": "today",
    "query": "seed=mid",
    "platform": "mobile"
@@ -1218,7 +1218,7 @@
    "breakpoint": 1440,
    "theme": "light",
    "lang": "en",
-   "node": "48:5884",
+   "node": "56:23772",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
@@ -2735,7 +2735,7 @@
    "breakpoint": 375,
    "theme": "dark",
    "lang": "ar",
-   "node": "51:33722",
+   "node": "56:24081",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
@@ -2746,7 +2746,7 @@
    "breakpoint": 375,
    "theme": "dark",
    "lang": "ar",
-   "node": "51:33722",
+   "node": "56:24081",
    "route": "today",
    "query": "seed=mid",
    "platform": "mobile"
@@ -2757,7 +2757,7 @@
    "breakpoint": 768,
    "theme": "dark",
    "lang": "ar",
-   "node": "51:33760",
+   "node": "56:24373",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
@@ -2768,7 +2768,7 @@
    "breakpoint": 768,
    "theme": "dark",
    "lang": "ar",
-   "node": "51:33760",
+   "node": "56:24373",
    "route": "today",
    "query": "seed=mid",
    "platform": "mobile"
@@ -2779,7 +2779,7 @@
    "breakpoint": 1440,
    "theme": "dark",
    "lang": "ar",
-   "node": "51:33798",
+   "node": "56:24665",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
@@ -2790,7 +2790,7 @@
    "breakpoint": 375,
    "theme": "dark",
    "lang": "en",
-   "node": "51:33839",
+   "node": "56:24961",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
@@ -2801,7 +2801,7 @@
    "breakpoint": 375,
    "theme": "dark",
    "lang": "en",
-   "node": "51:33839",
+   "node": "56:24961",
    "route": "today",
    "query": "seed=mid",
    "platform": "mobile"
@@ -2812,7 +2812,7 @@
    "breakpoint": 768,
    "theme": "dark",
    "lang": "en",
-   "node": "51:33878",
+   "node": "56:25263",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
@@ -2823,7 +2823,7 @@
    "breakpoint": 768,
    "theme": "dark",
    "lang": "en",
-   "node": "51:33878",
+   "node": "56:25263",
    "route": "today",
    "query": "seed=mid",
    "platform": "mobile"
@@ -2834,7 +2834,7 @@
    "breakpoint": 1440,
    "theme": "dark",
    "lang": "en",
-   "node": "51:33917",
+   "node": "56:25565",
    "route": "today",
    "query": "seed=mid",
    "platform": "web"
