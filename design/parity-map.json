@@ -1395,7 +1395,8 @@
    "lang": "ar",
    "node": "50:6846",
    "route": "review",
-   "platform": "mobile"
+   "platform": "mobile",
+   "shot": "mobile/build/parity-shots/review-empty-375-light-ar.png"
   },
   {
    "page": "welcome",
@@ -1459,7 +1460,8 @@
    "lang": "ar",
    "node": "50:7119",
    "route": "review",
-   "platform": "mobile"
+   "platform": "mobile",
+   "shot": "mobile/build/parity-shots/review-empty-768-light-ar.png"
   },
   {
    "page": "welcome",
@@ -1555,7 +1557,8 @@
    "lang": "en",
    "node": "50:7734",
    "route": "review",
-   "platform": "mobile"
+   "platform": "mobile",
+   "shot": "mobile/build/parity-shots/review-empty-375-light-en.png"
   },
   {
    "page": "welcome",
@@ -1619,7 +1622,8 @@
    "lang": "en",
    "node": "50:8006",
    "route": "review",
-   "platform": "mobile"
+   "platform": "mobile",
+   "shot": "mobile/build/parity-shots/review-empty-768-light-en.png"
   },
   {
    "page": "welcome",
@@ -3011,7 +3015,8 @@
    "lang": "ar",
    "node": "51:34236",
    "route": "review",
-   "platform": "mobile"
+   "platform": "mobile",
+   "shot": "mobile/build/parity-shots/review-empty-375-dark-ar.png"
   },
   {
    "page": "welcome",
@@ -3075,7 +3080,8 @@
    "lang": "ar",
    "node": "51:34292",
    "route": "review",
-   "platform": "mobile"
+   "platform": "mobile",
+   "shot": "mobile/build/parity-shots/review-empty-768-dark-ar.png"
   },
   {
    "page": "welcome",
@@ -3171,7 +3177,8 @@
    "lang": "en",
    "node": "51:34403",
    "route": "review",
-   "platform": "mobile"
+   "platform": "mobile",
+   "shot": "mobile/build/parity-shots/review-empty-375-dark-en.png"
   },
   {
    "page": "welcome",
@@ -3235,7 +3242,8 @@
    "lang": "en",
    "node": "51:34460",
    "route": "review",
-   "platform": "mobile"
+   "platform": "mobile",
+   "shot": "mobile/build/parity-shots/review-empty-768-dark-en.png"
   },
   {
    "page": "welcome",

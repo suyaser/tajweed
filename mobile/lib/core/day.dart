@@ -4,9 +4,13 @@ import 'types.dart';
 String _pad(int n) => n.toString().padLeft(2, '0');
 String _fmt(DateTime d) => '${d.year}-${_pad(d.month)}-${_pad(d.day)}';
 
+/// The wall clock. Only tests and the parity run (tool/screens_test.dart) replace it, as the web's index.html parity
+/// seed pins Date.
+DateTime Function() clock = DateTime.now;
+
 /// Local study day; the day starts at 03:00, so 01:30 still counts for the evening before.
 Day today([DateTime? now]) {
-  final n = now ?? DateTime.now();
+  final n = now ?? clock();
   return _fmt(DateTime(n.year, n.month, n.day - (n.hour < 3 ? 1 : 0)));
 }
 

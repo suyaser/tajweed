@@ -27,7 +27,7 @@ Future<void> loadAll() async {
 }
 
 /// Fresh services in a temp dir; `userdata` is written as the saved file first (null: none).
-Directory openTemp({String? userdata, Lang language = Lang.ar}) {
+Directory openTemp({String? userdata, Lang language = Lang.ar, DateTime Function()? clock}) {
   lang.value = language;
   clearSurahCache();
   rootBundle.clear(); // cached futures from an earlier test's zone never complete in this one
@@ -36,7 +36,7 @@ Directory openTemp({String? userdata, Lang language = Lang.ar}) {
   final dir = Directory.systemTemp.createTempSync('app');
   final f = File('${dir.path}/userdata.json');
   if (userdata != null) f.writeAsStringSync(userdata);
-  store = AppStore(f, content.units, clock: () => DateTime(2026, 11, 21, 10));
+  store = AppStore(f, content.units, clock: clock ?? () => DateTime(2026, 11, 21, 10));
   local = Local(File('${dir.path}/local.json'));
   recordings = Recordings(Directory('${dir.path}/rec'));
   downloads = Downloads(Directory('${dir.path}/audio'));
