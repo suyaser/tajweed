@@ -1009,7 +1009,7 @@
    "breakpoint": 375,
    "theme": "light",
    "lang": "ar",
-   "node": "47:3558",
+   "node": "59:22538",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"
@@ -1020,7 +1020,7 @@
    "breakpoint": 375,
    "theme": "light",
    "lang": "ar",
-   "node": "47:3558",
+   "node": "59:22538",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "mobile"
@@ -1031,7 +1031,7 @@
    "breakpoint": 768,
    "theme": "light",
    "lang": "ar",
-   "node": "47:3843",
+   "node": "59:22896",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"
@@ -1042,7 +1042,7 @@
    "breakpoint": 768,
    "theme": "light",
    "lang": "ar",
-   "node": "47:3843",
+   "node": "59:22896",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "mobile"
@@ -1053,7 +1053,7 @@
    "breakpoint": 1440,
    "theme": "light",
    "lang": "ar",
-   "node": "47:4124",
+   "node": "59:23246",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"
@@ -1064,7 +1064,7 @@
    "breakpoint": 375,
    "theme": "light",
    "lang": "en",
-   "node": "47:4405",
+   "node": "59:23596",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"
@@ -1075,7 +1075,7 @@
    "breakpoint": 375,
    "theme": "light",
    "lang": "en",
-   "node": "47:4405",
+   "node": "59:23596",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "mobile"
@@ -1086,7 +1086,7 @@
    "breakpoint": 768,
    "theme": "light",
    "lang": "en",
-   "node": "47:4686",
+   "node": "59:23948",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"
@@ -1097,7 +1097,7 @@
    "breakpoint": 768,
    "theme": "light",
    "lang": "en",
-   "node": "47:4686",
+   "node": "59:23948",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "mobile"
@@ -1108,7 +1108,7 @@
    "breakpoint": 1440,
    "theme": "light",
    "lang": "en",
-   "node": "47:4968",
+   "node": "59:24301",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"
@@ -2629,7 +2629,7 @@
    "breakpoint": 375,
    "theme": "dark",
    "lang": "ar",
-   "node": "51:33163",
+   "node": "59:24654",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"
@@ -2640,7 +2640,7 @@
    "breakpoint": 375,
    "theme": "dark",
    "lang": "ar",
-   "node": "51:33163",
+   "node": "59:24654",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "mobile"
@@ -2651,7 +2651,7 @@
    "breakpoint": 768,
    "theme": "dark",
    "lang": "ar",
-   "node": "51:33255",
+   "node": "59:25003",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"
@@ -2662,7 +2662,7 @@
    "breakpoint": 768,
    "theme": "dark",
    "lang": "ar",
-   "node": "51:33255",
+   "node": "59:25003",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "mobile"
@@ -2673,7 +2673,7 @@
    "breakpoint": 1440,
    "theme": "dark",
    "lang": "ar",
-   "node": "51:33348",
+   "node": "59:25353",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"
@@ -2684,7 +2684,7 @@
    "breakpoint": 375,
    "theme": "dark",
    "lang": "en",
-   "node": "51:33441",
+   "node": "59:25703",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"
@@ -2695,7 +2695,7 @@
    "breakpoint": 375,
    "theme": "dark",
    "lang": "en",
-   "node": "51:33441",
+   "node": "59:25703",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "mobile"
@@ -2706,7 +2706,7 @@
    "breakpoint": 768,
    "theme": "dark",
    "lang": "en",
-   "node": "51:33534",
+   "node": "59:26055",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"
@@ -2717,7 +2717,7 @@
    "breakpoint": 768,
    "theme": "dark",
    "lang": "en",
-   "node": "51:33534",
+   "node": "59:26055",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "mobile"
@@ -2728,7 +2728,7 @@
    "breakpoint": 1440,
    "theme": "dark",
    "lang": "en",
-   "node": "51:33628",
+   "node": "59:26408",
    "route": "learn/ikhfa",
    "query": "seed=mid&step=learn",
    "platform": "web"

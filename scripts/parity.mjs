@@ -104,7 +104,7 @@ async function web(f) {
   process.env.UIMATCH_FIGMA_PNG_B64 = pngs[f.node].toString('base64') // the cached frame, no REST call per frame
   const r = await uiMatchCompare({
     figma: `${map.file}:${f.node}`, story: `${map.webBase}?parity=${f.theme}-${f.lang}${f.query ? "&" + f.query : ""}#/${f.route}`, selector: f.selector ?? 'body',
-    viewport: { width: f.breakpoint, height: f.height ?? Math.min(heights[f.node], 1024) }, sizeMode: 'pad', emitArtifacts: true, reuseBrowser: true,
+    viewport: { width: f.breakpoint, height: f.height ?? heights[f.node] }, sizeMode: 'pad', emitArtifacts: true, reuseBrowser: true,
     ...(scaleFor(f.node) === 1 && { figmaScale: 1, dpr: 1 }),
   })
   const a = r.report.artifacts, base = `${out}/${id(f)}`
