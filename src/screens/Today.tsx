@@ -221,11 +221,12 @@ export default function Today() {
                   : data.items.length ? t('Nothing due today.') : t('Nothing to review yet. Your first lesson starts it.')}
                 {due > 0 && reviewedToday > 0 && <span className="sr-only">{SEP}{t('Continue review')}</span>}
               </AlsoRow>
-              {practice.length > 0 && (
-                <AlsoRow to={href('listen', rangeParam(practice[0].closing!.from, practice[0].closing!.to))} icon="record_voice_over" title={isAr ? 'التلاوة' : 'Recite'}>
-                  <Tx>{t('Your recent passages: {x}', { x: practice.map(p => rangeRef(p.closing!.from, p.closing!.to).replace(/\s[\d٠-٩–-]+$/, '')).join('، ') })}</Tx>
+              {practice.map(p => (
+                <AlsoRow key={p.id} to={href('listen', rangeParam(p.closing!.from, p.closing!.to))} icon="record_voice_over"
+                  title={<bdi lang="ar">{rangeRef(p.closing!.from, p.closing!.to)}</bdi>}>
+                  <bdi lang="ar">{getLesson(p.id)?.nameAr}</bdi>
                 </AlsoRow>
-              )}
+              ))}
               {near && (
                 <AlsoRow to={near.session ? href('teacher', near.session.id) : href('teacher', 'new')} icon="school"
                   title={isAr ? `الشيخ${SEP}${near.when === 'today' ? t('today') : t('tomorrow')}` : `Teacher ${near.when}`}>
