@@ -713,7 +713,7 @@ class _RuleState extends State<RuleScreen> {
             icon: Icons.search_off,
             title: t("This rule isn't in the library."),
             body: t('Check the link, or browse the library.'),
-            action: AppButton(label: t('All rules'), variant: ButtonVariant.secondary, onPressed: () => go(context, 'rules')),
+            action: AppButton(label: t('All rules'), onPressed: () => go(context, 'rules')),
           ),
         ],
       );

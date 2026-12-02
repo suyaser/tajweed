@@ -228,7 +228,7 @@ class _ListenState extends State<Listen> {
               icon: Icons.cloud_off,
               title: t("Couldn't load the text."),
               body: t('Check your connection. Text you have opened before works offline.'),
-              action: AppButton(label: t('Try again'), variant: ButtonVariant.secondary, onPressed: _load),
+              action: AppButton(label: t('Try again'), onPressed: _load),
             )
           : verses == null
           ? Column(spacing: 12, children: [for (var i = 0; i < 4; i++) const Skeleton()])

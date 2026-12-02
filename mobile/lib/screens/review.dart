@@ -74,6 +74,10 @@ class _ReviewState extends State<ReviewScreen> {
   int _idx = 0;
   List<ReviewResult> _results = [];
   late bool _offer;
+
+  /// The list of what is due, before the run (refresh): false once Start review is tapped or a run is resumed.
+  late bool _list;
+  bool _all = false;
   Question? _question;
   int _questionFor = -1;
 
@@ -87,6 +91,7 @@ class _ReviewState extends State<ReviewScreen> {
     _idx = saved?.idx ?? 0;
     _results = saved?.results ?? [];
     _offer = !widget.go && saved == null && _run.q.sabaq != null && _extra == 0 && local.mem['skipSabaq'] != _run.day;
+    _list = saved == null && _extra == 0;
   }
 
   @override
@@ -128,7 +133,54 @@ class _ReviewState extends State<ReviewScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => PageBody(key: ValueKey('review$_idx${_offer ? 'o' : ''}'), top: Space.sm, items: _items(context));
+  Widget build(BuildContext context) {
+    final entries = _run.entries;
+    final listing = _list && !(_offer && _run.q.sabaq != null) && entries.isNotEmpty && _idx == 0;
+    return PageBody(
+      key: ValueKey('review$_idx${_offer ? 'o' : ''}${listing ? 'l' : ''}'),
+      top: listing || entries.isEmpty ? Space.lg : Space.sm,
+      items: listing ? _due(context) : [if (entries.isEmpty) _header(), ..._items(context)],
+      // the screen's one filled button, pinned under the list of what is due
+      bottom: listing ? BottomBar(child: AppButton(label: t('Start review'), iconEnd: Icons.arrow_forward, block: true, onPressed: () => setState(() => _list = false))) : null,
+    );
+  }
+
+  Widget _header() => PageHeader(
+    start: true,
+    en: 'Review',
+    ar: '\u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629',
+    detail: [if (_run.entries.isNotEmpty) t('{n} due', {'n': _run.entries.length})],
+  );
+
+  /// What is due today, one row per rule (a correction by its word), the first four and the rest on request.
+  List<Widget> _due(BuildContext context) {
+    final seen = <String>{};
+    final rows = <Widget>[];
+    for (final e in _run.entries) {
+      final it = e.item;
+      if (!seen.add('${it.kind}:${it.refId}')) continue;
+      if (it.kind == 'correction') {
+        final corr = store.data.corrections.where((x) => x.id == it.refId).firstOrNull;
+        rows.add(ListRow(icon: Icons.record_voice_over_outlined, label: corr == null ? '' : verseRef(corr.verseKey)));
+      } else {
+        final l = content.getLesson(it.refId);
+        rows.add(ListRow(
+          icon: Icons.history_edu_outlined,
+          label: l?.nameAr ?? it.refId,
+          hint: t('Lesson {n}', {'n': content.courseOrder.indexOf(it.refId) + 1}),
+          onTap: () => go(context, href('rules', it.refId)),
+        ));
+      }
+    }
+    final more = rows.length - 4;
+    return [
+      _header(),
+      Group(en: t('Due today'), children: [
+        ...(_all || more <= 0 ? rows : rows.take(4)),
+        if (more > 0 && !_all) ListRow(label: tn('Show {n} more', 'Show {n} more', more), onTap: () => setState(() => _all = true)),
+      ]),
+    ];
+  }
 
   List<Widget> _items(BuildContext context) {
     final c = context.c, ty = context.type;
@@ -201,16 +253,19 @@ class _ReviewState extends State<ReviewScreen> {
       ]..sort()).firstOrNull;
       return [
         EmptyState(
-          icon: Icons.event_available,
+          icon: Icons.inbox_outlined,
           title: data.items.isNotEmpty ? t('Nothing due today.') : t('Nothing to review yet.'),
           body: upcoming != null
               ? (diffDays(upcoming, day) == 1
                     ? t('Your next review is tomorrow.')
                     : t('Your next review is on {day}.', {'day': DateFormat('EEEE', isAr ? 'ar' : 'en_GB').format(DateTime.parse('${upcoming}T12:00:00'))}))
               : data.items.isEmpty
-              ? t('Your first lesson starts it.')
+              ? t('It starts with your first lesson.')
               : null,
-          action: AppButton(label: t('Back'), onPressed: () => go(context, 'today')),
+          // the empty state's action is the primary (refresh): to today's lesson when there is one
+          action: data.items.isEmpty
+              ? AppButton(label: t("Today's lesson"), onPressed: () => go(context, _run.q.sabaq != null ? href('learn', _run.q.sabaq!) : 'today'))
+              : AppButton(label: t('Back'), onPressed: () => go(context, 'today')),
         ),
       ];
     }

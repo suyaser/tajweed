@@ -21,6 +21,9 @@ void main() {
       await open(tester, 'review');
       expect(find.text(t('Start lesson')), findsOneWidget); // the سبق offer
       await tap(tester, find.text(t('Review first')));
+      // what is due, then Start review
+      expect(find.text(isAr ? t('Due today') : t('Due today').toUpperCase()), findsOneWidget);
+      await tap(tester, find.text(t('Start review')));
       var answered = 0, wrongOnce = false;
       while (find.text(t('Review done.')).evaluate().isEmpty && answered < 20) {
         expect(option, findsWidgets);
@@ -46,6 +49,6 @@ void main() {
     store.completeOnboarding({});
     await open(tester, 'review?go=1');
     expect(find.text(t('Nothing to review yet.')), findsOneWidget);
-    expect(find.text(t('Your first lesson starts it.')), findsOneWidget);
+    expect(find.text(t('It starts with your first lesson.')), findsOneWidget);
   });
 }
