@@ -114,7 +114,7 @@
    "figma": "PagerDots",
    "web": "src/components/kit/lesson.tsx#PagerDots",
    "flutter": "mobile/lib/ui/kit.dart#PagerDots",
-   "notes": ""
+   "node": "53:922"
   },
   {
    "figma": "ExampleCard",
@@ -132,13 +132,13 @@
    "figma": "CountBeats",
    "web": "src/components/kit/lesson.tsx#CountBeats",
    "flutter": "mobile/lib/ui/kit.dart#CountBeats",
-   "notes": ""
+   "node": "33:876"
   },
   {
    "figma": "LetterTile",
    "web": "src/components/kit/lesson.tsx#LetterTile",
    "flutter": "mobile/lib/ui/kit.dart#LetterTile",
-   "notes": ""
+   "node": "33:854"
   },
   {
    "figma": "Group",
@@ -162,9 +162,9 @@
   },
   {
    "figma": "StepBar",
-   "web": null,
+   "web": "src/components/kit/lesson.tsx#StepBar",
    "flutter": "mobile/lib/ui/kit.dart#StepBar",
-   "notes": "Web: StepNav in src/screens/study/LessonShell.tsx (screen-private)."
+   "node": "33:963"
   },
   {
    "figma": "Tx",
@@ -231,8 +231,8 @@
   {
    "figma": "RecordButton",
    "web": "src/components/kit/audio.tsx#RecordButton",
-   "flutter": null,
-   "notes": ""
+   "flutter": "mobile/lib/ui/kit.dart#RecordButton",
+   "node": "37:907"
   },
   {
    "figma": "UnitPath",
@@ -334,6 +334,44 @@
    "flutter": null,
    "node": "17:1239",
    "notes": "desktop only (≥1024)"
+  },
+  {
+   "figma": "StepNode",
+   "web": "src/components/kit/lesson.tsx#StepNode",
+   "flutter": "mobile/lib/ui/kit.dart#StepNode",
+   "node": "33:842"
+  },
+  {
+   "figma": "LessonHeader",
+   "web": "src/components/kit/lesson.tsx#LessonHeader",
+   "flutter": "mobile/lib/ui/kit.dart#LessonHeader",
+   "node": "33:988"
+  },
+  {
+   "figma": "PlayButton",
+   "web": "src/components/kit/lesson.tsx#PlayButton",
+   "flutter": "mobile/lib/ui/kit.dart#PlayButton",
+   "node": "33:849",
+   "notes": "The study screens’ small play control is AudioButton (web, study/verse.tsx) and PlayClip (Flutter, study.dart)."
+  },
+  {
+   "figma": "WordTile",
+   "web": "src/components/kit/lesson.tsx#WordTile",
+   "flutter": "mobile/lib/ui/kit.dart#WordTile",
+   "node": "37:896"
+  },
+  {
+   "figma": "LockedUnit",
+   "web": "src/components/kit/lesson.tsx#LockedUnit",
+   "flutter": "mobile/lib/ui/kit.dart#LockedUnit",
+   "node": "41:906"
+  },
+  {
+   "figma": "CompareControl",
+   "web": "src/screens/study/Recorder.tsx#CompareControl",
+   "flutter": "mobile/lib/audio/recorder_view.dart#RecorderView",
+   "node": "53:969",
+   "notes": "Flutter: the compare row is part of RecorderView (no separate widget)."
   }
  ]
 }
