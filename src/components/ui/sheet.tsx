@@ -47,10 +47,13 @@ function SheetContent({
   children,
   side = "bottom",
   showCloseButton = true,
+  handle = false,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "bottom" | "start" | "end"
   showCloseButton?: boolean
+  /** The grab bar at the top of a bottom sheet. */
+  handle?: boolean
 }) {
   return (
     <SheetPortal>
@@ -71,6 +74,7 @@ function SheetContent({
         )}
         {...props}
       >
+        {handle && <div aria-hidden="true" className="mx-auto h-1 w-10 shrink-0 rounded-full bg-surface-container-highest" />}
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close className="absolute top-3 end-3 grid size-12 cursor-pointer place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface disabled:pointer-events-none">

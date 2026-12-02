@@ -81,7 +81,7 @@ class _SettingsState extends State<SettingsScreen> {
     final s = store.data.settings;
     final reciter = learnerReciter;
     Widget seg<V>(V value, ValueChanged<V> on, List<(V, String)> opts) =>
-        Segmented<V>(small: true, value: value, onChanged: on, options: [for (final (v, l) in opts) (value: v, label: l, icon: null)]);
+        SegmentedControl<V>(small: true, value: value, onChanged: on, options: [for (final (v, l) in opts) (value: v, label: l, icon: null)]);
     return PageBody(
       gap: Space.md,
       items: [

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { Button, fieldCls } from '../components/Controls'
+import { fieldCls } from '@/components/kit'
+import { Button } from '@/components/ui/button'
 import { t } from '../i18n'
 import { Icon } from '@/components/ui/icon'
 

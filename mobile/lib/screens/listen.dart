@@ -578,7 +578,7 @@ class _Takes extends StatelessWidget {
   }
 }
 
-/// The pinned player (Controls.tsx AudioTransport): ayah pips, the status line, Next / Play / Prev, the chips.
+/// The pinned player (kit/audio.tsx AudioTransport): ayah pips, the status line, Next / Play / Prev, the chips.
 class _Transport extends StatelessWidget {
   const _Transport({
     required this.state,

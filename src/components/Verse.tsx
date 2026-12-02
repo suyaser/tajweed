@@ -31,7 +31,7 @@ const BADGE: Partial<Record<WordMark, { icon: string; label: string; cls: string
   missed: { icon: 'error', label: 'Missed', cls: 'bg-secondary-container text-on-secondary-container' },
   wrong: { icon: 'close', label: 'Not this one', cls: 'bg-surface-container-high text-on-surface-variant' },
 }
-function Badge({ mark }: { mark: WordMark }) {
+function MarkBadge({ mark }: { mark: WordMark }) {
   const b = BADGE[mark]!
   return (
     <span aria-hidden lang={isAr ? 'ar' : 'en'} dir={isAr ? 'rtl' : 'ltr'}
@@ -125,7 +125,7 @@ export function WordToken({ parts, mark, tajweed = true, isolate, onTap, tabbabl
       <Fragment key={i}>{t}</Fragment>
     )
   })
-  const badge = mark && BADGE[mark] && <Badge mark={mark} />
+  const badge = mark && BADGE[mark] && <MarkBadge mark={mark} />
   if (!onTap) return <span className="w" data-mark={mark}>{inner}{badge}</span>
   return (
     <span

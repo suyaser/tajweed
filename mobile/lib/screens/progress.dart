@@ -52,8 +52,8 @@ String _weeksN(int n) => tn('{n} week', '{n} weeks', n);
   return (weeks: out, full: counted.where((w) => w.count >= 5).length, total: counted.length);
 }
 
-class Progress extends StatelessWidget {
-  const Progress({super.key});
+class ProgressScreen extends StatelessWidget {
+  const ProgressScreen({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
@@ -70,7 +70,7 @@ class Progress extends StatelessWidget {
               t('{n} of {m} lessons done', {'n': p.done.length, 'm': content.courseOrder.length}),
             ], place: riwayah,
           ),
-          Segmented<String>(
+          SegmentedControl<String>(
             value: 'progress',
             onChanged: (v) => v == 'plan' ? go(context, 'plan') : null,
             options: [(value: 'plan', label: t('Plan'), icon: Icons.route_outlined), (value: 'progress', label: t('Progress'), icon: Icons.insights_outlined)],

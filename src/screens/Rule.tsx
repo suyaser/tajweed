@@ -7,13 +7,14 @@ import { useData } from '../core/store'
 import type { Example, Verse } from '../core/types'
 import { getVerse, RECITERS } from '../quran'
 import { usePlayer } from '../audio/usePlayer'
-import { Button, COLOURS, EmptyState, Line, T, VerseBlock, arDigits } from '../components'
+import { COLOURS, Line, T, VerseBlock, arDigits } from '../components'
+import { Button } from '@/components/ui/button'
 import { fmtDay, lessonStatus, useOnline } from './library/shared'
 import { rangeParam, refLabel } from './library/range'
 import { ColourDot, LevelChip, Letters } from './library/ui'
 import { digits, isAr, t } from '../i18n'
 import { cn } from '@/lib/utils'
-import { Callout, Chip, CountBeats, Page, SectionCard, Sep } from '@/components/kit'
+import { Callout, Chip, CountBeats, Page, SectionCard, Sep, EmptyState } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 
 export default function Rule({ params }: ScreenProps) {
@@ -44,7 +45,7 @@ export default function Rule({ params }: ScreenProps) {
   if (!lesson) {
     return (
       <Page>
-        <EmptyState icon="search_off" title={t("This rule isn't in the library.")} action={<Button variant="secondary" href={href('rules')}>{t('All rules')}</Button>}>{t('Check the link, or browse the library.')}</EmptyState>
+        <EmptyState icon="search_off" title={t("This rule isn't in the library.")} action={<Button asChild variant="secondary"><a href={href('rules')}>{t('All rules')}</a></Button>}>{t('Check the link, or browse the library.')}</EmptyState>
       </Page>
     )
   }
@@ -89,9 +90,9 @@ export default function Rule({ params }: ScreenProps) {
                 <Icon name={playingThis ? 'stop' : 'volume_up'} size={18} fill={playingThis} />
                 {online ? (playingThis ? t('Stop') : t('Play')) : t('needs a connection')}
               </Button>
-              <Button variant="tertiary" size="sm" href={href('listen', rangeParam({ from: e.verseKey, to: e.verseKey }))} aria-label={t('Open {ref} in the player', { ref: refLabel(e.verseKey) })}>
+              <Button asChild variant="tertiary" size="sm"><a href={href('listen', rangeParam({ from: e.verseKey, to: e.verseKey }))} aria-label={t('Open {ref} in the player', { ref: refLabel(e.verseKey) })}>
                 {t('Player')}<Icon name={isAr ? 'arrow_back' : 'arrow_forward'} size={18} />
-              </Button>
+              </a></Button>
             </span>
           }
         />
@@ -286,9 +287,9 @@ export default function Rule({ params }: ScreenProps) {
             ) : (
               <>
                 <p className="flex-1 text-body-md opacity-90"><T>{t("Reading a card doesn't add it to your review. Learning it does. You'll meet it in unit {n} of the course.", { n: unitOf(lesson.id)?.n ?? '–' })}</T></p>
-                <Button href={href('learn', lesson.id)} className="bg-on-primary text-primary-fill hover:bg-on-primary/90">
+                <Button asChild className="bg-on-primary text-primary-fill hover:bg-on-primary/90"><a href={href('learn', lesson.id)}>
                   {t('Learn this')}<Icon name="arrow_forward" rtlFlip size={20} />
-                </Button>
+                </a></Button>
               </>
             )}
           </footer>

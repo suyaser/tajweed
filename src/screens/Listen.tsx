@@ -10,14 +10,15 @@ import { useRecorder } from '../audio/useRecorder'
 import { segForWord, segsOf } from '../audio/player'
 import { list, remove, save, KEEP } from '../audio/recordings'
 import { playMe, playModelThenMe, type ComparePhase } from '../audio/compare'
-import {
-  Actions, AudioTransport, Button, EmptyState, Legend, Msg, Nudge, Passage, RecordButton, Sheet, Skeleton, T, ToggleChip, fieldCls, type PassageAyah,
-} from '../components'
-import { Page, Panel, Sep } from '@/components/kit'
+import { Legend, Passage, T, type PassageAyah } from '../components'
+import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Page, Panel, Sep, Actions, AudioTransport, EmptyState, Msg, Nudge, RecordButton, ToggleChip, fieldCls } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 import { DEFAULT_RANGE, MAX_AYAT, capRange, parseRange, rangeLabel, refLabel } from './library/range'
 import { Hint } from './study/Hint'
-import { digits, locale, t } from '../i18n'
+import { digits, isAr, locale, t } from '../i18n'
 
 const LOOPS = [1, 3, 5, 10]
 const MIC_KEY = 'tajweed-path:mic-explained'
@@ -349,7 +350,10 @@ export default function Listen({ params }: ScreenProps) {
         </div>
       </aside>
 
-      <Sheet open={askMic} onClose={() => setAskMic(false)} title={t('Record yourself')}>
+      <Sheet open={askMic} onOpenChange={(o) => !o && setAskMic(false)}>
+        <SheetContent handle dir={isAr ? 'rtl' : 'ltr'} aria-describedby={undefined} className="gap-space-md overflow-y-auto p-space-lg pt-space-md">
+        <SheetTitle className="pe-clear-icon">{t('Record yourself')}</SheetTitle>
+        <div className="flex flex-col gap-space-md text-body-md">
         <p>{t('Your recordings stay on this device. They are never uploaded. Allow the microphone to record yourself.')}</p>
         <Actions>
           <Button onClick={() => {
@@ -359,6 +363,8 @@ export default function Listen({ params }: ScreenProps) {
           }}><Icon name="mic" size={20} />{t('Allow microphone')}</Button>
           <Button variant="ghost" onClick={() => setAskMic(false)}>{t('Not now')}</Button>
         </Actions>
+        </div>
+        </SheetContent>
       </Sheet>
     </div>
     </Page>

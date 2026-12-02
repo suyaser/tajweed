@@ -159,7 +159,7 @@ class _ShellPageState extends State<ShellPage> {
     'resources' => const Resources(),
     'guide' => const Guide(),
     'settings' => SettingsScreen(section: r.params['s']),
-    'progress' => const Progress(),
+    'progress' => const ProgressScreen(),
     'mutun' => Mutun(matnId: r.params['matnId']!, from: r.params['from'], to: r.params['to']),
     'rules' => const Rules(),
     'rule' => RuleScreen(lessonId: r.params['lessonId']!),

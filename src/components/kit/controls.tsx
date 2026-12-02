@@ -71,3 +71,8 @@ export function SegmentedControl<V extends string>({ value, onChange, options, l
     </ToggleGroup>
   )
 }
+
+/** Labelled toggle chip with a text value (Loop ×3, Gap on). */
+export function ToggleChip({ label, value, pressed, onClick, icon }: { label: string; value: string; pressed?: boolean; onClick: () => void; icon?: string }) {
+  return <Chip icon={icon} pressed={!!pressed} onClick={onClick}>{label} <b className="font-semibold">{value}</b></Chip>
+}

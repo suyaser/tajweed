@@ -1,6 +1,6 @@
 import { type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { digits, isAr } from '@/i18n'
+import { digits, isAr, t } from '@/i18n'
 import { Icon } from '@/components/ui/icon'
 
 /** Separator between items on one line (dates, eyebrows, counts): a small gold dot, never a "·" glyph, which reads
@@ -48,7 +48,7 @@ export function Page({ children, width = 'default', className }: { children: Rea
 }
 
 /** The thin gold rule with a small star under a page title (also the lesson header). */
-export function Divider({ className }: { className?: string }) {
+export function GoldDivider({ className }: { className?: string }) {
   return (
     <span aria-hidden className={cn('flex w-32 items-center gap-space-sm opacity-80', className)}>
       <span className="h-px flex-1 bg-gold" /><Icon name="star" size={12} fill className="text-gold" /><span className="h-px flex-1 bg-gold" />
@@ -100,7 +100,7 @@ export function PageHeader({ en, ar, eyebrow, detail, place, actions, stacked, p
         )}
         {/* the place (riwayah) on its own line, in gold: it is not one more fact, and a wrap put a bullet before it */}
         {place && <p lang="ar" className="text-body-md text-secondary">{place}</p>}
-        {!plain && <Divider className="mt-space-xs-plus lg:hidden" />}
+        {!plain && <GoldDivider className="mt-space-xs-plus lg:hidden" />}
       </div>
       {actions && <div className="hidden shrink-0 items-center gap-space-xs lg:flex">{actions}</div>}
     </header>
@@ -180,6 +180,32 @@ export function BottomBar({ children, className }: { children: ReactNode; classN
       )}
     >
       {children}
+    </div>
+  )
+}
+
+const eyebrowCls = 'text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case'
+
+/** Gold uppercase label above a block. */
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn(eyebrowCls, className)}>{children}</p>
+}
+
+/** One framed line, one action, ✕ (design §6 Nudge). */
+export function Nudge({ children, action, onDismiss }: { children: ReactNode; action?: ReactNode; onDismiss?: () => void }) {
+  return (
+    <div role="note" className="flex items-start gap-space-sm rounded-card border border-outline-variant bg-surface-container-lowest py-space-sm ps-space-md pe-space-xs text-body-md text-on-surface">
+      <Icon name="info" size={20} className="mt-space-sm-plus text-primary" />
+      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-space-sm gap-y-space-xs py-space-xs">
+        <p className="min-w-0 flex-1 basis-56 py-space-xs-plus">{children}</p>
+        {action}
+      </div>
+      {onDismiss && (
+        <button type="button" onClick={onDismiss} aria-label={t('Dismiss')}
+          className="grid size-target shrink-0 cursor-pointer place-items-center rounded-full text-on-surface-variant hover:bg-surface-container">
+          <Icon name="close" size={20} />
+        </button>
+      )}
     </div>
   )
 }

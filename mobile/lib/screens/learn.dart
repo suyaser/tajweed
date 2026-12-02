@@ -19,7 +19,7 @@ import '../core/types.dart' hide Passage;
 import '../i18n/i18n.dart';
 import '../quran/quran.dart';
 import '../quran/verse.dart';
-import '../ui/kit.dart';
+import '../ui/kit.dart' hide ExampleCard;
 import '../ui/theme.dart';
 import 'lesson_parts.dart';
 import 'study.dart';

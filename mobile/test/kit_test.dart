@@ -57,13 +57,13 @@ void main() {
     expect(find.bySemanticsLabel('Learn, step 2 of 6, current'), findsOneWidget);
   });
 
-  testWidgets('Segmented, toggle chip, nudge dismiss, disabled button', (tester) async {
+  testWidgets('SegmentedControl, toggle chip, nudge dismiss, disabled button', (tester) async {
     lang.value = Lang.en;
     var v = 'a', pressed = false, dismissed = false, tapped = false;
     await tester.pumpWidget(TajweedApp(
       home: (_) => Scaffold(
         body: Column(children: [
-          Segmented<String>(value: v, onChanged: (x) => v = x, options: const [(value: 'a', label: 'A', icon: null), (value: 'b', label: 'B', icon: null)]),
+          SegmentedControl<String>(value: v, onChanged: (x) => v = x, options: const [(value: 'a', label: 'A', icon: null), (value: 'b', label: 'B', icon: null)]),
           AppChip(label: 'Loop', pressed: pressed, onTap: () => pressed = true),
           Nudge(text: 'Hello', onDismiss: () => dismissed = true),
           AppButton(label: 'Off', onPressed: null),

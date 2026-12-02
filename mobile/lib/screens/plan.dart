@@ -41,7 +41,7 @@ class _PlanState extends State<Plan> {
         tn('{n} unit', '{n} units', units.length),
         t('{n} of {m} lessons done', {'n': p.done.length, 'm': total}),
       ], place: riwayah),
-      Segmented<String>(
+      SegmentedControl<String>(
         value: 'plan',
         onChanged: (v) => v == 'progress' ? go(context, 'progress') : null,
         options: [
@@ -51,7 +51,7 @@ class _PlanState extends State<Plan> {
       ),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 6, children: [
         Text(t('{n} of {m} units done', {'n': unitsDone, 'm': units.length}), style: ty.label.copyWith(color: c.onSurfaceVariant)),
-        ProgressBar(value: p.done.length / total, label: t('{n} of {m} lessons done', {'n': p.done.length, 'm': total})),
+        Progress(value: p.done.length / total, label: t('{n} of {m} lessons done', {'n': p.done.length, 'm': total})),
       ]),
       Stack(children: [
         PositionedDirectional(start: Space.md + 19, top: 24, bottom: 24, child: Container(width: 1, color: c.outlineVariant)),
@@ -115,7 +115,7 @@ class _PlanState extends State<Plan> {
                       ],
                     ]),
                     if (status == UnitStatus.active && u.lessonIds.isNotEmpty)
-                      Padding(padding: const EdgeInsets.only(top: Space.xsPlus), child: ExcludeSemantics(child: ProgressBar(value: n / u.lessonIds.length))),
+                      Padding(padding: const EdgeInsets.only(top: Space.xsPlus), child: ExcludeSemantics(child: Progress(value: n / u.lessonIds.length))),
                     if (big && chip != null) Padding(padding: const EdgeInsets.only(top: Space.xs), child: chip),
                   ]),
                 ),
@@ -148,7 +148,7 @@ class _PlanState extends State<Plan> {
       if (u.lessonIds.isNotEmpty)
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 6, children: [
           Text(t('{n} of {m} lessons done', {'n': n, 'm': u.lessonIds.length}), style: ty.label.copyWith(color: c.onSurfaceVariant)),
-          ProgressBar(value: n / u.lessonIds.length),
+          Progress(value: n / u.lessonIds.length),
         ]),
       UnitLessons(u: u, p: p),
       Align(

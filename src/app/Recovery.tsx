@@ -3,7 +3,9 @@ import { Component, useRef, useState, type ReactNode } from 'react'
 import { STORAGE_KEY, exportJson, getSaveError, importJson, resetAll, useData } from '../core/store'
 import { download } from './download'
 import { t } from '../i18n'
-import { Button, Card, Eyebrow, Nudge } from '../components/Controls'
+import { Eyebrow, Nudge } from '@/components/kit'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 const rawData = () => { try { return localStorage.getItem(STORAGE_KEY) ?? '' } catch { return '' } }
 const stamp = () => new Date().toISOString().slice(0, 10)
@@ -17,7 +19,7 @@ export function Recovery({ message }: { message: string }) {
   }
   return (
     <main className="mx-auto flex w-full max-w-narrow flex-col px-gutter py-space-xl">
-      <Card level="e2">
+      <Card level="e2" as="section">
         <Eyebrow>{t('Your saved data could not be read')}</Eyebrow>
         <p>{message} {t('Nothing has been changed. Download your saved data first, then restore a backup or reload.')}</p>
         <div className="flex flex-wrap gap-space-sm">

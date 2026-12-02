@@ -4,8 +4,8 @@ import { today } from '../core/day'
 import { getLesson } from '../content'
 import { listAll } from '../audio/recordings'
 import { navigate } from '../app/router'
-import { Button, Field, Group, Msg, fieldCls } from '../components'
-import { Page } from '@/components/kit'
+import { Button } from '@/components/ui/button'
+import { Page, Field, Group, Msg, fieldCls } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 import { Item, ReasonTag, refCls } from './library/teacher'
 import type { ScreenProps } from '../app/App'
@@ -97,7 +97,7 @@ export default function TeacherNew({ params }: ScreenProps) {
           <textarea dir="auto" rows={2} className={fieldCls('h-auto py-space-sm')} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('e.g. ask about ر in مصر')} />
         </Field>
 
-          <Button type="submit" block><Icon name="check" size={20} />{t('Save plan')}</Button>
+          <Button type="submit" className="w-full"><Icon name="check" size={20} />{t('Save plan')}</Button>
 
       </form>
     </Page>

@@ -346,7 +346,7 @@ class _QuranPageState extends State<QuranPage> {
         AppChip(icon: Icons.speed_outlined, label: t('Slower'), pressed: s.rate < 1, onTap: () => _player.setRate(s.rate < 1 ? 1 : 0.75)),
         AppChip(icon: Icons.repeat, semanticLabel: t('Loop'), pressed: s.loops > 1, onTap: () => _player.setLoops(s.loops > 1 ? 1 : 1 << 30)),
       ]),
-      Segmented<String>(
+      SegmentedControl<String>(
         small: true,
         value: switch (s.gap) { GapOff() => 'off', GapSame() => 'same', GapSeconds() => '2' },
         onChanged: (v) => _player.setGap(switch (v) { 'same' => const GapSame(), '2' => const GapSeconds(2), _ => const GapOff() }),

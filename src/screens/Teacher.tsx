@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { useData } from '../core/store'
 import { today } from '../core/day'
 import { getLesson } from '../content'
-import { Actions, Button, EmptyState, Group, SegmentedControl, T } from '../components'
+import { T } from '../components'
+import { Button } from '@/components/ui/button'
 import { corrLabel, dayLabel, listenHref, live, nextTeacherDay, severityCounts, upcomingSession } from './path/helpers'
 import { startClass } from './path/ui'
 import { tn } from './study/i18n'
 import { Item, SeverityTag, refCls } from './library/teacher'
 import { t } from '../i18n'
-import { Page, PageHeader, Sep } from '@/components/kit'
+import { Page, PageHeader, Sep, Actions, EmptyState, Group, SegmentedControl } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 
 export default function Teacher() {
@@ -49,11 +50,11 @@ export default function Teacher() {
         {next ? (
           <Actions>
             <Button onClick={() => startClass(next.id)}><Icon name="play_arrow" size={20} fill />{t('Start class')}</Button>
-            <Button variant="secondary" href={`#/teacher/${next.id}`}>{t('Open plan')}</Button>
+            <Button asChild variant="secondary"><a href={`#/teacher/${next.id}`}>{t('Open plan')}</a></Button>
           </Actions>
         ) : (
           <Actions>
-            <Button href="#/teacher/new"><Icon name="edit_calendar" size={20} />{t('Plan a session')}</Button>
+            <Button asChild><a href="#/teacher/new"><Icon name="edit_calendar" size={20} />{t('Plan a session')}</a></Button>
             <Button variant="secondary" onClick={() => startClass()}>{t('Start class now')}</Button>
           </Actions>
         )}
@@ -119,7 +120,7 @@ export default function Teacher() {
           ) : next ? null : (
             <EmptyState icon="history" title={t('No past sessions yet. They appear here after your first class.')} />
           )}
-          {sessions.length > 0 && <Button variant="secondary" block href="#/teacher/new"><Icon name="add" size={20} />{t('Plan a session')}</Button>}
+          {sessions.length > 0 && <Button asChild variant="secondary" className="w-full"><a href="#/teacher/new"><Icon name="add" size={20} />{t('Plan a session')}</a></Button>}
         </>
       )}
     </Page>

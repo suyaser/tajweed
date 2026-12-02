@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Actions, Button, Confirm, Field, Group, Msg, Row, T, fieldCls } from '../components'
-import { Page } from '@/components/kit'
+import { T } from '../components'
+import { Button } from '@/components/ui/button'
+import { Page, Actions, Confirm, Field, Group, Msg, ListRow, fieldCls } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 
 import { authError, clearAuthError, hasBackend, redirectUrl } from '../sync/supabase'
@@ -38,7 +39,7 @@ function SignedIn({ s, onDeleted }: { s: SyncState; onDeleted: (msg: string) => 
     return (
       <>
         <Group en="Account and backup" ar="الحساب والنسخ الاحتياطي">
-          <Row icon="account_circle" label={<>{t('Signed in as')} <bdi className="break-all">{s.user!.email ?? t('your account')}</bdi></>}
+          <ListRow icon="account_circle" label={<>{t('Signed in as')} <bdi className="break-all">{s.user!.email ?? t('your account')}</bdi></>}
             hint={<span role="status">{syncLabel(s)}</span>} />
           {s.status === 'choose' && <div className="p-space-md"><AccountSwitch /></div>}
           {s.status === 'error' && <Msg error className="p-space-md">{s.error}{t('. Your progress is safe on this device.')}</Msg>}
@@ -55,14 +56,14 @@ function SignedIn({ s, onDeleted }: { s: SyncState; onDeleted: (msg: string) => 
         <Group en="Delete my data" ar="حذف بياناتي">
           <div className="flex flex-col gap-space-sm p-space-md">
             {!confirm ? (
-              <Button variant="danger" className="self-start" onClick={() => setConfirm(true)}>{t('Delete my account')}</Button>
+              <Button variant="destructive" className="self-start" onClick={() => setConfirm(true)}>{t('Delete my account')}</Button>
             ) : (
               <Confirm label={t('Delete your account?')}>
                 <p>
                   {t('This deletes your account (your sign-in), your backed-up progress, your teacher links, your circles and memberships, and your study days from the server, then signs you out. Other signed-in devices are signed out when they next sync. Your progress on this device stays.')}
                 </p>
                 <Actions>
-                  <Button variant="danger" disabled={busy} onClick={async () => {
+                  <Button variant="destructive" disabled={busy} onClick={async () => {
                     setBusy(true)
                     try { await deleteAccount(); onDeleted(t('Your account is deleted. You are signed out; your progress is still on this device.')); return }
                     catch (e) { setMsg({ ok: false, text: t('Not deleted: {reason}', { reason: (e as Error).message }) }) }

@@ -1,5 +1,5 @@
-import { Button, EmptyState } from '../components'
-import { Page } from '@/components/kit'
+import { Button } from '@/components/ui/button'
+import { Page, EmptyState } from '@/components/kit'
 import { isAr, t } from '../i18n'
 
 // Until a screen file exists in src/screens/, App renders this with the route's names.
@@ -27,7 +27,7 @@ export const PLACEHOLDERS: Record<string, { ar: string; en: string }> = {
 
 export function Placeholder({ name, params }: { name: string; params: Record<string, string> }) {
   if (name === 'NotFound')
-    return <Page><EmptyState icon="explore_off" title={t("This page doesn't exist.")} action={<Button href="#/today">{t('Go to Today')}</Button>}>{t('The link may be mistyped or from an older version.')}</EmptyState></Page>
+    return <Page><EmptyState icon="explore_off" title={t("This page doesn't exist.")} action={<Button asChild><a href="#/today">{t('Go to Today')}</a></Button>}>{t('The link may be mistyped or from an older version.')}</EmptyState></Page>
   const p = PLACEHOLDERS[name] ?? { ar: name, en: name }
   const keys = Object.entries(params)
   return (

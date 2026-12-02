@@ -1,10 +1,10 @@
 // Pieces shared by the rule library (Rules) and the rule card (Rule).
 import type { ColourKey } from '../../core/types'
 import type { Level } from '../../core/scheduler'
-import { RULE_BG, T } from '../../components'
+import { T } from '../../components'
 import { t } from '../../i18n'
 import { cn } from '@/lib/utils'
-import { Chip, LetterTile, type ChipTone } from '@/components/kit'
+import { Chip, LetterTile, type ChipTone, RULE_BG } from '@/components/kit'
 
 const LEVEL: Record<Level, { icon: string; tone: ChipTone; word: string }> = {
   'not-started': { icon: 'radio_button_unchecked', tone: 'neutral', word: 'not started' },

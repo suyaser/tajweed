@@ -14,7 +14,8 @@ import '../core/types.dart' hide Passage;
 import '../i18n/i18n.dart';
 import '../quran/quran.dart';
 import '../quran/verse.dart';
-import '../ui/kit.dart';
+import '../ui/kit.dart' hide ExampleCard;
+import '../ui/kit.dart' as kit show ExampleCard;
 import '../ui/theme.dart';
 import 'listen.dart';
 
@@ -368,7 +369,7 @@ class _ExampleCardState extends State<ExampleCard> {
     }
 
     final playing = a.busy && a.owner == this;
-    return ExampleFrame(
+    return kit.ExampleCard(
       index: sp?.at ?? 0,
       total: sp?.n ?? 1,
       eyebrow: widget.eyebrow,

@@ -1,4 +1,257 @@
 {
  "_": "Figma component → its code twins. Web is also linked by Code Connect (*.figma.tsx); Flutter has no Code Connect, so this file is the link. Read before writing a widget. Filled by /design-system.",
- "components": []
+ "components": [
+  {
+   "figma": "Button",
+   "web": "src/components/ui/button.tsx#Button",
+   "flutter": "mobile/lib/ui/kit.dart#AppButton",
+   "notes": "Flutter keeps the App prefix (Material clash). Variants primary, secondary, tertiary, ghost, destructive."
+  },
+  {
+   "figma": "Chip",
+   "web": "src/components/kit/controls.tsx#Chip",
+   "flutter": "mobile/lib/ui/kit.dart#AppChip",
+   "notes": "Flutter keeps the App prefix (Material clash)."
+  },
+  {
+   "figma": "StatusChip",
+   "web": "src/components/kit/controls.tsx#StatusChip",
+   "flutter": "mobile/lib/ui/kit.dart#StatusChip",
+   "notes": ""
+  },
+  {
+   "figma": "SegmentedControl",
+   "web": "src/components/kit/controls.tsx#SegmentedControl",
+   "flutter": "mobile/lib/ui/kit.dart#SegmentedControl",
+   "notes": ""
+  },
+  {
+   "figma": "Panel",
+   "web": "src/components/kit/layout.tsx#Panel",
+   "flutter": "mobile/lib/ui/kit.dart#Panel",
+   "notes": ""
+  },
+  {
+   "figma": "SectionCard",
+   "web": "src/components/kit/layout.tsx#SectionCard",
+   "flutter": "mobile/lib/ui/kit.dart#SectionCard",
+   "notes": ""
+  },
+  {
+   "figma": "PageHeader",
+   "web": "src/components/kit/layout.tsx#PageHeader",
+   "flutter": "mobile/lib/ui/kit.dart#PageHeader",
+   "notes": ""
+  },
+  {
+   "figma": "GoldDivider",
+   "web": "src/components/kit/layout.tsx#GoldDivider",
+   "flutter": "mobile/lib/ui/kit.dart#GoldDivider",
+   "notes": "The gold rule with a star under a page title."
+  },
+  {
+   "figma": "Sep",
+   "web": "src/components/kit/layout.tsx#Sep",
+   "flutter": "mobile/lib/ui/kit.dart#Sep",
+   "notes": "Gold dot between items on one line."
+  },
+  {
+   "figma": "Nudge",
+   "web": "src/components/kit/layout.tsx#Nudge",
+   "flutter": "mobile/lib/ui/kit.dart#Nudge",
+   "notes": ""
+  },
+  {
+   "figma": "BottomBar",
+   "web": "src/components/kit/layout.tsx#BottomBar",
+   "flutter": "mobile/lib/ui/kit.dart#BottomBar",
+   "notes": ""
+  },
+  {
+   "figma": "Callout",
+   "web": "src/components/kit/layout.tsx#Callout",
+   "flutter": "mobile/lib/ui/kit.dart#Callout",
+   "notes": ""
+  },
+  {
+   "figma": "EmptyState",
+   "web": "src/components/kit/layout.tsx#EmptyState",
+   "flutter": "mobile/lib/ui/kit.dart#EmptyState",
+   "notes": ""
+  },
+  {
+   "figma": "Progress",
+   "web": "src/components/ui/progress.tsx#Progress",
+   "flutter": "mobile/lib/ui/kit.dart#Progress",
+   "notes": ""
+  },
+  {
+   "figma": "Skeleton",
+   "web": "src/components/ui/skeleton.tsx#Skeleton",
+   "flutter": "mobile/lib/ui/kit.dart#Skeleton",
+   "notes": "Web: one block, or `lines` for a status block of text lines."
+  },
+  {
+   "figma": "Sheet",
+   "web": "src/components/ui/sheet.tsx#Sheet",
+   "flutter": "mobile/lib/ui/kit.dart#showAppSheet",
+   "notes": "Bottom sheet with handle (SheetContent `handle`), title and close button; Flutter is a function."
+  },
+  {
+   "figma": "PagerDots",
+   "web": "src/components/kit/lesson.tsx#PagerDots",
+   "flutter": "mobile/lib/ui/kit.dart#PagerDots",
+   "notes": ""
+  },
+  {
+   "figma": "ExampleCard",
+   "web": "src/components/kit/lesson.tsx#ExampleCard",
+   "flutter": "mobile/lib/ui/kit.dart#ExampleCard",
+   "notes": "The frame; the stateful lesson example that fills it is screens/study (web verse.tsx, Flutter study.dart), also named ExampleCard."
+  },
+  {
+   "figma": "AudioControls",
+   "web": "src/components/kit/lesson.tsx#AudioControls",
+   "flutter": "mobile/lib/ui/kit.dart#AudioControls",
+   "notes": ""
+  },
+  {
+   "figma": "CountBeats",
+   "web": "src/components/kit/lesson.tsx#CountBeats",
+   "flutter": "mobile/lib/ui/kit.dart#CountBeats",
+   "notes": ""
+  },
+  {
+   "figma": "LetterTile",
+   "web": "src/components/kit/lesson.tsx#LetterTile",
+   "flutter": "mobile/lib/ui/kit.dart#LetterTile",
+   "notes": ""
+  },
+  {
+   "figma": "Group",
+   "web": "src/components/kit/forms.tsx#Group",
+   "flutter": "mobile/lib/ui/kit.dart#Group",
+   "notes": "Titled group of list rows."
+  },
+  {
+   "figma": "ListRow",
+   "web": "src/components/kit/forms.tsx#ListRow",
+   "flutter": "mobile/lib/ui/kit.dart#ListRow",
+   "notes": "Row in a Group: icon tile, label, hint, control or chevron."
+  },
+  {
+   "figma": "IconButton",
+   "web": null,
+   "flutter": "mobile/lib/ui/kit.dart#AppIconButton",
+   "notes": "Web uses ui Button size=\"icon\"."
+  },
+  {
+   "figma": "StepBar",
+   "web": null,
+   "flutter": "mobile/lib/ui/kit.dart#StepBar",
+   "notes": "Web: StepNav in src/screens/study/LessonShell.tsx (screen-private)."
+  },
+  {
+   "figma": "Tx",
+   "web": null,
+   "flutter": "mobile/lib/ui/kit.dart#Tx",
+   "notes": "Text with mixed Arabic/Latin runs; web: T in src/components/Text.tsx."
+  },
+  {
+   "figma": "Card",
+   "web": "src/components/ui/card.tsx#Card",
+   "flutter": null,
+   "notes": "`level` e0/e1/e2 is the app card (Session, Recovery)."
+  },
+  {
+   "figma": "Page",
+   "web": "src/components/kit/layout.tsx#Page",
+   "flutter": null,
+   "notes": "Screen body column."
+  },
+  {
+   "figma": "Eyebrow",
+   "web": "src/components/kit/layout.tsx#Eyebrow",
+   "flutter": null,
+   "notes": ""
+  },
+  {
+   "figma": "ToggleChip",
+   "web": "src/components/kit/controls.tsx#ToggleChip",
+   "flutter": null,
+   "notes": "Chip with a label and a value (Loop ×3)."
+  },
+  {
+   "figma": "Field",
+   "web": "src/components/kit/forms.tsx#Field",
+   "flutter": null,
+   "notes": ""
+  },
+  {
+   "figma": "Msg",
+   "web": "src/components/kit/forms.tsx#Msg",
+   "flutter": null,
+   "notes": ""
+  },
+  {
+   "figma": "Actions",
+   "web": "src/components/kit/forms.tsx#Actions",
+   "flutter": null,
+   "notes": ""
+  },
+  {
+   "figma": "Confirm",
+   "web": "src/components/kit/forms.tsx#Confirm",
+   "flutter": null,
+   "notes": ""
+  },
+  {
+   "figma": "AudioTransport",
+   "web": "src/components/kit/audio.tsx#AudioTransport",
+   "flutter": null,
+   "notes": "Listen's docked player."
+  },
+  {
+   "figma": "RecordButton",
+   "web": "src/components/kit/audio.tsx#RecordButton",
+   "flutter": null,
+   "notes": ""
+  },
+  {
+   "figma": "UnitPath",
+   "web": "src/components/kit/lesson.tsx#UnitPath",
+   "flutter": null,
+   "notes": ""
+  },
+  {
+   "figma": "Badge",
+   "web": "src/components/ui/badge.tsx#Badge",
+   "flutter": null,
+   "notes": ""
+  },
+  {
+   "figma": "Accordion",
+   "web": "src/components/ui/accordion.tsx#Accordion",
+   "flutter": null,
+   "notes": ""
+  },
+  {
+   "figma": "RadioGroup",
+   "web": "src/components/ui/radio-group.tsx#RadioGroup",
+   "flutter": null,
+   "notes": ""
+  },
+  {
+   "figma": "Switch",
+   "web": "src/components/ui/switch.tsx#Switch",
+   "flutter": null,
+   "notes": "Flutter uses Material Switch."
+  },
+  {
+   "figma": "Icon",
+   "web": "src/components/ui/icon.tsx#Icon",
+   "flutter": null,
+   "notes": "Material Symbols; Flutter uses Icons.*."
+  }
+ ]
 }

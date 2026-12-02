@@ -1,4 +1,4 @@
-// Kit widgets (port of src/components/kit/*, ui/button, Controls.tsx Nudge/Sheet, LessonShell StepNav), matching the
+// Kit widgets (port of src/components/kit/*, ui/button, ui/sheet, LessonShell StepNav), matching the
 // web after the docs/17 clarity pass and the docs/18 contrast fixes. Strings go through t() (Arabic in
 // src/i18n/ar/*.json). Depends only on lib/ui and lib/i18n (docs/19 §2.9).
 import 'dart:math' as math;
@@ -275,11 +275,11 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-/* ---------------- Segmented ---------------- */
+/* ---------------- SegmentedControl ---------------- */
 
 /// Two to four mutually exclusive views (List / Map). [small]: the compact 40px control for settings rows.
-class Segmented<V> extends StatelessWidget {
-  const Segmented({super.key, required this.value, required this.onChanged, required this.options, this.small = false});
+class SegmentedControl<V> extends StatelessWidget {
+  const SegmentedControl({super.key, required this.value, required this.onChanged, required this.options, this.small = false});
   final V value;
   final ValueChanged<V> onChanged;
   final List<({V value, String label, IconData? icon})> options;
@@ -1010,8 +1010,8 @@ class _DashedBox extends CustomPainter {
 }
 
 /// The web's Progress: a 8px rounded bar, primary fill.
-class ProgressBar extends StatelessWidget {
-  const ProgressBar({super.key, required this.value, this.label});
+class Progress extends StatelessWidget {
+  const Progress({super.key, required this.value, this.label});
   final double value; // 0..1
   final String? label;
   @override
@@ -1103,10 +1103,10 @@ class PagerDots extends StatelessWidget {
   }
 }
 
-/// One example in a lesson step (kit ExampleCard): eyebrow "Example 1 of 3" (or [eyebrow]; '' for none), reference
+/// One example in a lesson step (web kit ExampleCard): eyebrow "Example 1 of 3" (or [eyebrow]; '' for none), reference
 /// chip, the content, a controls slot, and ‹ dots › when there are several.
-class ExampleFrame extends StatelessWidget {
-  const ExampleFrame({
+class ExampleCard extends StatelessWidget {
+  const ExampleCard({
     super.key,
     required this.index,
     required this.total,
@@ -1346,7 +1346,7 @@ class LetterTile extends StatelessWidget {
   }
 }
 
-/* ---------------- grouped lists (Controls.tsx Group, Row) ---------------- */
+/* ---------------- grouped lists (kit/forms.tsx Group, ListRow) ---------------- */
 
 /// A titled grouped list: the label (Arabic beside it in the English UI), then rows divided by hairlines in one card.
 class Group extends StatelessWidget {

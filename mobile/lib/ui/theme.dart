@@ -147,6 +147,10 @@ ThemeData buildTheme({required Brightness brightness, required bool ar}) {
       headlineSmall: type.headlineLg,
     ).apply(bodyColor: c.onSurface, displayColor: c.onSurface),
     dividerColor: c.outlineVariant,
+    // No Material ripple or highlight (Figma has none); DESIGN.md's pressed state is surface-container-high.
+    splashFactory: NoSplash.splashFactory,
+    splashColor: Colors.transparent,
+    highlightColor: Colors.transparent,
     extensions: [c, type],
   );
 }

@@ -7,7 +7,8 @@ import { makeWirdIcs } from '../core/ics'
 import { RECITERS } from '../quran'
 import { ayahUrl } from '../audio/urls'
 import { listAll, removeAll } from '../audio/recordings'
-import { Actions, Button, Confirm, Field, Group, Msg, Row, SegmentedControl, T, VerseBlock, fieldCls } from '../components'
+import { T, VerseBlock } from '../components'
+import { Button } from '@/components/ui/button'
 import { WEEKDAYS, daysAgo, formatBytes } from './path/helpers'
 import { download } from './path/ui'
 import { getSupabase, hasBackend } from '../sync/supabase'
@@ -16,7 +17,7 @@ import { BackupBadge, syncLabel } from '../sync/SignInNudge'
 import { CopyField } from '../sync/CopyField'
 import { digits, isAr, lang, RIWAYAH, setLang, t } from '../i18n'
 import { cn } from '@/lib/utils'
-import { Page, PageHeader } from '@/components/kit'
+import { Page, PageHeader, Actions, Confirm, Field, Group, Msg, ListRow, SegmentedControl, fieldCls } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 import { Switch } from '@/components/ui/switch'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -47,7 +48,7 @@ export default function Settings({ params }: ScreenProps) {
       {hasBackend && (
         <Group en="Account and backup" ar="الحساب والنسخ الاحتياطي">
           <div className="px-space-md py-space-sm"><BackupBadge /></div>
-          <Row icon={!sync.user ? 'cloud_off' : sync.status === 'error' || sync.status === 'choose' ? 'sync_problem' : sync.status === 'offline' ? 'cloud_off' : sync.status === 'syncing' ? 'sync' : 'cloud_done'} href="#/account"
+          <ListRow icon={!sync.user ? 'cloud_off' : sync.status === 'error' || sync.status === 'choose' ? 'sync_problem' : sync.status === 'offline' ? 'cloud_off' : sync.status === 'syncing' ? 'sync' : 'cloud_done'} href="#/account"
             label={sync.user ? t('Account') : t('Sign in')}
             hint={sync.user
               ? t('{status}. Signed in as {email}.', { status: syncLabel(sync), email: sync.user.email ?? t('your account') })
@@ -57,21 +58,21 @@ export default function Settings({ params }: ScreenProps) {
       )}
 
       <Group en="Language and display" ar="اللغة والعرض">
-        <Row icon="translate" label={t('App language')} hint={t('The app reloads in the language you pick.')}>
+        <ListRow icon="translate" label={t('App language')} hint={t('The app reloads in the language you pick.')}>
           <SegmentedControl size="sm" label={t('Language · اللغة')} value={lang} onChange={(v) => v !== lang && setLang(v)}
             options={[{ value: 'ar', label: <span lang="ar">العربية</span> }, { value: 'en', label: <span lang="en">English</span> }]} />
-        </Row>
-        <Row stack icon="format_size" label={t('Text size')} hint={t('Makes all text and buttons bigger, including the Quran text.')}>
+        </ListRow>
+        <ListRow stack icon="format_size" label={t('Text size')} hint={t('Makes all text and buttons bigger, including the Quran text.')}>
           <div className="flex w-full flex-col gap-space-sm">
             <SegmentedControl size="sm" label={t('Text size')} value={s.textSize} onChange={(v) => set({ textSize: v })} className="w-full"
               options={[{ value: 'm', label: t('Normal') }, { value: 'l', label: t('Large') }, { value: 'xl', label: t('Larger') }]} />
             <div className="rounded-control bg-surface-container px-space-sm"><VerseBlock text="قُلْ هُوَ ٱللَّهُ أَحَدٌ" reference="الإخلاص ١" size="read" /></div>
           </div>
-        </Row>
-        <Row icon="contrast" label={t('Theme')}>
+        </ListRow>
+        <ListRow icon="contrast" label={t('Theme')}>
           <SegmentedControl size="sm" label={t('Theme')} value={s.theme} onChange={(v) => set({ theme: v })}
             options={[{ value: 'light', label: t('Light') }, { value: 'dark', label: t('Dark') }, { value: 'system', label: t('System') }]} />
-        </Row>
+        </ListRow>
         <label className="flex cursor-pointer items-center gap-space-sm-plus px-space-md py-space-sm-plus">
           <span className="grid size-9 shrink-0 place-items-center rounded-control bg-surface-container text-on-surface-variant"><Icon name="texture" size={20} /></span>
           <span className="flex min-w-0 flex-1 flex-col">
@@ -91,7 +92,7 @@ export default function Settings({ params }: ScreenProps) {
             <span className="flex-1">{t('Advanced')}</span>
             <Icon name="expand_more" size={20} className="text-outline transition-transform group-open:rotate-180" />
           </summary>
-          <Row className="border-t border-outline-variant" icon="straighten"
+          <ListRow className="border-t border-outline-variant" icon="straighten"
             label={isAr ? 'مقدار المد المنفصل' : <><span lang="ar" className="font-arabic">المد المنفصل</span> length</>}
             hint={t('Used in explanations and in length questions. Pick the length your teacher uses and keep it.')}
           >
@@ -101,20 +102,20 @@ export default function Settings({ params }: ScreenProps) {
             {munfasilChanged && (
               <Msg className="basis-full">{t('From now on, questions expect {n} counts. Keep it the same every time; tell your teacher you changed it.', { n: s.munfasilLength })}</Msg>
             )}
-          </Row>
+          </ListRow>
         </details>
       </Group>
 
       <Group id="set-wird" en="Study time and teacher" ar="الورد والشيخ">
-        <Row icon="schedule" label={t('Wird time')}>
+        <ListRow icon="schedule" label={t('Wird time')}>
           <input type="time" dir="ltr" className={fieldCls('h-11 w-40')} value={s.wirdTime} onChange={(e) => e.target.value && set({ wirdTime: e.target.value })} aria-label={t('Wird time')} />
-        </Row>
-        <Row icon="event" label={t('Add to calendar')} hint={t('A daily event at your wird time, plus your teacher day. Open the file to add it.')}>
+        </ListRow>
+        <ListRow icon="event" label={t('Add to calendar')} hint={t('A daily event at your wird time, plus your teacher day. Open the file to add it.')}>
           <Button variant="secondary" size="sm" onClick={() => download('tajweed-wird.ics', makeWirdIcs(s, location.href), 'text/calendar')}>
             <Icon name="download" size={20} />{t('Download .ics')}
           </Button>
-        </Row>
-        <Row stack icon="calendar_month" label={t('Teacher day(s)')}>
+        </ListRow>
+        <ListRow stack icon="calendar_month" label={t('Teacher day(s)')}>
           <div className={cn('grid w-full gap-space-xs', isAr ? 'grid-cols-4 sm:grid-cols-7' : 'grid-cols-7')} role="group" aria-label={t('Teacher days')}>
             {[6, 0, 1, 2, 3, 4, 5].map((i) => {
               const on = s.teacherDays.includes(i)
@@ -128,15 +129,15 @@ export default function Settings({ params }: ScreenProps) {
               )
             })}
           </div>
-        </Row>
-        <Row icon="person" label={t("Teacher's name")}>
+        </ListRow>
+        <ListRow icon="person" label={t("Teacher's name")}>
           <input
             type="text" dir={name ? "auto" : "rtl"} lang="ar" value={name} placeholder="الشيخ…" aria-label={t("Teacher's name")} className={fieldCls('sm:w-56')}
             onChange={(e) => setName(e.target.value)} onBlur={() => set({ teacherName: name.trim() || undefined })}
           />
-        </Row>
+        </ListRow>
         {sync.user && <TeacherLink userId={sync.user.id} />}
-        {hasBackend && <Row icon="groups" href="#/circle" label={t('Circles')} hint={t('Study with friends: see who studied each day this week')} />}
+        {hasBackend && <ListRow icon="groups" href="#/circle" label={t('Circles')} hint={t('Study with friends: see who studied each day this week')} />}
       </Group>
 
       <Group en="Your data" ar="بياناتك">
@@ -144,7 +145,7 @@ export default function Settings({ params }: ScreenProps) {
       </Group>
 
       <Group en="About" ar="عن التطبيق">
-        <Row icon="library_books" href="#/resources" label={t('Credits and sources')} />
+        <ListRow icon="library_books" href="#/resources" label={t('Credits and sources')} />
         <p className="px-space-md py-space-sm-plus text-label font-normal text-on-surface-variant rtl:text-body-md">
           <T>{t('Quran text: Tanzil (Uthmani). Tajweed markup: cpfair/quran-tajweed. Word timings: cpfair/quran-align. Recitations: everyayah.com. Everything you do is stored on this device. If you sign in, your progress (not your recordings) is also backed up to your account.')}</T>
         </p>
@@ -220,7 +221,7 @@ function TeacherLink({ userId }: { userId: string }) {
     else setToken(null)
   }
   return (
-    <Row stack icon="link" label={t('Teacher link')}
+    <ListRow stack icon="link" label={t('Teacher link')}
       hint={t('A private link your teacher can open without an account. It shows your lessons, open corrections and study days for the last 30 days, read-only. Your recordings and notes are not shared.')}>
       <div className="flex w-full flex-col gap-space-sm">
         {token === undefined ? <p className="text-body-md text-on-surface-variant">{t('Loading…')}</p> : token ? (
@@ -231,7 +232,7 @@ function TeacherLink({ userId }: { userId: string }) {
         ) : <Button variant="secondary" className="self-start" onClick={create}><Icon name="add_link" size={20} />{t('Create a teacher link')}</Button>}
         {err && <Msg error>{err}</Msg>}
       </div>
-    </Row>
+    </ListRow>
   )
 }
 
@@ -268,12 +269,12 @@ function Data({ lastExportOn }: { lastExportOn: string | null }) {
 
   return (
     <>
-      <Row icon="save" label={t('Back up now')}
+      <ListRow icon="save" label={t('Back up now')}
         hint={<>{lastExportOn ? t('Last backup: {when}.', { when: daysAgo(lastExportOn, today()) }) : t('No backup yet.')} {t('The backup holds all your progress, sessions and settings. Recordings are not included.')}</>}>
         <Button variant="secondary" onClick={backup}><Icon name="download" size={20} />{t('Back up now')}</Button>
-      </Row>
+      </ListRow>
 
-      <Row stack icon="upload_file" label={t('Restore from a backup')}>
+      <ListRow stack icon="upload_file" label={t('Restore from a backup')}>
         <label className="flex w-full flex-col gap-space-sm">
           <span className="sr-only">{t('Restore from a backup')}</span>
           <input className="peer sr-only" type="file" accept="application/json,.json" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
@@ -301,7 +302,7 @@ function Data({ lastExportOn }: { lastExportOn: string | null }) {
             ))}
             <Actions>
               <Button variant="secondary" onClick={backup}>{t('Back up current data first')}</Button>
-              <Button variant="danger" onClick={() => {
+              <Button variant="destructive" onClick={() => {
                 try {
                   restoreBackup(pending.text)
                   setMsg({ ok: true, text: user ? t('Restored. This device and your account now hold the backup.') : t('Restored. Everything on this device now comes from the backup.') })
@@ -315,9 +316,9 @@ function Data({ lastExportOn }: { lastExportOn: string | null }) {
           </Confirm>
         )}
         {msg && <Msg error={!msg.ok} className="w-full">{msg.text}</Msg>}
-      </Row>
+      </ListRow>
 
-      <Row stack icon="storage" label={t('Storage')}
+      <ListRow stack icon="storage" label={t('Storage')}
         hint={<>
           {t('Storage used: progress {size}', { size: formatBytes(local) })}
           {rec && (rec.n ? t(', recordings {size} ({n})', { size: formatBytes(rec.bytes), n: rec.n }) : t(', no recordings saved'))}.{' '}
@@ -329,13 +330,13 @@ function Data({ lastExportOn }: { lastExportOn: string | null }) {
         </>}>
         {rec && rec.n > 0 && (confirmDel ? (
           <Actions>
-            <Button variant="danger" onClick={() => removeAll().then(refresh, refresh).finally(() => setConfirmDel(false))}>{t('Delete {n} recordings', { n: rec.n })}</Button>
+            <Button variant="destructive" onClick={() => removeAll().then(refresh, refresh).finally(() => setConfirmDel(false))}>{t('Delete {n} recordings', { n: rec.n })}</Button>
             <Button variant="ghost" onClick={() => setConfirmDel(false)}>{t('Cancel')}</Button>
           </Actions>
         ) : (
           <Button variant="ghost" className="text-error" onClick={() => setConfirmDel(true)}><Icon name="delete" size={20} />{t('Delete all recordings')}</Button>
         ))}
-      </Row>
+      </ListRow>
     </>
   )
 }
@@ -356,7 +357,7 @@ function Reset() {
           <span className="text-body-md font-semibold text-error rtl:text-body-lg">{t('Reset everything')}</span>
           <span className="text-label font-normal text-on-surface-variant rtl:text-body-md">{t('This deletes all your progress, sessions and recordings on this device.')}</span>
         </div>
-        {!open && <Button variant="danger" onClick={() => setOpen(true)}>{t('Reset everything')}</Button>}
+        {!open && <Button variant="destructive" onClick={() => setOpen(true)}>{t('Reset everything')}</Button>}
       </div>
       {open && (
         <form className="flex flex-col gap-space-sm" onSubmit={async (e) => {
@@ -372,7 +373,7 @@ function Reset() {
             <input type="text" className={fieldCls()} value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} />
           </Field>
           <Actions>
-            <Button type="submit" variant="danger" disabled={!ok}>{t('Delete everything')}</Button>
+            <Button type="submit" variant="destructive" disabled={!ok}>{t('Delete everything')}</Button>
             <Button variant="ghost" onClick={() => { setOpen(false); setWord('') }}>{t('Cancel')}</Button>
           </Actions>
         </form>

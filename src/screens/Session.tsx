@@ -5,20 +5,24 @@ import { getLesson, lessons } from '../content'
 import { getUnit, units } from '../content/course'
 import { navigate } from '../app/router'
 import type { ScreenProps } from '../app/App'
-import { Actions, Button, Card, EmptyState, Field, Group, Passage, Sheet, Skeleton, T, fieldCls, type WordMark } from '../components'
+import { Passage, T, type WordMark } from '../components'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import { Skeleton } from '@/components/ui/skeleton'
 import { corrLabel, dayLabel, inRange, likelyLessons, listenHref, live, mergePassages, refLabel, type Planned } from './path/helpers'
 import { AddPassage, startClass, useVerses } from './path/ui'
 import { Item, ReasonTag, SeverityTag, refCls } from './library/teacher'
-import { t } from '../i18n'
+import { isAr, t } from '../i18n'
 import { cn } from '@/lib/utils'
-import { Chip, Page, Panel, Sep } from '@/components/kit'
+import { Chip, Page, Panel, Sep, Actions, EmptyState, Eyebrow, Field, Group, fieldCls } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 
 export default function Session({ params }: ScreenProps) {
   const d = useData()
   const s = d.sessions.find((x) => x.id === params.id && !x.deletedAt)
   if (!s)
-    return <Page><EmptyState icon="event_busy" title={t('This session is not on this device.')} action={<Button href="#/teacher">{t('Back to sessions')}</Button>} /></Page>
+    return <Page><EmptyState icon="event_busy" title={t('This session is not on this device.')} action={<Button asChild><a href="#/teacher">{t('Back to sessions')}</a></Button>} /></Page>
   return params.sheet ? <InClass d={d} s={s} index={+(params.p ?? 0)} /> : s.status === 'done' ? <Summary d={d} s={s} /> : <PlanView d={d} s={s} />
 }
 
@@ -42,7 +46,8 @@ function Heading({ s, status }: { s: SessionT; status: string }) {
 
 function NoteBlock({ label, text }: { label: string; text: string }) {
   return (
-    <Card level="e0" eyebrow={label}>
+    <Card level="e0" as="section">
+      <Eyebrow>{label}</Eyebrow>
       <p><bdi dir="auto">{text}</bdi></p>
     </Card>
   )
@@ -60,9 +65,9 @@ function PlanView({ d, s }: { d: UserData; s: SessionT }) {
           <ol className="flex flex-col divide-y divide-outline-variant">
             {s.plannedPassages.map((p) => (
               <Item key={`${p.from}-${p.to}`} end={
-                <Button variant="tertiary" size="sm" href={listenHref(p.from, p.to)}>
+                <Button asChild variant="tertiary" size="sm"><a href={listenHref(p.from, p.to)}>
                   <Icon name="headphones" size={18} />{t('Listen')}
-                </Button>
+                </a></Button>
               }>
                 <ReasonTag p={p} />
                 <a className={refCls} lang="ar" href={listenHref(p.from, p.to)}>{refLabel(p.from, p.to)}</a>
@@ -75,11 +80,11 @@ function PlanView({ d, s }: { d: UserData; s: SessionT }) {
       </Group>
       {s.notes && <NoteBlock label={t('Note to self')} text={s.notes} />}
       <OpenCorrections d={d} />
-      <Button block size="lg" onClick={() => startClass(s.id)}><Icon name="play_arrow" fill />{t('Start class')}</Button>
+      <Button className="w-full" size="lg" onClick={() => startClass(s.id)}><Icon name="play_arrow" fill />{t('Start class')}</Button>
       <Actions>
-        <Button variant="secondary" href={`#/teacher/new?id=${s.id}`}><Icon name="edit" size={20} />{t('Edit plan')}</Button>
+        <Button asChild variant="secondary"><a href={`#/teacher/new?id=${s.id}`}><Icon name="edit" size={20} />{t('Edit plan')}</a></Button>
         {confirmDelete ? (
-          <Button variant="danger" onClick={() => { updateSession(s.id, { deletedAt: new Date().toISOString() }); navigate('teacher') }}>{t('Yes, delete this plan')}</Button>
+          <Button variant="destructive" onClick={() => { updateSession(s.id, { deletedAt: new Date().toISOString() }); navigate('teacher') }}>{t('Yes, delete this plan')}</Button>
         ) : (
           <Button variant="ghost" className="text-error" onClick={() => setConfirmDelete(true)}><Icon name="delete" size={20} />{t('Delete plan')}</Button>
         )}
@@ -190,7 +195,8 @@ function InClass({ d, s, index }: { d: UserData; s: SessionT; index: number }) {
       )}
 
       {ms && (
-        <Card eyebrow={t('Unit finale')} className="border-gold/50">
+        <Card level="e1" as="section" className="border-gold/50">
+          <Eyebrow>{t('Unit finale')}</Eyebrow>
           <p><T>{t('Did your teacher pass {label}?', { label: ms.label })}</T></p>
             <div role="group" aria-label={t('Finale result')} className="flex flex-wrap gap-space-sm">
               <Button variant={result === 'passed' ? 'primary' : 'secondary'} aria-pressed={result === 'passed'} onClick={() => setResult('passed')}><Icon name="star" size={20} fill={result === 'passed'} />{t('Passed')}</Button>
@@ -213,7 +219,8 @@ function InClass({ d, s, index }: { d: UserData; s: SessionT; index: number }) {
       </div>
 
       {adding ? (
-        <Card eyebrow={t('Add a passage')}>
+        <Card level="e1" as="section">
+          <Eyebrow>{t('Add a passage')}</Eyebrow>
           <AddPassage onAdd={(np) => {
             const next = mergePassages(passages, [np])
             updateSession(s.id, { plannedPassages: next })
@@ -294,11 +301,10 @@ function CorrectionSheet({ target, verse, d, onClose, onSave }: {
   const toggle = (id: string) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id].slice(-2))
 
   return (
-    <Sheet
-      open={!!target}
-      onClose={onClose}
-      title={target ? <span lang="ar" className="font-naskh">{target.text ? `${target.text}، ` : 'الآية كاملة، '}{refLabel(target.key)}</span> : ''}
-    >
+    <Sheet open={!!target} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent handle dir={isAr ? 'rtl' : 'ltr'} aria-describedby={undefined} className="gap-space-md overflow-y-auto p-space-lg pt-space-md">
+      <SheetTitle className="pe-clear-icon">{target ? <span lang="ar" className="font-naskh">{target.text ? `${target.text}، ` : 'الآية كاملة، '}{refLabel(target.key)}</span> : ''}</SheetTitle>
+      <div className="flex flex-col gap-space-md text-body-md">
       <div className="grid grid-cols-2 gap-space-sm" role="group" aria-label={t('Severity')}>
         {(['jali', 'khafi'] as const).map((sv) => (
           <button key={sv} type="button" aria-pressed={severity === sv} onClick={() => setSeverity(sv)}
@@ -334,8 +340,10 @@ function CorrectionSheet({ target, verse, d, onClose, onSave }: {
           )}
         </>
       )}
-      <Button block disabled={!severity} onClick={() => severity && onSave({ severity, lessonIds: picked, note: note?.trim() || undefined })}>{t('Save')}</Button>
+      <Button className="w-full" disabled={!severity} onClick={() => severity && onSave({ severity, lessonIds: picked, note: note?.trim() || undefined })}>{t('Save')}</Button>
       {!severity && <p className="text-center text-body-md text-on-surface-variant"><T>{t('Choose جلي or خفي to save.')}</T></p>}
+      </div>
+      </SheetContent>
     </Sheet>
   )
 }
@@ -354,7 +362,7 @@ function Summary({ d, s }: { d: UserData; s: SessionT }) {
   return (
     <Page>
       <Heading s={s} status={t('Session saved')} />
-      <Card level="e2">
+      <Card level="e2" as="section">
         <p className="text-body-lg">
           {mine.length ? (mine.length === 1 ? t('1 correction added to review.') : t('{n} corrections added to review.', { n: mine.length })) : t('No new corrections this time.')}
           {resolved.length > 0 && ' ' + (resolved.length === 1 ? t('1 closed: your teacher says it is correct now.') : t('{n} closed: your teacher says they are correct now.', { n: resolved.length }))}
@@ -395,8 +403,8 @@ function Summary({ d, s }: { d: UserData; s: SessionT }) {
       )}
       {s.notes && <NoteBlock label={t('Notes')} text={s.notes} />}
       <Actions>
-        <Button href="#/teacher">{t('Back')}</Button>
-        <Button variant="secondary" href={`#/teacher/${s.id}?sheet=1`}><Icon name="replay" size={20} />{t('Reopen class')}</Button>
+        <Button asChild><a href="#/teacher">{t('Back')}</a></Button>
+        <Button asChild variant="secondary"><a href={`#/teacher/${s.id}?sheet=1`}><Icon name="replay" size={20} />{t('Reopen class')}</a></Button>
       </Actions>
     </Page>
   )

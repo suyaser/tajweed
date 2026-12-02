@@ -211,3 +211,19 @@ Once decided, the work splits into separate PRs: **tokens** (§1, before/after s
   `chip-x` too (one value, one token). `tailwind-merge` learns the new names (`src/lib/utils.ts`), otherwise an
   override no longer replaces a token class (this caught 114 shots on the first pass). Line heights (§1.4) left for
   the type pass with the Figma `type` collection.
+- **2026-12-02, components (branch `design/components`).** §2.1–2.3 and §3 done. Web: `Controls.tsx` deleted; every
+  screen is on the real component (ui `Button` with `destructive` / `asChild` + `<a>` for `href` / `w-full` for
+  `block`; kit `EmptyState`, `SegmentedControl`). What only the wrappers did now lives in the real component: ui `Card`
+  takes `level` (e0/e1/e2, the app card) and `as`; ui `Skeleton` takes `lines` / `label` / `verse`; ui `SheetContent`
+  takes `handle`. The composites moved to `kit/`: `forms.tsx` (`Group`, `ListRow` ex-`Row`, `Field`, `Msg`, `Actions`,
+  `Confirm`, `fieldCls`), `audio.tsx` (`AudioTransport`, `RecordButton`), `ToggleChip` in `controls.tsx`, `Eyebrow`
+  and `Nudge` in `layout.tsx`, `RULE_BG` and `OptionState` in `lesson.tsx`. Local look-alikes: `ResourceList`,
+  `MarkBadge`, `PathRow`, kit `GoldDivider`; Progress uses the shared `Eyebrow` (same markup). Flutter:
+  `SegmentedControl`, `ExampleCard`, `Progress`; ripple and highlight off in the theme. `design/component-map.json`:
+  42 entries. Proof: web 214/216 shots identical (Guide at 375, and the dev gallery, whose iframes were still blank in
+  the baseline shot); Flutter 100/104 (Review's random question). Picks: `ui/separator` stays (its one user, the dev
+  gallery, draws a full-width hairline, not `Sep`'s gold dot); `materialTapTargetSize.shrinkWrap` left out (it moves
+  Settings' switches 4 px); the Flutter `Progress` screen became `ProgressScreen` (the repo's `…Screen` rule for
+  clashes), and study.dart's stateful `ExampleCard` keeps its name, using the kit one as `kit.ExampleCard`, as web's
+  verse.tsx does; the `aria-label` on Rule's "open in the player" link, which the wrapper dropped with `href`, is
+  now on the link.

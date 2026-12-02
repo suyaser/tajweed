@@ -3,9 +3,9 @@ import type { ScreenProps } from '../app/App'
 import { RECITERS } from '../quran'
 import videos from '../../content/videos.json'
 import resources from '../../content/resources.json'
-import { Bdi, Group, T } from '../components'
+import { Bdi, T } from '../components'
 import { digits, isAr, t } from '../i18n'
-import { Page, PageHeader, Sep } from '@/components/kit'
+import { Page, PageHeader, Sep, Group } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 
 // Carried over from docs/reference/artifact-v3.html (Resources), plus Credits (licence requirement, spec §8.2).
@@ -25,7 +25,7 @@ const Ext = ({ to, children }: { to: string; children: ReactNode }) => (
   </a>
 )
 
-function Panel({ ar, en, children }: { ar: string; en: string; children: ReactNode }) {
+function ResourceList({ ar, en, children }: { ar: string; en: string; children: ReactNode }) {
   return (
     <Group en={en} ar={ar}>
       <ul className="flex flex-col divide-y divide-outline-variant">{children}</ul>
@@ -54,11 +54,11 @@ export default function Resources(_: ScreenProps) {
         t('{n} reciters', { n: RECITERS.length }),
       ]} />
       {resources.panels.map((p) => (
-        <Panel key={p.en} ar={p.ar} en={p.en}>
+        <ResourceList key={p.en} ar={p.ar} en={p.en}>
           {(p.items as Entry[]).map((e) => (e.note
             ? <li key={e.note} className="p-space-md text-body-md text-on-surface-variant">{t(e.note)}</li>
             : <Item key={e.name} icon={e.icon!} title={<Title e={e} />} extra={e.episodes ? <Episodes /> : undefined}>{t(e.body!)}</Item>))}
-        </Panel>
+        </ResourceList>
       ))}
 
       <section aria-labelledby="credits" className="flex flex-col gap-space-sm">

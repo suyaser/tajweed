@@ -1,7 +1,7 @@
 // Read-only teacher view of a learner's progress (#/shared/:token). No account, no onboarding, no nav.
 import { useEffect, useState } from 'react'
-import { EmptyState, Group, Skeleton } from '../components'
-import { Chip, Page, PageHeader, Sep } from '@/components/kit'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Chip, Page, PageHeader, Sep, EmptyState, Group } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 import { getLesson } from '../content'
 import course from '../../content/course.json'

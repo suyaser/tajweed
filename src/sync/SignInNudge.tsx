@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useData } from '../core/store'
-import { Button, Nudge } from '../components'
+import { Nudge } from '@/components/kit'
+import { Button } from '@/components/ui/button'
 import { hasBackend } from './supabase'
 import { useSync, type SyncState } from './sync'
 import { t } from '../i18n'
@@ -52,7 +53,7 @@ export function SignInNudge() {
     <Nudge
       action={
         <span className="flex flex-wrap gap-space-sm">
-          <Button href="#/account">{t('Sign in')}</Button>
+          <Button asChild><a href="#/account">{t('Sign in')}</a></Button>
           <Button variant="ghost" onClick={later}>{t('Later')}</Button>
         </span>
       }

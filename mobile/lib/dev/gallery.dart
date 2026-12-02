@@ -116,7 +116,7 @@ class _DevGalleryState extends State<DevGallery> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Segmented<Lang>(
+                    child: SegmentedControl<Lang>(
                       small: true,
                       value: lang.value,
                       onChanged: (l) => lang.value = l,
@@ -125,7 +125,7 @@ class _DevGalleryState extends State<DevGallery> {
                   ),
                   const SizedBox(width: Space.sm),
                   Expanded(
-                    child: Segmented<ThemeMode>(
+                    child: SegmentedControl<ThemeMode>(
                       small: true,
                       value: Theme.of(context).brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
                       onChanged: (m) => themeMode.value = m,
@@ -207,13 +207,13 @@ class _DevGalleryState extends State<DevGallery> {
                 StatusChip(status: Status.warning, label: t('strong')),
               ]),
             ]),
-            sec('Segmented', [
-              Segmented<String>(
+            sec('SegmentedControl', [
+              SegmentedControl<String>(
                 value: _view,
                 onChanged: (v) => setState(() => _view = v),
                 options: [(value: 'list', label: t('List'), icon: Icons.list), (value: 'map', label: t('Map'), icon: Icons.account_tree_outlined)],
               ),
-              Segmented<String>(
+              SegmentedControl<String>(
                 small: true,
                 value: _size,
                 onChanged: (v) => setState(() => _size = v),

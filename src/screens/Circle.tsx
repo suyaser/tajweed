@@ -1,8 +1,9 @@
 // Private circles (حلقة): #/circle lists, creates and joins; #/circle/:id shows who studied which day this week.
 // No scores, no ranks, no public listing (spec §6).
 import { useCallback, useEffect, useState } from 'react'
-import { Actions, Button, Confirm, EmptyState, Field, Group, Msg, Row, Skeleton, fieldCls } from '../components'
-import { Page } from '@/components/kit'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Page, Actions, Confirm, EmptyState, Field, Group, Msg, ListRow, fieldCls } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 import { cn } from '@/lib/utils'
 import { navigate } from '../app/router'
@@ -24,7 +25,7 @@ export default function Circle({ params }: { params: Record<string, string> }) {
   if (!user)
     return (
       <Page>
-        <EmptyState icon="groups" title={t('Study together in a circle')} action={<Button href="#/account">{t('Sign in')}</Button>}>
+        <EmptyState icon="groups" title={t('Study together in a circle')} action={<Button asChild><a href="#/account">{t('Sign in')}</a></Button>}>
           {t('A circle is a small private group (up to 20) that sees who studied which day this week. Sign in to create or join one.')}
           {params.join ? ' ' + t('After signing in, open the invite link again to join.') : ''}
         </EmptyState>
@@ -49,7 +50,7 @@ function Circles({ join }: { join?: string }) {
       <Group en="Your circles" ar="حلقاتك">
         {list === null ? <div className="p-space-md"><Skeleton lines={2} /></div> : list.length ? (
           <ul className="flex flex-col divide-y divide-outline-variant">
-            {list.map((c) => <li key={c.id}><Row icon="groups" href={`#/circle/${c.id}`} label={<bdi>{c.name}</bdi>} /></li>)}
+            {list.map((c) => <li key={c.id}><ListRow icon="groups" href={`#/circle/${c.id}`} label={<bdi>{c.name}</bdi>} /></li>)}
           </ul>
         ) : <p className="p-space-md text-on-surface-variant">{t('You are not in a circle yet. Create one and invite your friends, or join with a code.')}</p>}
         {err && <Msg error className="p-space-md">{err}</Msg>}
@@ -151,7 +152,7 @@ function CircleView({ id, userId }: { id: string; userId: string }) {
   useEffect(() => { void load() }, [load])
 
   if (circle === undefined) return <Skeleton lines={4} label={t('Loading circle…')} />
-  if (!circle) return <EmptyState title={t('Circle not found')} action={<Button href="#/circle">{t('Your circles')}</Button>}>{err || t('You may have left it, or it was deleted.')}</EmptyState>
+  if (!circle) return <EmptyState title={t('Circle not found')} action={<Button asChild><a href="#/circle">{t('Your circles')}</a></Button>}>{err || t('You may have left it, or it was deleted.')}</EmptyState>
 
   const { days, labels } = lastWeek()
   const owner = circle.owner === userId
@@ -217,7 +218,7 @@ function CircleView({ id, userId }: { id: string; userId: string }) {
         <Confirm label={t('Remove {name}', { name: removing.display_name })}>
           <p>{t('Remove {name} from this circle? They can join again only with the code, so change the code too if you do not want that.', { name: removing.display_name })}</p>
           <Actions>
-            <Button variant="danger" onClick={async () => { if (await rpc('remove_member', { p_circle: id, p_user: removing.user_id })) setRemoving(null) }}>{t('Remove')}</Button>
+            <Button variant="destructive" onClick={async () => { if (await rpc('remove_member', { p_circle: id, p_user: removing.user_id })) setRemoving(null) }}>{t('Remove')}</Button>
             <Button variant="ghost" onClick={() => setRemoving(null)}>{t('Cancel')}</Button>
           </Actions>
         </Confirm>
@@ -239,7 +240,7 @@ function CircleView({ id, userId }: { id: string; userId: string }) {
         <Confirm label={confirm === 'delete' ? t('Delete circle') : t('Leave circle')}>
           <p>{confirm === 'delete' ? t('Delete this circle for everyone? Members keep their own progress.') : t('Leave this circle? You can join again with the code.')}</p>
           <Actions>
-            <Button variant="danger" onClick={leave}>{confirm === 'delete' ? t('Delete circle') : t('Leave')}</Button>
+            <Button variant="destructive" onClick={leave}>{confirm === 'delete' ? t('Delete circle') : t('Leave')}</Button>
             <Button variant="ghost" onClick={() => setConfirm(null)}>{t('Cancel')}</Button>
           </Actions>
         </Confirm>

@@ -1,12 +1,23 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+// `level` (DESIGN.md depth): the app's padded card — e0 a sand fill, e1 a hairline white card, e2 e1 with a shadow.
+// Without it, the shadcn card that CardHeader / CardContent / CardFooter pad.
+function Card({ className, level, as: Tag = "div", ...props }: React.ComponentProps<"div"> & {
+  level?: "e0" | "e1" | "e2"
+  as?: "div" | "section" | "article"
+}) {
   return (
-    <div
+    <Tag
       data-slot="card"
       className={cn(
-        "flex flex-col gap-space-md rounded-card border border-outline-variant bg-card py-space-lg text-card-foreground",
+        level
+          ? cn(
+              "flex flex-col gap-space-sm rounded-card p-space-md text-body-md text-on-surface sm:p-space-lg",
+              level === "e0" ? "bg-surface-container" : "border border-outline-variant bg-surface-container-lowest",
+              level === "e2" && "shadow-card"
+            )
+          : "flex flex-col gap-space-md rounded-card border border-outline-variant bg-card py-space-lg text-card-foreground",
         className
       )}
       {...props}

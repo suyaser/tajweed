@@ -11,7 +11,7 @@ import { tn, Tx } from './study/i18n'
 import { accuracy, dayLabel, live, studiedDays, weeks } from './path/helpers'
 import { LevelChip, Panel, PathHeader, PathTabs, WeekDots } from './path/blocks'
 import { BackupBadge } from '../sync/SignInNudge'
-import { Chip, Sep } from '@/components/kit'
+import { Chip, Sep, Eyebrow } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 import { cn } from '@/lib/utils'
 
@@ -36,9 +36,6 @@ const times = (n: number) => tn('{n} time', '{n} times', n)
 const lapses = (n: number) => tn('{n} lapse', '{n} lapses', n)
 const weeksN = (n: number) => tn('{n} week', '{n} weeks', n)
 
-const Eyebrow = ({ children }: { children: string }) => (
-  <p className="text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case">{children}</p>
-)
 const Muted = ({ children, className }: { children: ReactNode; className?: string }) => (
   <p className={cn('text-body-md text-on-surface-variant', className)}>{children}</p>
 )

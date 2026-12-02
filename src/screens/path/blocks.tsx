@@ -143,7 +143,7 @@ const PILL: Record<St, { status: 'done' | 'current' | 'info' | 'todo'; label: st
 const ACTION: Record<St, string> = { done: t('done, replay it'), next: t('next, start it'), 'catch-up': t('new in this version, open'), locked: t('locked') }
 const ROW_ICON: Record<St, string> = { done: 'check', next: 'play_arrow', 'catch-up': 'new_releases', locked: 'lock' }
 
-function Row({ link, ar, en, st, finale, meta, passage }: { link: string; ar: string; en: string; st: St; finale?: boolean; meta?: ReactNode[]; passage?: string }) {
+function PathRow({ link, ar, en, st, finale, meta, passage }: { link: string; ar: string; en: string; st: St; finale?: boolean; meta?: ReactNode[]; passage?: string }) {
   const facts = (meta ?? []).filter(Boolean)
   return (
     <li>
@@ -203,9 +203,9 @@ export function UnitLessons({ u, p }: { u: Unit; p: Progress }) {
         const l = getLesson(id)!
         const st: St = p.done.has(id) ? 'done' : id === nextId ? 'next' : p.catchUp(id) ? 'catch-up' : 'locked'
         const c = courseLesson(id).closing
-        return <Row key={id} link={href('learn', id)} ar={l.nameAr} en={isAr ? '' : l.nameEn} st={st} meta={meta(id, st)} passage={c ? rangeRef(c.from, c.to) : undefined} />
+        return <PathRow key={id} link={href('learn', id)} ar={l.nameAr} en={isAr ? '' : l.nameEn} st={st} meta={meta(id, st)} passage={c ? rangeRef(c.from, c.to) : undefined} />
       })}
-      {u.finale && <Row finale link={href('unit', u.id) + '?finale=1'} ar={u.finale.label} en={t('Unit finale: recite the passage')} st={finale} />}
+      {u.finale && <PathRow finale link={href('unit', u.id) + '?finale=1'} ar={u.finale.label} en={t('Unit finale: recite the passage')} st={finale} />}
     </ul>
   )
 }

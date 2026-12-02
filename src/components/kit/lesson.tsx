@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 import { digits, t } from '@/i18n'
 import { Icon } from '@/components/ui/icon'
 import { Chip } from './controls'
+import type { ColourKey } from '@/core/types'
 
 /** Lesson step → icon (the step bar itself is LessonShell's StepNav). */
 export const STEP_ICONS = {
@@ -173,3 +174,12 @@ export function UnitPath({ lessons, finale = 'todo', className }: {
     </ol>
   )
 }
+
+/** Tajweed colour classes (muṣḥaf/colours views only; legacy --t-* tokens). Static so Tailwind generates them. */
+export const RULE_BG: Record<ColourKey, string> = {
+  clear: 'bg-(--t-clear)', ghunnah: 'bg-(--t-ghunnah)', silent: 'bg-(--t-silent)', merge: 'bg-(--t-merge)', madd2: 'bg-(--t-madd2)',
+  madd45: 'bg-(--t-madd45)', madd246: 'bg-(--t-madd246)', madd6: 'bg-(--t-madd6)', qalqalah: 'bg-(--t-qalqalah)', heavy: 'bg-(--t-heavy)', light: 'bg-(--t-light)',
+}
+
+/** A quiz option's look: not picked yet, right, wrong, the right one shown after a wrong pick, or picked. */
+export type OptionState = 'idle' | 'correct' | 'wrong' | 'revealed' | 'picked'

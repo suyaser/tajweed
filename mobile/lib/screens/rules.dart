@@ -199,7 +199,7 @@ class _RulesState extends State<Rules> {
           spacing: Space.sm,
           children: [
             Expanded(
-              child: Segmented<String>(
+              child: SegmentedControl<String>(
                 value: _view,
                 onChanged: (v) => setState(() => _view = v),
                 options: [(value: 'list', label: t('List'), icon: null), (value: 'map', label: t('Map'), icon: null)],
