@@ -227,3 +227,38 @@ Once decided, the work splits into separate PRs: **tokens** (§1, before/after s
   clashes), and study.dart's stateful `ExampleCard` keeps its name, using the kit one as `kit.ExampleCard`, as web's
   verse.tsx does; the `aria-label` on Rule's "open in the player" link, which the wrapper dropped with `href`, is
   now on the link.
+- **Step 3, Figma foundations (2026-12-02).** Collections Ramp (44 palette steps used by roles, hidden), Color (35
+  roles + 3 shadow colours, Light/Dark, aliasing Ramp; `scrim` and dark `success-container` stay raw, they sit on no
+  ramp step), Mushaf (11, Light/Dark), Dimension (spacing, radius, container, border in px), Type (`en`, `ar`,
+  `en-wide`, `ar-wide`: size, line height, tracking per role, families, weight names). Web code syntax `var(--…)` on
+  every role and dimension. 23 role text styles + 16 weight variants, 3 shadow effect styles. Picks: `-wide` modes for
+  the 640 px type step (it is a viewport step, not a language); Inter's "Semi Bold" vs Noto's "SemiBold" via a
+  `style/*` string variable per mode; **Noto Naskh Arabic is not in Figma**, Amiri (the CSS fallback) stands in,
+  one variable to switch once the font is installed locally; `design/tokens.json` keeps resolved values (the
+  /sync-tokens diff compares values, not alias names).
+- **Step 4, library (2026-12-02).** Pages Icons, Components, Screens. 56 icons as vector components
+  (`icon/<name>`; Figma has no Material Symbols **Outlined** font, so paths come from Google's
+  `@material-symbols/svg-400`; three retired ligatures — auto_awesome, insights, expand_more — from v0.4, three from
+  v0.20). ~40 components named after the code, variants = props, all fills/strokes/text bound; RTL as a `dir`
+  variant where a layout is uneven (Figma auto layout has no right-to-left), physical icon-left/right on Button and
+  Input. Light/dark only by Color mode. Kept raw (numeric in code too, tokenise when a second use appears): GoldDivider
+  width 128, IconDisc 36, the small segment 36, Today's side column 380, Settings field widths 160/248/224. Not built
+  yet: CountBeats, LetterTile, the open Rules chooser, select menus.
+- **Step 5, Code Connect: not available.** It needs a Figma Organization or Enterprise plan; this file is on Pro.
+  `design/component-map.json` is the link for both platforms instead: each entry has the Figma `node` (28 of 51), and
+  every Figma component's description names its code path. Revisit if the plan changes.
+- **Step 6, screens (2026-12-02).** Today, Rules, Settings, normal state, 375/768/1440 × light/dark × ar/en (36 frames,
+  `<screen>/normal/<width>/<theme>/<lang>`), only library instances, built against the shipped app's screenshots.
+  Picks: 768 uses the `-wide` type mode (the app switches at 640); tab bar at the frame's bottom and the rail full
+  height (the screenshots caught them mid-page); Settings shows "System" theme as shipped.
+- **Step 7, parity baseline (2026-12-02), `scripts/parity.mjs`.** **Web 36/36 ≥ 95** (uiMatch DFS 97–100).
+  **Flutter 8/24 ≥ 95** (87.0–96.8). The Flutter gaps are real differences from the shared design, not drift:
+  Settings has no Account and backup section (sign-in is web-only), a titled top bar, a full-width language control
+  and the tab bar on Settings; Today has no install card (PWA-only) and differs at 768; Rules differs in dark.
+  **Open decision for the owner:** make Flutter match these frames, or draw mobile-specific frames where the platforms
+  differ on purpose (accounts, install card). Parity runner picks: `?parity=<theme>-<lang>` on localhost seeds the
+  app's data and mode; Flutter `PARITY=1` shots at 375×812 / 768×1024 compare against the frame's top screen;
+  frames taller than 8192 px compare at 1× (Figma's 16384 px render limit).
+- **Housekeeping.** The Figma token had been put in the tracked `.env`; it was moved to `.env.local` (ignored)
+  before any commit. The `FIGMA_ACCESS_TOKEN` GitHub secret is still to be set (CI's parity step needs it). Local
+  `main` has two commits not on `origin/main` (d37c750, 6fbe913), which therefore show in PR 4's diff.

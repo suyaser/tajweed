@@ -20,6 +20,7 @@ sound effects or pressure.
 | Shared widgets | `src/components/ui`, `src/components/kit` | `mobile/lib/ui/kit.dart` |
 | App icon, splash | `public/icon.svg` | `mobile/tool/gen_icons.dart` (also writes `public/*.png`) |
 | Contrast tests | `src/styles/tokens.test.ts` | `mobile/test/theme_test.dart` |
+| Figma | file "Tajweed Path": variables (Ramp, Color, Mushaf, Dimension, Type), text and effect styles, the library (page Components), icons (page Icons), screens (page Screens) | `design/component-map.json` (each component's node), `design/parity-map.json` (each frame) |
 | Screenshots for review | headless Chrome on the dev server | `cd mobile && flutter test tool/screens_test.dart` → `build/screens/` |
 
 ## Colour
@@ -142,6 +143,11 @@ Display roles (web utilities, mobile `AppType`):
 | `text-verse-focus` / `VerseSize.focus` | 36 (44), line 2.1 | the lesson's focus word |
 | `text-ornament` / `type.ornament` | Amiri Quran 22, line 1 | ۞ |
 | `arabicBodyLg` (mobile) | Noto Sans Arabic 18/30 | Arabic lines in the course map |
+
+In Figma each role is a text style bound to the **Type** collection (modes `en`, `ar`, and `en-wide`/`ar-wide` for
+≥ 640 px), so a frame switches language scale by mode. A role used at another weight is its own style there
+(`body-md-semibold`, `label-bold`, `eyebrow`, `naskh-22-bold` …); in code it is the role utility plus `font-*`.
+Figma has no Noto Naskh Arabic: `family/naskh` is Amiri, the CSS fallback, until the font is installed.
 
 The only proportional sizes are inside shared widgets: an Arabic island in English text at 1.1em, pause marks and ayah
 brackets at 0.8–0.85em of their verse. Nothing else sets a font size directly.

@@ -23,8 +23,28 @@ const out = 'build/parity'
 mkdirSync(out, { recursive: true })
 const id = (f) => [f.page, f.platform, f.breakpoint, f.state, f.theme, f.lang].join('-')
 
-async function figmaPng(node) {
-  const r = await fetch(`https://api.figma.com/v1/images/${map.file}?ids=${encodeURIComponent(node)}&format=png&scale=2`,
+// Figma renders at most 16384 px on a side: a frame taller than 8192 is compared at 1×
+const heights = {}
+async function scaleFor(node) {
+  if (!(node in heights)) {
+    const r = await fetch(`https://api.figma.com/v1/files/${map.file}/nodes?ids=${encodeURIComponent(node)}&depth=1`, { headers: { 'X-Figma-Token': token } })
+    if (!r.ok) throw new Error(`Figma nodes ${r.status}`)
+    heights[node] = (await r.json()).nodes[node].document.absoluteBoundingBox.height
+  }
+  return heights[node] * 2 > 16384 ? 1 : 2
+}
+
+function half(png) {
+  const out = new PNG({ width: png.width >> 1, height: png.height >> 1 })
+  for (let y = 0; y < out.height; y++) for (let x = 0; x < out.width; x++) for (let k = 0; k < 4; k++) {
+    const at = (yy, xx) => png.data[(yy * png.width + xx) * 4 + k]
+    out.data[(y * out.width + x) * 4 + k] = (at(2 * y, 2 * x) + at(2 * y, 2 * x + 1) + at(2 * y + 1, 2 * x) + at(2 * y + 1, 2 * x + 1)) >> 2
+  }
+  return out
+}
+
+async function figmaPng(node, scale = 2) {
+  const r = await fetch(`https://api.figma.com/v1/images/${map.file}?ids=${encodeURIComponent(node)}&format=png&scale=${scale}`,
     { headers: { 'X-Figma-Token': token } })
   if (!r.ok) throw new Error(`Figma images ${r.status}`)
   const url = (await r.json()).images?.[node]
@@ -40,8 +60,12 @@ function crop(png, height) {
 }
 
 async function mobile(f) {
-  const got = PNG.sync.read(readFileSync(f.shot ?? `mobile/build/parity-shots/${f.page}-${f.breakpoint}-${f.theme}-${f.lang}.png`))
-  const want = crop(await figmaPng(f.node), got.height)
+  // the frame is the whole page, the shot one screen: compare the part both have
+  const scale = await scaleFor(f.node)
+  let shot = PNG.sync.read(readFileSync(f.shot ?? `mobile/build/parity-shots/${f.page}-${f.breakpoint}-${f.theme}-${f.lang}.png`))
+  if (scale === 1) shot = half(shot)
+  const frame = await figmaPng(f.node, scale), h = Math.min(shot.height, frame.height)
+  const want = crop(frame, h), got = crop(shot, h)
   if (want.width !== got.width || want.height !== got.height)
     return { score: 0, note: `size ${got.width}×${got.height}, Figma ${want.width}×${want.height}` }
   const diff = new PNG({ width: want.width, height: want.height })
@@ -54,7 +78,8 @@ async function web(f) {
   const { uiMatchCompare } = await import('@uimatch/cli')
   const r = await uiMatchCompare({
     figma: `${map.file}:${f.node}`, story: `${map.webBase}?parity=${f.theme}-${f.lang}#/${f.route}`, selector: f.selector ?? 'body',
-    viewport: { width: f.breakpoint, height: f.height ?? 900 }, size: 'pad', emitArtifacts: true, reuseBrowser: true,
+    viewport: { width: f.breakpoint, height: f.height ?? 900 }, sizeMode: 'pad', emitArtifacts: true, reuseBrowser: true,
+    ...((await scaleFor(f.node)) === 1 && { figmaScale: 1, dpr: 1 }),
   })
   const a = r.report.artifacts, base = `${out}/${id(f)}`
   if (a) for (const k of ['figma', 'impl', 'diff']) writeFileSync(`${base}.${k}.png`, Buffer.from(a[`${k}PngB64`], 'base64'))

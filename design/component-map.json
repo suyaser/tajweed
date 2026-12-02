@@ -1,59 +1,68 @@
 {
- "_": "Figma component → its code twins. Web is also linked by Code Connect (*.figma.tsx); Flutter has no Code Connect, so this file is the link. Read before writing a widget. Filled by /design-system.",
+ "_": "Figma component → its code twins. Code Connect needs a Figma Organization plan (this file is Pro), so this map is the link for web and Flutter: read it before writing a component. `node` is the Figma component (set) in file 17dlF0hm9IdJf50XBMNRJv; components without one are not in the Figma library yet.",
  "components": [
   {
    "figma": "Button",
    "web": "src/components/ui/button.tsx#Button",
    "flutter": "mobile/lib/ui/kit.dart#AppButton",
-   "notes": "Flutter keeps the App prefix (Material clash). Variants primary, secondary, tertiary, ghost, destructive."
+   "notes": "Flutter keeps the App prefix (Material clash). Variants primary, secondary, tertiary, ghost, destructive.",
+   "node": "10:127"
   },
   {
    "figma": "Chip",
    "web": "src/components/kit/controls.tsx#Chip",
    "flutter": "mobile/lib/ui/kit.dart#AppChip",
-   "notes": "Flutter keeps the App prefix (Material clash)."
+   "notes": "Flutter keeps the App prefix (Material clash).",
+   "node": "10:191"
   },
   {
    "figma": "StatusChip",
    "web": "src/components/kit/controls.tsx#StatusChip",
    "flutter": "mobile/lib/ui/kit.dart#StatusChip",
-   "notes": ""
+   "notes": "",
+   "node": "11:89"
   },
   {
    "figma": "SegmentedControl",
    "web": "src/components/kit/controls.tsx#SegmentedControl",
    "flutter": "mobile/lib/ui/kit.dart#SegmentedControl",
-   "notes": ""
+   "notes": "",
+   "node": "11:249"
   },
   {
    "figma": "Panel",
    "web": "src/components/kit/layout.tsx#Panel",
    "flutter": "mobile/lib/ui/kit.dart#Panel",
-   "notes": ""
+   "notes": "",
+   "node": "14:138"
   },
   {
    "figma": "SectionCard",
    "web": "src/components/kit/layout.tsx#SectionCard",
    "flutter": "mobile/lib/ui/kit.dart#SectionCard",
-   "notes": ""
+   "notes": "",
+   "node": "14:157"
   },
   {
    "figma": "PageHeader",
    "web": "src/components/kit/layout.tsx#PageHeader",
    "flutter": "mobile/lib/ui/kit.dart#PageHeader",
-   "notes": ""
+   "notes": "",
+   "node": "16:301"
   },
   {
    "figma": "GoldDivider",
    "web": "src/components/kit/layout.tsx#GoldDivider",
    "flutter": "mobile/lib/ui/kit.dart#GoldDivider",
-   "notes": "The gold rule with a star under a page title."
+   "notes": "The gold rule with a star under a page title.",
+   "node": "10:7"
   },
   {
    "figma": "Sep",
    "web": "src/components/kit/layout.tsx#Sep",
    "flutter": "mobile/lib/ui/kit.dart#Sep",
-   "notes": "Gold dot between items on one line."
+   "notes": "Gold dot between items on one line.",
+   "node": "10:6"
   },
   {
    "figma": "Nudge",
@@ -65,25 +74,29 @@
    "figma": "BottomBar",
    "web": "src/components/kit/layout.tsx#BottomBar",
    "flutter": "mobile/lib/ui/kit.dart#BottomBar",
-   "notes": ""
+   "notes": "",
+   "node": "17:321"
   },
   {
    "figma": "Callout",
    "web": "src/components/kit/layout.tsx#Callout",
    "flutter": "mobile/lib/ui/kit.dart#Callout",
-   "notes": ""
+   "notes": "",
+   "node": "14:200"
   },
   {
    "figma": "EmptyState",
    "web": "src/components/kit/layout.tsx#EmptyState",
    "flutter": "mobile/lib/ui/kit.dart#EmptyState",
-   "notes": ""
+   "notes": "",
+   "node": "14:201"
   },
   {
    "figma": "Progress",
    "web": "src/components/ui/progress.tsx#Progress",
    "flutter": "mobile/lib/ui/kit.dart#Progress",
-   "notes": ""
+   "notes": "",
+   "node": "11:260"
   },
   {
    "figma": "Skeleton",
@@ -131,13 +144,15 @@
    "figma": "Group",
    "web": "src/components/kit/forms.tsx#Group",
    "flutter": "mobile/lib/ui/kit.dart#Group",
-   "notes": "Titled group of list rows."
+   "notes": "Titled group of list rows.",
+   "node": "16:232"
   },
   {
    "figma": "ListRow",
    "web": "src/components/kit/forms.tsx#ListRow",
    "flutter": "mobile/lib/ui/kit.dart#ListRow",
-   "notes": "Row in a Group: icon tile, label, hint, control or chevron."
+   "notes": "Row in a Group: icon tile, label, hint, control or chevron.",
+   "node": "16:171"
   },
   {
    "figma": "IconButton",
@@ -161,7 +176,8 @@
    "figma": "Card",
    "web": "src/components/ui/card.tsx#Card",
    "flutter": null,
-   "notes": "`level` e0/e1/e2 is the app card (Session, Recovery)."
+   "notes": "`level` e0/e1/e2 is the app card (Session, Recovery).",
+   "node": "14:117"
   },
   {
    "figma": "Page",
@@ -185,7 +201,8 @@
    "figma": "Field",
    "web": "src/components/kit/forms.tsx#Field",
    "flutter": null,
-   "notes": ""
+   "notes": "",
+   "node": "11:174"
   },
   {
    "figma": "Msg",
@@ -227,7 +244,8 @@
    "figma": "Badge",
    "web": "src/components/ui/badge.tsx#Badge",
    "flutter": null,
-   "notes": ""
+   "notes": "",
+   "node": "10:142"
   },
   {
    "figma": "Accordion",
@@ -245,13 +263,77 @@
    "figma": "Switch",
    "web": "src/components/ui/switch.tsx#Switch",
    "flutter": null,
-   "notes": "Flutter uses Material Switch."
+   "notes": "Flutter uses Material Switch.",
+   "node": "11:155"
   },
   {
    "figma": "Icon",
    "web": "src/components/ui/icon.tsx#Icon",
    "flutter": null,
    "notes": "Material Symbols; Flutter uses Icons.*."
+  },
+  {
+   "figma": "Input",
+   "web": "src/components/ui/input.tsx#Input",
+   "flutter": null,
+   "node": "11:173",
+   "notes": ""
+  },
+  {
+   "figma": "RadioGroupItem",
+   "web": "src/components/ui/radio-group.tsx#RadioGroupItem",
+   "flutter": null,
+   "node": "11:160",
+   "notes": ""
+  },
+  {
+   "figma": "SelectTrigger",
+   "web": "src/components/ui/select.tsx#SelectTrigger",
+   "flutter": null,
+   "node": "11:197",
+   "notes": "the closed select; the menu is not drawn yet"
+  },
+  {
+   "figma": "Separator",
+   "web": "src/components/ui/separator.tsx#Separator",
+   "flutter": null,
+   "node": "14:104",
+   "notes": "full-width line, dev gallery only"
+  },
+  {
+   "figma": "Legend",
+   "web": "src/components/Marks.tsx#Legend",
+   "flutter": null,
+   "node": "17:320",
+   "notes": "tajweed colour legend"
+  },
+  {
+   "figma": "VerseBlock",
+   "web": "src/components/Verse.tsx#VerseBlock",
+   "flutter": null,
+   "node": "18:866",
+   "notes": "Settings preview verse"
+  },
+  {
+   "figma": "TopBar",
+   "web": "src/app/Shell.tsx#TabBarTop",
+   "flutter": "mobile/lib/app/shell.dart#_TabBarTop",
+   "node": "17:369",
+   "notes": "variants tab/pushed (pushed = Shell Bar with Back/Close)"
+  },
+  {
+   "figma": "TabBar",
+   "web": "src/app/Shell.tsx#TabBar",
+   "flutter": "mobile/lib/app/shell.dart#_TabBar",
+   "node": "17:675",
+   "notes": ""
+  },
+  {
+   "figma": "Rail",
+   "web": "src/app/Shell.tsx#Rail",
+   "flutter": null,
+   "node": "17:1239",
+   "notes": "desktop only (≥1024)"
   }
  ]
 }
