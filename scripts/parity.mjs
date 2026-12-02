@@ -10,7 +10,7 @@
 //   PARITY_PLATFORM=web …   only that platform (CI has no Flutter)
 // Entries marked `interactive` (a state reached only by tapping: a word played, a take recorded, words picked) are
 // skipped here; they are checked by eye against the build, and listed as such in the run summary.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 
@@ -25,16 +25,46 @@ const out = 'build/parity'
 mkdirSync(out, { recursive: true })
 const id = (f) => [f.page, f.platform, f.breakpoint, f.state, f.theme, f.lang].join('-')
 
-// Figma renders at most 16384 px on a side: a frame taller than 8192 is compared at 1×
-const heights = {}
-async function scaleFor(node) {
-  if (!(node in heights)) {
-    const r = await fetch(`https://api.figma.com/v1/files/${map.file}/nodes?ids=${encodeURIComponent(node)}&depth=1`, { headers: { 'X-Figma-Token': token } })
-    if (!r.ok) throw new Error(`Figma nodes ${r.status}`)
-    heights[node] = (await r.json()).nodes[node].document.absoluteBoundingBox.height
+// Figma frames are fetched once per file version, in batches, and kept in build/parity-cache/ (the REST API rate-limits
+// one image call per frame: a full run of ~250 frames used to end in 429s). Figma renders at most 16384 px on a side, so a
+// frame taller than 8192 is fetched at 1×.
+const cacheDir = 'build/parity-cache'
+mkdirSync(cacheDir, { recursive: true })
+async function api(path) {
+  for (let i = 0; ; i++) {
+    const r = await fetch(`https://api.figma.com/v1/${path}`, { headers: { 'X-Figma-Token': token } })
+    if (r.ok) return r.json()
+    if (r.status !== 429 || i === 5) throw new Error(`Figma ${path.split('/')[0]} ${r.status}`)
+    const wait = Number(r.headers.get('retry-after')) || 30 * 2 ** i
+    console.error(`parity: Figma 429, waiting ${wait}s`); await new Promise((ok) => setTimeout(ok, wait * 1000))
   }
-  return heights[node] * 2 > 16384 ? 1 : 2
 }
+const heights = {}, pngs = {}
+async function prefetch(nodes) {
+  const version = (await api(`files/${map.file}/meta`)).file.version
+  const want = [...new Set(nodes)].filter((n) => !existsSync(`${cacheDir}/${version}-${n.replace(':', '_')}.json`))
+  for (let i = 0; i < want.length; i += 50) {
+    const r = await api(`files/${map.file}/nodes?depth=1&ids=${encodeURIComponent(want.slice(i, i + 50).join(','))}`)
+    for (const n of want.slice(i, i + 50)) {
+      const h = r.nodes[n].document.absoluteBoundingBox.height
+      writeFileSync(`${cacheDir}/${version}-${n.replace(':', '_')}.json`, JSON.stringify({ height: h }))
+    }
+  }
+  for (const n of new Set(nodes)) heights[n] = JSON.parse(readFileSync(`${cacheDir}/${version}-${n.replace(':', '_')}.json`, 'utf8')).height
+  const file = (n) => `${cacheDir}/${version}-${n.replace(':', '_')}@${scaleFor(n)}.png`
+  for (const scale of [1, 2]) {
+    const todo = [...new Set(nodes)].filter((n) => scaleFor(n) === scale && !existsSync(file(n)))
+    for (let i = 0; i < todo.length; i += 20) {
+      const r = await api(`images/${map.file}?format=png&scale=${scale}&ids=${encodeURIComponent(todo.slice(i, i + 20).join(','))}`)
+      for (const n of todo.slice(i, i + 20)) {
+        if (!r.images?.[n]) throw new Error(`Figma rendered nothing for node ${n}`)
+        writeFileSync(file(n), Buffer.from(await (await fetch(r.images[n])).arrayBuffer()))
+      }
+    }
+  }
+  for (const n of new Set(nodes)) pngs[n] = readFileSync(file(n))
+}
+const scaleFor = (node) => (heights[node] * 2 > 16384 ? 1 : 2)
 
 function half(png) {
   const out = new PNG({ width: png.width >> 1, height: png.height >> 1 })
@@ -45,14 +75,7 @@ function half(png) {
   return out
 }
 
-async function figmaPng(node, scale = 2) {
-  const r = await fetch(`https://api.figma.com/v1/images/${map.file}?ids=${encodeURIComponent(node)}&format=png&scale=${scale}`,
-    { headers: { 'X-Figma-Token': token } })
-  if (!r.ok) throw new Error(`Figma images ${r.status}`)
-  const url = (await r.json()).images?.[node]
-  if (!url) throw new Error(`Figma rendered nothing for node ${node}`)
-  return PNG.sync.read(Buffer.from(await (await fetch(url)).arrayBuffer()))
-}
+const figmaPng = (node) => PNG.sync.read(pngs[node])
 
 function crop(png, height) {
   if (png.height <= height) return png
@@ -63,10 +86,10 @@ function crop(png, height) {
 
 async function mobile(f) {
   // the frame is the whole page, the shot one screen: compare the part both have
-  const scale = await scaleFor(f.node)
+  const scale = scaleFor(f.node)
   let shot = PNG.sync.read(readFileSync(f.shot ?? `mobile/build/parity-shots/${f.page}-${f.breakpoint}-${f.theme}-${f.lang}.png`))
   if (scale === 1) shot = half(shot)
-  const frame = await figmaPng(f.node, scale), h = Math.min(shot.height, frame.height)
+  const frame = figmaPng(f.node), h = Math.min(shot.height, frame.height)
   const want = crop(frame, h), got = crop(shot, h)
   if (want.width !== got.width || want.height !== got.height)
     return { score: 0, note: `size ${got.width}×${got.height}, Figma ${want.width}×${want.height}` }
@@ -78,16 +101,18 @@ async function mobile(f) {
 
 async function web(f) {
   const { uiMatchCompare } = await import('@uimatch/cli')
+  process.env.UIMATCH_FIGMA_PNG_B64 = pngs[f.node].toString('base64') // the cached frame, no REST call per frame
   const r = await uiMatchCompare({
     figma: `${map.file}:${f.node}`, story: `${map.webBase}?parity=${f.theme}-${f.lang}${f.query ? "&" + f.query : ""}#/${f.route}`, selector: f.selector ?? 'body',
     viewport: { width: f.breakpoint, height: f.height ?? 900 }, sizeMode: 'pad', emitArtifacts: true, reuseBrowser: true,
-    ...((await scaleFor(f.node)) === 1 && { figmaScale: 1, dpr: 1 }),
+    ...(scaleFor(f.node) === 1 && { figmaScale: 1, dpr: 1 }),
   })
   const a = r.report.artifacts, base = `${out}/${id(f)}`
   if (a) for (const k of ['figma', 'impl', 'diff']) writeFileSync(`${base}.${k}.png`, Buffer.from(a[`${k}PngB64`], 'base64'))
   return { score: r.report.metrics.dfs, diff: `${base}.diff.png` }
 }
 
+await prefetch(frames.map((f) => f.node))
 const rows = []
 const line = (r) => `| ${id(r.f)} | ${r.score.toFixed(1)}${r.score < map.threshold ? ' ✗' : ''} | ${r.note ?? r.diff} |`
 console.log(`| frame | score | diff |\n|---|---|---|`)
