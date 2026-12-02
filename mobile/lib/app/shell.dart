@@ -1,6 +1,8 @@
 // Port of src/app/Shell.tsx and App.tsx for phones: tab screens (top bar Help | brand | Settings, bottom tabs), pushed
 // screens (‹ Back, title, tabs), focus screens (✕ Close, title; no tabs) and bare ones (onboarding). One Navigator;
 // a tab starts a fresh stack, everything else is pushed, so Android back and iOS swipe-back work.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../content/content.dart';
@@ -317,21 +319,32 @@ class _SaveErrorBanner extends StatelessWidget {
 }
 
 /// Screen body (the web's Page): gutters, vertical rhythm, and an optional pinned bottom bar (the lesson's one action).
+/// The web's content widths (DESIGN Spacing, `--container-*`): narrow (onboarding, review), read-wide (the default).
+const widthNarrow = 560.0, widthReadWide = 760.0;
+
 class PageBody extends StatelessWidget {
-  const PageBody({super.key, required this.items, this.bottom, this.gap = Space.lg, this.top = Space.lg});
+  const PageBody({super.key, required this.items, this.bottom, this.gap = Space.lg, this.top = Space.lg, this.maxWidth = widthReadWide});
   final List<Widget> items;
   final Widget? bottom;
   final double gap, top;
+
+  /// The column's width; centred beyond it (the web Page's max-w), the pinned bar too.
+  final double maxWidth;
   @override
   Widget build(BuildContext context) {
     // the gutter steps to gutter-md from 768 (the web Page's md:px-gutter-md)
-    final g = MediaQuery.sizeOf(context).width >= 768 ? Space.gutterMd : Space.gutter;
+    final w = MediaQuery.sizeOf(context).width;
+    final g = w >= 768 ? Space.gutterMd : Space.gutter;
+    final side = math.max(g, (w - maxWidth) / 2);
     final list = SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(g, top, g, Space.xl),
+      padding: EdgeInsets.fromLTRB(side, top, side, Space.xl),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: items),
     );
     if (bottom == null) return list;
-    return Column(children: [Expanded(child: list), bottom!]);
+    return Column(children: [
+      Expanded(child: list),
+      w - 2 * g > maxWidth ? Padding(padding: EdgeInsets.symmetric(horizontal: side - Space.gutter), child: bottom) : bottom!,
+    ]);
   }
 }
 

@@ -10,6 +10,7 @@ import '../app/shell.dart';
 import '../content/content.dart';
 import '../core/store.dart';
 import '../i18n/i18n.dart';
+import '../quran/verse.dart';
 import '../ui/kit.dart';
 import '../ui/theme.dart';
 import 'resources.dart';
@@ -38,8 +39,16 @@ class _OnboardingState extends State<Onboarding> {
   @override
   Widget build(BuildContext context) => PageBody(
     key: ValueKey(_step), // each step starts at the top
+    maxWidth: widthNarrow,
+    top: MediaQuery.sizeOf(context).width >= 768 ? Space.clearClose : Space.lg,
     // Welcome: the language and Begin on the first screen (refresh item 1), Begin pinned
-    bottom: _step == 0 ? BottomBar(child: _WelcomeActions(onNext: () => setState(() => _step = 1))) : null,
+    // from 768 the web's column (min-height 100dvh, its 64 top padding) leaves the bar 56 above the screen's foot
+    bottom: _step == 0
+        ? Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.sizeOf(context).width >= 768 ? Space.xl + Space.md : 0),
+            child: BottomBar(child: _WelcomeActions(onNext: () => setState(() => _step = 1))),
+          )
+        : null,
     items: switch (_step) {
       0 => _welcome(context),
       1 => [_ReadingCheck(onNext: () => setState(() => _step = 2))],
@@ -84,7 +93,7 @@ class _OnboardingState extends State<Onboarding> {
       Text(
         t('A tajweed course on real Quran words, one lesson at a time.'),
         textAlign: TextAlign.center,
-        style: ty.headlineMd.copyWith(color: c.onSurface),
+        style: ty.bodyLg.weight(600).copyWith(color: c.onSurface),
       ),
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -97,7 +106,7 @@ class _OnboardingState extends State<Onboarding> {
             (Icons.record_voice_over_outlined, t("Keeps your teacher's corrections, if you have one")),
           ])
             Row(
-              spacing: Space.smPlus,
+              spacing: Space.sm,
               children: [
                 Container(
                   width: Space.clearIcon - Space.smPlus,
@@ -113,11 +122,11 @@ class _OnboardingState extends State<Onboarding> {
       // the honest note is a quiet line, not a gold callout
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Space.xsPlus,
+        spacing: Space.xs,
         children: [
           Padding(padding: const EdgeInsets.only(top: Space.xxs), child: Icon(Icons.info_outline, size: 16, color: c.onSurfaceVariant)),
           Expanded(
-            child: Text(t('It does not grade your recitation. Only a teacher can. Your recordings stay on this device.'), style: ty.caption.copyWith(color: c.onSurfaceVariant)),
+            child: Text(t('It does not grade your recitation. Only a teacher can. Your recordings stay on this device.'), style: ty.label.copyWith(color: c.onSurfaceVariant)),
           ),
         ],
       ),
@@ -131,19 +140,15 @@ class _Ayah extends StatelessWidget {
   final String from;
   @override
   Widget build(BuildContext context) {
-    final c = context.c, ty = context.type;
+    // the web's VerseBlock size read, no brackets, its reference under it
     return VersesOf(
       from: from,
-      builder: (context, vs, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (vs == null)
-            const Skeleton(height: Space.target)
-          else
-            Text(vs.first.text, textDirection: TextDirection.rtl, style: ty.quran.copyWith(color: c.onSurface)),
-          Text(verseRef(from), textDirection: TextDirection.rtl, textAlign: isAr ? TextAlign.start : TextAlign.end, style: ty.label.copyWith(color: c.onSurfaceVariant)),
-        ],
-      ),
+      builder: (context, vs, _) => vs == null
+          ? const Skeleton(height: Space.target)
+          : Directionality(
+              textDirection: TextDirection.rtl,
+              child: VerseBlock(ayah: QAyah.of(vs.first), size: VerseSize.read, brackets: false, tajweed: false, reference: verseRef(from)),
+            ),
     );
   }
 }
@@ -180,11 +185,10 @@ class _WelcomeActionsState extends State<_WelcomeActions> {
       AppButton(
         label: isAr ? '\u0627\u0628\u062f\u0623' : 'Begin \u00b7 \u0627\u0628\u062f\u0623',
         iconEnd: Icons.arrow_forward,
-        size: ButtonSize.lg,
         block: true,
         onPressed: widget.onNext,
       ),
-      AppButton(label: t('I have a backup file'), icon: Icons.history, variant: ButtonVariant.ghost, onPressed: _restore),
+      AppButton(label: t('I have a backup file'), icon: Icons.restart_alt, variant: ButtonVariant.tertiary, size: ButtonSize.sm, onPressed: _restore),
       if (_err != null)
         Semantics(
           liveRegion: true,
@@ -324,11 +328,14 @@ class _LangChoice extends StatelessWidget {
         children: [
           Expanded(
             child: ExcludeSemantics(
-              child: Text(isAr ? '\u0627\u0644\u0644\u063a\u0629' : 'Language', style: ty.label.copyWith(color: c.onSurfaceVariant)),
+              child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text('\u0627\u0644\u0644\u063a\u0629', style: ty.arabicLabel.copyWith(color: c.outline)),
+                if (!isAr) ...[const Sep(), Text('Language', style: ty.label.copyWith(color: c.outline))],
+              ]),
             ),
           ),
           SizedBox(
-            width: Space.rail - Space.xl,
+            width: Space.rail - Space.xl + Space.sm, // w-52
             child: SegmentedControl<Lang>(
               small: true,
               value: lang.value,
