@@ -135,55 +135,46 @@ class RecorderViewState extends State<RecorderView> {
     final secs = rec ? DateTime.now().difference(_rec.startedAt!).inSeconds : ((last?.durationMs ?? 0) / 1000).round();
     final alert = _alert ?? _rec.error;
     final path = last == null ? null : widget.recordings.pathOf(last);
+    // the record button (Figma RecordButton): record; while recording, stop; once there is a take, it plays the take
     final recordUi = Column(spacing: Space.sm, children: [
-          Semantics(
-            button: true,
-            label: rec ? t('Stop recording') : last != null ? t('Record again') : t('Record'),
-            excludeSemantics: true,
-            child: Material(
-              color: c.error,
-              shape: const CircleBorder(),
-              elevation: rec ? 0 : 1,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: record,
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: rec ? BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.errorContainer, width: 4)) : null,
-                  child: Icon(rec ? Icons.stop : Icons.mic, size: 28, color: c.onError),
-                ),
-              ),
-            ),
-          ),
-          Semantics(
-            liveRegion: true,
-            child: rec
-                ? Text(t('Recording {time}', {'time': _mmss(secs)}), style: ty.bodyMd.copyWith(color: c.onSurfaceVariant))
-                : last != null
-                ? AppChip(tone: ChipTone.success, icon: Icons.check_circle, fill: true, label: t('Recorded {time}', {'time': _mmss(secs)}))
-                : Text(t('Tap to record'), style: ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
-          ),
-          if (alert != null) Text(alert, style: ty.bodyMd.copyWith(color: c.error), textAlign: TextAlign.center),
-        ]);
-    final compare = path == null || rec
-        ? null
-        : Semantics(
-            label: t('Compare'),
-            child: Row(spacing: Space.sm, children: [
-              if (widget.reciter != null)
-                Expanded(child: _btn(Icons.play_circle_outline, t('Reciter'), () {
-                  _stopAll();
-                  widget.reciter!();
-                })),
-              Expanded(child: _btn(Icons.play_circle_outline, t('Me'), () {
+      RecordButton(
+        state: rec ? RecordState.recording : path != null ? RecordState.recorded : RecordState.idle,
+        label: rec
+            ? t('Recording {time}', {'time': _mmss(secs)})
+            : path != null
+            ? t('Your recitation is recorded. Tap to hear it.')
+            : t('Tap to record'),
+        semanticLabel: rec ? t('Stop recording') : path != null ? t('Me') : t('Record'),
+        onTap: rec || path == null
+            ? record
+            : () {
                 _stopAll();
                 playMe(widget.player, path);
-              })),
-              if (widget.reciter != null)
-                Expanded(child: _btn(Icons.compare_arrows, t('Both'), primary: true, both)),
-            ]),
-          );
+              },
+      ),
+      if (alert != null) Text(alert, style: ty.bodyMd.copyWith(color: c.error), textAlign: TextAlign.center),
+    ]);
+    // after a take: Reciter, Me, Both, then Record again (all secondary: the screen's one teal control is elsewhere)
+    final compare = path == null || rec
+        ? null
+        : Column(crossAxisAlignment: CrossAxisAlignment.center, spacing: Space.sm, children: [
+            Semantics(
+              label: t('Compare'),
+              child: Row(spacing: Space.sm, children: [
+                if (widget.reciter != null)
+                  Expanded(child: _btn(Icons.play_circle_outline, t('Reciter'), () {
+                    _stopAll();
+                    widget.reciter!();
+                  })),
+                Expanded(child: _btn(Icons.play_circle_outline, t('Me'), () {
+                  _stopAll();
+                  playMe(widget.player, path);
+                })),
+                if (widget.reciter != null) Expanded(child: _btn(Icons.compare_arrows, t('Both'), both)),
+              ]),
+            ),
+            AppButton(label: t('Record again'), icon: Icons.mic_none, variant: ButtonVariant.secondary, size: ButtonSize.sm, onPressed: record),
+          ]);
     final private = Row(spacing: 6, children: [
       Icon(Icons.lock_outline, size: 14, color: c.onSurfaceVariant),
       Expanded(child: Text(t('Recordings stay on this device.'), style: ty.caption.copyWith(color: c.onSurfaceVariant))),
@@ -233,11 +224,6 @@ class RecorderViewState extends State<RecorderView> {
     widget.player.stop();
   }
 
-  Widget _btn(IconData icon, String label, VoidCallback onTap, {bool primary = false}) => AppButton(
-    label: label,
-    icon: icon,
-    variant: primary ? ButtonVariant.primary : ButtonVariant.secondary,
-    onPressed: onTap,
-    block: true,
-  );
+  Widget _btn(IconData icon, String label, VoidCallback onTap) =>
+      AppButton(label: label, icon: icon, variant: ButtonVariant.secondary, size: ButtonSize.sm, onPressed: onTap, block: true);
 }

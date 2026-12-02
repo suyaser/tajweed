@@ -24,12 +24,6 @@ import '../ui/theme.dart';
 import 'lesson_parts.dart';
 import 'study.dart';
 
-const _next = {
-  'hear': 'Next: Hear the examples', 'notice': 'Next: Notice the difference', 'learn': 'Next: Learn the rule', //
-  'say': 'Next: Say it yourself', 'find': 'Next: Find it in an ayah', 'check': 'Next: Check what you know',
-  'recite': 'Next: Recite the passage',
-};
-
 /// The course's "Listen for" note without its own leading "Listen to / for" (the label already says it).
 String listenFor(String s) {
   final r = s.replaceFirst(RegExp(r'^\s*(listen\s+(to|for)|\u0627\u0633\u062a\u0645\u0639\s+(\u0625\u0644\u0649|\u0644)|\u0627\u0646\u062a\u0628\u0647\s+(\u0625\u0644\u0649|\u0644))\s*:?\s*', caseSensitive: false), '');
@@ -112,30 +106,6 @@ class Learn extends StatelessWidget {
         action: AppButton(label: t('Back to today'), onPressed: () => go(context, 'today')),
       ),
     ]);
-  }
-}
-
-/// Title block: `Lesson 16 of 58 · Unit 2`, the Arabic name, the English gloss; outside a step the unit's surahs and
-/// the divider. [action]: the Rule chip.
-class LessonHeader extends StatelessWidget {
-  const LessonHeader({super.key, required this.lesson, this.step = false, this.action});
-  final Lesson lesson;
-  final bool step;
-  final Widget? action;
-  @override
-  Widget build(BuildContext context) {
-    final unit = content.unitOf(lesson.id);
-    final n = content.courseOrder.indexOf(lesson.id) + 1;
-    final where = unit != null && !step ? (unit.surahs.isNotEmpty && unit.surahs != '\u2014' ? unit.surahs : unit.nameAr) : '';
-    return PageHeader(
-      stacked: true,
-      plain: step,
-      en: lesson.nameEn,
-      ar: lesson.nameAr,
-      actions: [?action],
-      eyebrow: n > 0 ? [t('Lesson {n} of {m}', {'n': n, 'm': content.courseOrder.length}), if (unit != null) t('Unit {n}', {'n': unit.n})] : null,
-      detail: [where],
-    );
   }
 }
 
@@ -250,7 +220,7 @@ class _LessonFlowState extends State<LessonFlow> {
     if (_finished) return _done(context);
     final s = step;
     final next = nextOf(s);
-    final nextLabel = next == null ? t('Finish lesson') : next == 'find' && findOk == null ? t('Next') : t(_next[next]!);
+    final nextLabel = next == null ? t('Finish lesson') : next == 'find' && findOk == null ? t('Next') : t('Next: {x}', {'x': stepName(next)});
     final score = checkScore(st);
     final n3 = lesson.examples.length < 3 ? lesson.examples.length : 3;
     final doneCopy = <String, String?>{
@@ -285,18 +255,6 @@ class _LessonFlowState extends State<LessonFlow> {
         : 'new';
     final arrived = _arrived;
     final head = <Widget>[
-      LessonHeader(
-        step: true,
-        lesson: lesson,
-        action: ['say', 'find', 'recite'].contains(s)
-            ? AppChip(
-                icon: Icons.menu_book_outlined,
-                tone: ChipTone.gold,
-                label: t('Rule'),
-                onTap: () => showAppSheet(context, title: lesson.nameAr, builder: (_) => RuleBody(lesson: lesson, audio: audio)),
-              )
-            : null,
-      ),
       StepBar(
         stateOf: (id) => switch (mark(id)) {
           'current' => StepMark.current,
@@ -309,7 +267,7 @@ class _LessonFlowState extends State<LessonFlow> {
         onGo: (id) => id != s ? goStep(id) : null,
       ),
       if (arrived != null && (st['done'] as List).contains(arrived) && doneCopy[arrived] != null) _OnceLine(key: ValueKey(arrived), text: doneCopy[arrived]!),
-      if (instruction[s] != null) Instruction(icon: stepIcons[s]!, text: instruction[s]!),
+      if (instruction[s] != null) Instruction(text: instruction[s]!, gloss: lesson.nameEn),
     ];
     final p = StepProps(
       lesson: lesson,
@@ -321,14 +279,14 @@ class _LessonFlowState extends State<LessonFlow> {
       head: head,
     );
     final notice = course.notice;
-    return switch (s) {
+    return _shell(context, rule: s != 'check', child: switch (s) {
       'hear' => _Hear(key: const ValueKey('hear'), p: p, exs: sets.hear, notice: notice == null || notice.isEmpty ? null : listenFor(notice)),
       'notice' => _Notice(key: const ValueKey('notice'), p: p, other: other!, ex: sets.notice),
       'learn' => _LearnStep(key: const ValueKey('learn'), p: p, ex: sets.learn),
       'say' => _Say(key: const ValueKey('say'), p: p, exs: sets.say),
       'find' => _findPick != null
           ? _Find(key: const ValueKey('find'), p: p, found: _findPick!)
-          : PageBody(key: const ValueKey('find-loading'), items: [...head, Panel(children: [for (var i = 0; i < 2; i++) const Skeleton(height: 40)])]),
+          : _page(key: const ValueKey('find-loading'), items: [...head, Panel(children: [for (var i = 0; i < 2; i++) const Skeleton(height: 40)])]),
       'check' => _Check(key: const ValueKey('check'), p: p, qs: qs, onScore: (r) => _set(scoreCheck(st, r, day))),
       _ => _Recite(
         key: const ValueKey('recite'),
@@ -338,7 +296,21 @@ class _LessonFlowState extends State<LessonFlow> {
         onMissing: () => goStep(missingSteps(st, exists, 'recite').first),
         onFinish: finish,
       ),
-    };
+    });
+  }
+
+  /// The lesson's header row over the page: Close, its number and name, the Rule book ([rule]).
+  Widget _shell(BuildContext context, {required Widget child, bool rule = false}) {
+    final n = content.courseOrder.indexOf(lesson.id) + 1;
+    return Column(children: [
+      LessonHeader(
+        eyebrow: n > 0 ? t('Lesson {n} of {m}', {'n': n, 'm': content.courseOrder.length}) : '',
+        title: lesson.nameAr,
+        onClose: () => leave(context, parseRoute(href('learn', lesson.id))),
+        onRule: rule ? () => showAppSheet(context, title: lesson.nameAr, builder: (_) => RuleBody(lesson: lesson, audio: audio)) : null,
+      ),
+      Expanded(child: child),
+    ]);
   }
 
   Widget _gate(BuildContext context, String g) {
@@ -367,8 +339,7 @@ class _LessonFlowState extends State<LessonFlow> {
         : g == 'pace'
         ? '${t('Two new lessons a day is the pace that sticks.')} ${due ? t('Do your review today.') : t('Nothing is due: recite your recent passages from Today, or come back tomorrow.')}'
         : t("Lessons open one after another. You can read the card now; reading it doesn't add it to your reviews.");
-    return PageBody(items: [
-      LessonHeader(lesson: lesson),
+    return _shell(context, child: PageBody(items: [
       EmptyState(
         icon: g == 'pace' ? Icons.bedtime_outlined : g == 'backlog' ? Icons.history : Icons.lock_outline,
         title: title,
@@ -383,7 +354,7 @@ class _LessonFlowState extends State<LessonFlow> {
           ),
         ]),
       ),
-    ]);
+    ]));
   }
 
   Widget _done(BuildContext context) {
@@ -393,8 +364,7 @@ class _LessonFlowState extends State<LessonFlow> {
     final nextId = after.sabaq != null && after.sabaq != lesson.id ? after.sabaq : null;
     final score = checkScore(st);
     final cl = course.closing;
-    return PageBody(items: [
-      LessonHeader(lesson: lesson),
+    return _shell(context, child: PageBody(items: [
       Panel(children: [
         Center(
           child: Container(
@@ -433,7 +403,7 @@ class _LessonFlowState extends State<LessonFlow> {
           onPressed: () => go(context, 'today'),
         ),
       ]),
-    ]);
+    ]));
   }
 }
 
@@ -455,8 +425,19 @@ class _OnceLineState extends State<_OnceLine> {
 
 Widget _bottom(BuildContext context, {String? hint, required Widget child}) => BottomBar(hint: hint, child: child);
 
-Widget _nextButton(String label, VoidCallback? onPressed) =>
-    AppButton(label: label, iconEnd: Icons.arrow_forward, size: ButtonSize.lg, block: true, onPressed: onPressed);
+/// A step's page under the lesson header: the step bar right under it, 16 between parts.
+Widget _page({Key? key, required List<Widget> items, Widget? bottom}) => PageBody(key: key, items: items, bottom: bottom, gap: Space.md, top: 0);
+
+/// The bottom button: the outlined secondary while the step still needs something (the hint above says what), filled
+/// teal once it is satisfied (refresh: one filled teal control a screen, no grey disabled primary).
+Widget _nextButton(String label, VoidCallback? onPressed, {IconData? icon}) => AppButton(
+  label: label,
+  icon: icon,
+  iconEnd: icon == null ? Icons.arrow_forward : null,
+  variant: onPressed == null ? ButtonVariant.secondary : ButtonVariant.primary,
+  block: true,
+  onPressed: onPressed,
+);
 
 /* ---------------- Hear ---------------- */
 
@@ -475,7 +456,7 @@ class _HearState extends State<_Hear> {
   Widget build(BuildContext context) {
     final p = widget.p, ex = widget.exs[sp.at];
     final ok = sp.played(sp.at) || p.wasDone;
-    return PageBody(
+    return _page(
       items: [
         ...p.head,
         ExampleCard(
@@ -537,7 +518,7 @@ class _NoticeState extends State<_Notice> {
     final p = widget.p, c = context.c, ty = context.type;
     final answer = pair.indexWhere((e) => e.lessonId == p.lesson.id);
     final both = _played.length >= 2;
-    return PageBody(
+    return _page(
       items: [
         ...p.head,
         for (final (i, ex) in pair.indexed)
@@ -595,7 +576,7 @@ class _LearnStep extends StatelessWidget {
   final StepProps p;
   final Example? ex;
   @override
-  Widget build(BuildContext context) => PageBody(
+  Widget build(BuildContext context) => _page(
     items: [
       ...p.head,
       ?_videoLink(context, p.lesson.id),
@@ -650,6 +631,7 @@ class _SayState extends State<_Say> {
   late final sp = ExStepper(widget.exs.length);
   final _rated = <int, bool>{};
   final _recorded = <int>{}; // one attempt per word: a double tap never logs twice
+  final _taken = <int>{}; // words with a take (or the microphone off): the rating becomes the primary
 
   void _rate(bool same) {
     final p = widget.p, ex = widget.exs[sp.at];
@@ -672,7 +654,7 @@ class _SayState extends State<_Say> {
     final p = widget.p;
     final drill = drillFor(p.lesson).isNotEmpty;
     if (widget.exs.isEmpty) {
-      return PageBody(
+      return _page(
         items: [
           ...p.head,
           if (drill) Drill(lesson: p.lesson, audio: p.audio) else Text(t('Say the examples on the card aloud, slowly.'), style: context.type.bodyLg),
@@ -688,8 +670,9 @@ class _SayState extends State<_Say> {
     final ok = sp.played(sp.at);
     final mine = _rated[sp.at];
     final canGo = _rated.length >= widget.exs.length || p.wasDone;
+    final taken = _taken.contains(sp.at);
     final c = context.c;
-    return PageBody(
+    return _page(
       items: [
         ...p.head,
         if (drill && sp.at == 0)
@@ -705,29 +688,36 @@ class _SayState extends State<_Say> {
               if (!prev) t('Play the reciter again and listen for the highlighted part.'),
             ].join(' '),
           ),
+        // one card: the word, its audio, then the recorder under a hairline (refresh)
         ExampleCard(
           key: ValueKey(ex.id),
           ex: ex,
           audio: p.audio,
           stepper: sp,
+          whole: false,
           onGo: (i) => setState(() => sp.go(i)),
           played: sp.played(sp.at),
           onPlayed: () {
             final at = sp.at;
             setState(() => sp.markPlayed(at));
           },
-        ),
-        VersesOf(
-          key: ValueKey('rows:${ex.id}'),
-          from: ex.verseKey,
-          builder: (context, vs, _) => recorderCards(
-            from: 'say:${ex.id}',
-            audio: p.audio,
-            recordN: 1,
-            hideCompareUntilTake: true,
-            reciter: vs == null || p.audio.offline ? null : () => p.audio.exampleThen(vs.first, ex, () {}),
-            model: vs == null ? null : (path) => p.audio.exampleThen(vs.first, ex, () => playMe(p.audio.player, path)),
-          ),
+          children: [
+            Divider(height: 1, color: c.outlineVariant),
+            VersesOf(
+              key: ValueKey('rows:${ex.id}'),
+              from: ex.verseKey,
+              builder: (context, vs, _) => recorderSection(
+                from: 'say:${ex.id}',
+                audio: p.audio,
+                reciter: vs == null || p.audio.offline ? null : () => p.audio.exampleThen(vs.first, ex, () {}),
+                model: vs == null ? null : (path) => p.audio.exampleThen(vs.first, ex, () => playMe(p.audio.player, path)),
+                onStatus: (_) {
+                  final at = sp.at;
+                  if (!_taken.contains(at)) setState(() => _taken.add(at));
+                },
+              ),
+            ),
+          ],
         ),
       ],
       bottom: canGo
@@ -735,19 +725,17 @@ class _SayState extends State<_Say> {
           : _bottom(
               context,
               hint: ok ? t('Did it sound the same?') : t('Play the reciter first, then rate yourself.'),
-              child: Row(spacing: Space.sm, children: [
-                Expanded(
-                  child: AppButton(
-                    label: t('Not yet'),
-                    icon: Icons.replay,
-                    variant: ButtonVariant.secondary,
-                    size: ButtonSize.lg,
-                    onPressed: ok ? () => _rate(false) : null,
-                  ),
+              // before a take Record is the action and both ratings wait as secondaries; after it, Sounds the same
+              // is the primary over Not yet, full width so neither label wraps
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.sm, children: [
+                AppButton(
+                  label: t('Sounds the same'),
+                  icon: Icons.done,
+                  variant: taken && ok ? ButtonVariant.primary : ButtonVariant.secondary,
+                  block: true,
+                  onPressed: ok ? () => _rate(true) : null,
                 ),
-                Expanded(
-                  child: AppButton(label: t('Sounds the same'), icon: Icons.done_all, size: ButtonSize.lg, onPressed: ok ? () => _rate(true) : null),
-                ),
+                AppButton(label: t('Not yet'), icon: Icons.replay, variant: ButtonVariant.secondary, block: true, onPressed: ok ? () => _rate(false) : null),
               ]),
             ),
     );
@@ -787,17 +775,17 @@ class _FindState extends State<_Find> {
     }
     final missed = targets.where((n) => !_picked.contains(n)).length;
     final extra = _picked.where((n) => !targets.contains(n) && !neutral.contains(n)).length;
-    return PageBody(
+    return _page(
       items: [
         ...p.head,
         Panel(children: [
           Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: Space.sm, runSpacing: Space.sm, children: [
-            AppChip(icon: Icons.bookmark_outline, label: verseRef(v.verseKey)),
-            PlayButton(audio: p.audio, label: verseRef(v.verseKey), text: t('Play the ayah'), onTap: () => p.audio.ayah(v)),
+            AppChip(icon: Icons.bookmark_outline, tone: ChipTone.outline, label: verseRef(v.verseKey)),
+            PlayClip(audio: p.audio, label: verseRef(v.verseKey), text: t('Play the ayah'), onTap: () => p.audio.ayah(v)),
           ]),
           VerseBlock(
             ayah: QAyah.of(v),
-            size: VerseSize.focus,
+            size: VerseSize.read,
             tajweed: false,
             chips: true,
             marks: marks,
@@ -824,12 +812,10 @@ class _FindState extends State<_Find> {
         hint: !_checked && _picked.isEmpty ? t('Tap at least one word to check.') : null,
         child: _checked
             ? _nextButton(p.nextLabel, p.onNext)
-            : AppButton(
-                label: t('Check ({n} picked)', {'n': _picked.length}),
+            : _nextButton(
+                _picked.isEmpty ? t('Check') : t('Check ({n} picked)', {'n': _picked.length}),
                 icon: Icons.fact_check_outlined,
-                size: ButtonSize.lg,
-                block: true,
-                onPressed: _picked.isEmpty
+                _picked.isEmpty
                     ? null
                     : () {
                         setState(() => _checked = true);
@@ -861,11 +847,11 @@ class _CheckState extends State<_Check> {
     final p = widget.p;
     final q = widget.qs[_qi];
     final last = _qi + 1 >= widget.qs.length;
-    return PageBody(
+    return _page(
       key: ValueKey('q$_qi'),
       items: [
         ...p.head,
-        Instruction(icon: Icons.fact_check_outlined, text: t('Question {n} of {m}. Read it, then choose one answer.', {'n': _qi + 1, 'm': widget.qs.length})),
+        Instruction(text: t('Question {n} of {m}. Read it, then choose one answer.', {'n': _qi + 1, 'm': widget.qs.length}), gloss: p.lesson.nameEn),
         QuestionView(
           key: ValueKey('chk$_qi'),
           q: q,
@@ -913,7 +899,7 @@ class _ReciteState extends State<_Recite> {
   @override
   Widget build(BuildContext context) {
     final p = widget.p, cl = widget.closing;
-    return PageBody(
+    return _page(
       items: [
         ...p.head,
         if (cl != null) PassageRecite(from: cl.from, to: cl.to, audio: p.audio, onReady: _markReady) else _SayAll(lesson: p.lesson, audio: p.audio, onReady: _markReady),
@@ -930,7 +916,7 @@ class _ReciteState extends State<_Recite> {
           : _bottom(
               context,
               hint: _ready ? null : t('Listen or record first, then finish.'),
-              child: AppButton(label: t('Finish lesson'), icon: Icons.check_circle_outline, size: ButtonSize.lg, block: true, onPressed: _ready ? widget.onFinish : null),
+              child: _nextButton(t('Finish lesson'), icon: Icons.check_circle, _ready ? widget.onFinish : null),
             ),
     );
   }
@@ -976,14 +962,15 @@ class _SayAllState extends State<_SayAll> {
         setState(() => sp.markPlayed(at));
         widget.onReady();
       },
+      whole: false,
       children: [
+        Divider(height: 1, color: context.c.outlineVariant),
         VersesOf(
           from: ex.verseKey,
-          builder: (context, vs, _) => recorderCards(
+          builder: (context, vs, _) => recorderSection(
             key: ValueKey('rec:${ex.id}'),
             from: 'say:${ex.id}',
             audio: a,
-            recordN: 1,
             reciter: vs == null || a.offline ? null : () => a.exampleThen(vs.first, ex, () {}),
             model: vs == null ? null : (path) => a.exampleThen(vs.first, ex, () => playMe(a.player, path)),
             onStatus: (_) => widget.onReady(),

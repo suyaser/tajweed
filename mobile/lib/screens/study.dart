@@ -167,17 +167,17 @@ class StudyAudio extends ChangeNotifier {
 }
 
 /// ▶ with a word ([text]) or the round icon named by [label]; Stop while its own playback runs. Offline it says so.
-class PlayButton extends StatefulWidget {
-  const PlayButton({super.key, required this.audio, required this.label, this.onTap, this.text});
+class PlayClip extends StatefulWidget {
+  const PlayClip({super.key, required this.audio, required this.label, this.onTap, this.text});
   final StudyAudio audio;
   final String label;
   final VoidCallback? onTap;
   final String? text;
   @override
-  State<PlayButton> createState() => _PlayButtonState();
+  State<PlayClip> createState() => _PlayClipState();
 }
 
-class _PlayButtonState extends State<PlayButton> {
+class _PlayClipState extends State<PlayClip> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.audio,
@@ -330,6 +330,7 @@ class ExampleCard extends StatefulWidget {
     this.goForward = false,
     this.children = const [],
     this.flat = false,
+    this.whole = true,
   });
   final Example ex;
   final StudyAudio audio;
@@ -342,6 +343,9 @@ class ExampleCard extends StatefulWidget {
   final bool goForward; // every example open (Recite fallback): forward too
   final List<Widget> children;
   final bool flat;
+
+  /// "Show the whole ayah" under the audio (not on Say, where the recorder follows).
+  final bool whole;
   @override
   State<ExampleCard> createState() => _ExampleCardState();
 }
@@ -386,7 +390,6 @@ class _ExampleCardState extends State<ExampleCard> {
         else
           AudioControls(
             playing: playing,
-            played: widget.played,
             onPlay: v == null
                 ? null
                 : () {
@@ -399,7 +402,7 @@ class _ExampleCardState extends State<ExampleCard> {
             loop: a.loop,
             onLoop: () => a.setLoop(!a.loop),
           ),
-        if (!hide && v != null)
+        if (!hide && v != null && widget.whole)
           Column(
             spacing: Space.sm,
             children: [
@@ -525,8 +528,42 @@ Widget recorderCards({
   },
 );
 
-/// A passage to recite (lesson Recite, unit finale): the text, 1 Listen, 2 Record, 3 Compare, then [doneLabel].
-/// [onReady] once listening finished or a take exists (or neither is possible).
+/// The recorder inside a card (refresh: Say, Recite): the record button and its state line, the compare row once there
+/// is a take, and with [privateLine] the "stay on this device" line.
+Widget recorderSection({
+  required String from,
+  String? to,
+  required StudyAudio audio,
+  VoidCallback? reciter,
+  void Function(String path)? model,
+  ValueChanged<String>? onStatus,
+  bool privateLine = false,
+  Key? key,
+}) => RecorderView(
+  key: key,
+  from: from,
+  to: to,
+  player: audio.player,
+  recordings: recordings,
+  reciter: reciter,
+  model: model,
+  onSaved: store.noteRecording,
+  onStatus: onStatus,
+  layout: (context, record, compare, _) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.md,
+    children: [
+      record,
+      ?compare,
+      if (privateLine)
+        Text(t('Recordings stay on this device.'), textAlign: TextAlign.center, style: context.type.caption.copyWith(color: context.c.onSurfaceVariant)),
+    ],
+  ),
+);
+
+/// A passage to recite (lesson Recite, unit finale) in one card split by hairlines (refresh): the text and its
+/// reference; Listen and Open in the player; the recorder. Then [doneLabel]. [onReady] once listening finished or a take
+/// exists (or neither is possible).
 class PassageRecite extends StatelessWidget {
   const PassageRecite({super.key, required this.from, required this.to, required this.audio, this.doneLabel, this.onDone, this.onReady});
   final VerseKey from, to;
@@ -537,6 +574,7 @@ class PassageRecite extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c, ty = context.type;
+    final line = Divider(height: 1, color: c.outlineVariant);
     return VersesOf(
       from: from,
       to: to,
@@ -546,44 +584,28 @@ class PassageRecite extends StatelessWidget {
         children: [
           if (onReady == null)
             Tx(t('Recite {x}. Listen first, then recite it yourself and record.', {'x': rangeRef(from, to)}), style: ty.bodyLg.copyWith(color: c.onSurface)),
-          Container(
-            padding: const EdgeInsets.all(Space.md),
-            decoration: BoxDecoration(
-              color: c.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: c.outlineVariant),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  spacing: 6,
-                  children: [
-                    Icon(Icons.bookmark_outline, size: 16, color: c.secondary),
-                    Text(rangeRef(from, to), style: ty.label.weight(600).copyWith(color: c.secondary)),
-                  ],
-                ),
-                if (failed) Text(t('The text needs a connection the first time it is opened.'), style: ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
-                if (verses == null && !failed) ...[for (var i = 0; i < 3; i++) const Padding(padding: EdgeInsets.only(top: Space.smPlus), child: Skeleton())],
-                if (verses != null) Passage(ayahs: [for (final v in verses) QAyah.of(v)], size: VerseSize.read),
-              ],
-            ),
-          ),
-          ListenableBuilder(
-            listenable: audio,
-            builder: (context, _) => RowCard(
-              n: 1,
-              title: t('Listen to the reciter'),
-              children: [
+          Panel(children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (failed) Text(t('The text needs a connection the first time it is opened.'), style: ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
+              if (verses == null && !failed) ...[for (var i = 0; i < 3; i++) const Padding(padding: EdgeInsets.only(top: Space.smPlus), child: Skeleton())],
+              if (verses != null) Passage(ayahs: [for (final v in verses) QAyah.of(v)], size: VerseSize.read),
+              Text(rangeRef(from, to), style: ty.label.copyWith(color: c.onSurfaceVariant)),
+            ]),
+            line,
+            ListenableBuilder(
+              listenable: audio,
+              builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.xs, children: [
                 if (audio.offline)
                   Text(t('Audio needs a connection. Read it aloud instead.'), style: ty.bodyMd.copyWith(color: c.onSurfaceVariant))
                 else
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: AppButton(
-                      label: audio.busy ? t('Stop') : t('Listen'),
+                  // Listen, with Slower and Loop beside it in one row
+                  Row(spacing: Space.sm, children: [
+                    Expanded(child: AppButton(
+                      label: audio.busy ? t('Stop') : t('Listen to the reciter'),
                       icon: audio.busy ? Icons.pause : Icons.play_arrow,
                       variant: ButtonVariant.secondary,
+                      size: ButtonSize.sm,
+                      block: true,
                       onPressed: verses == null
                           ? null
                           : () {
@@ -591,38 +613,36 @@ class PassageRecite extends StatelessWidget {
                               audio.passage(verses);
                               audio.player.whenDone().then((ok) => ok ? onReady?.call() : null);
                             },
-                    ),
-                  ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppButton(
-                    label: t('Open in the player'),
-                    iconEnd: Icons.chevron_right,
-                    variant: ButtonVariant.tertiary,
-                    onPressed: () {
-                      audio.stop();
-                      go(context, listenPath(from, to));
-                    },
-                  ),
-                ),
-                PlayOptions(audio: audio),
-              ],
-            ),
-          ),
-          recorderCards(
-            from: from,
-            to: to,
-            audio: audio,
-            recordN: 2,
-            reciter: verses == null || audio.offline ? null : () => audio.passage(verses),
-            model: verses == null
-                ? null
-                : (path) {
-                    audio.player.load(verses, audio.reciter);
-                    playModelThenMe(audio.player, path);
+                    )),
+                    AppChip(icon: Icons.speed_outlined, label: t('Slower'), pressed: audio.slow, onTap: () => audio.setSlow(!audio.slow)),
+                    AppChip(icon: Icons.repeat, semanticLabel: t('Loop'), pressed: audio.loop, onTap: () => audio.setLoop(!audio.loop)),
+                  ]),
+                AppButton(
+                  label: t('Open in the player'),
+                  variant: ButtonVariant.tertiary,
+                  onPressed: () {
+                    audio.stop();
+                    go(context, listenPath(from, to));
                   },
-            onStatus: (s) => s == 'saved' || audio.offline ? onReady?.call() : null,
-          ),
+                ),
+              ]),
+            ),
+            line,
+            recorderSection(
+              from: from,
+              to: to,
+              audio: audio,
+              privateLine: true,
+              reciter: verses == null || audio.offline ? null : () => audio.passage(verses),
+              model: verses == null
+                  ? null
+                  : (path) {
+                      audio.player.load(verses, audio.reciter);
+                      playModelThenMe(audio.player, path);
+                    },
+              onStatus: (s) => s == 'saved' || audio.offline ? onReady?.call() : null,
+            ),
+          ]),
           if (onDone != null) AppButton(label: doneLabel ?? '', size: ButtonSize.lg, block: true, onPressed: onDone),
         ],
       ),

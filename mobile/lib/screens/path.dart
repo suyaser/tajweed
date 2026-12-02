@@ -203,10 +203,7 @@ class UnitLessons extends StatelessWidget {
         t('Lesson {n}', {'n': content.courseOrder.indexOf(id) + 1}),
         if (st == RowState.done && item != null)
           item.dueOn.compareTo(day) <= 0 ? t('review due') : t('next review {day}', {'day': dayLabel(item.dueOn)}),
-        if (st == RowState.next)
-          started
-              ? t('step {n} of {m}', {'n': stepIds.indexOf(steps['current'] as String) + 1, 'm': stepIds.length})
-              : t('about {n} min', {'n': lessonMinutes}),
+        if (st == RowState.next && started) t('step {n} of {m}', {'n': stepIds.indexOf(steps['current'] as String) + 1, 'm': stepIds.length}),
       ];
     }
 

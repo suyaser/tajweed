@@ -38,6 +38,8 @@ class _OnboardingState extends State<Onboarding> {
   @override
   Widget build(BuildContext context) => PageBody(
     key: ValueKey(_step), // each step starts at the top
+    // Welcome: the language and Begin on the first screen (refresh item 1), Begin pinned
+    bottom: _step == 0 ? BottomBar(child: _WelcomeActions(onNext: () => setState(() => _step = 1))) : null,
     items: switch (_step) {
       0 => _welcome(context),
       1 => [_ReadingCheck(onNext: () => setState(() => _step = 2))],
@@ -69,79 +71,80 @@ class _OnboardingState extends State<Onboarding> {
   List<Widget> _welcome(BuildContext context) {
     final c = context.c, ty = context.type;
     return [
-      Padding(
-        padding: const EdgeInsets.only(top: Space.md),
-        child: Column(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(color: c.secondaryContainer, shape: BoxShape.circle),
-              child: Icon(Icons.auto_stories_outlined, size: 28, color: c.onSecondaryContainer),
-            ),
-            const SizedBox(height: Space.xs * Space.xxs),
-            Text(
-              _brand,
-              style: context.type.naskh(32).copyWith(color: c.primary).weight(700),
-            ),
-            Text(
-              'TAJWEED PATH',
-              style: ty.label.copyWith(color: c.onSurfaceVariant, letterSpacing: 2.4, fontFamily: Fonts.inter),
-            ),
-            const SizedBox(height: Space.sm),
-            Container(
-              width: 48,
-              height: 2,
-              decoration: BoxDecoration(color: c.gold, borderRadius: BorderRadius.circular(Radii.bar)),
-            ),
-          ],
-        ),
-      ),
-      _AyahCard(from: '73:4', to: '73:4', ref: verseRef('73:4')),
       const _LangChoice(),
       Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.md,
         children: [
-          const _Steps(step: 0),
-          Text(
-            t('A tajweed course on real Quran words, one lesson at a time.'),
-            textAlign: TextAlign.center,
-            style: ty.headlineMd.copyWith(color: c.onSurface),
-          ),
+          Text(_brand, style: context.type.naskh(32).copyWith(color: c.primary).weight(700)),
+          if (!isAr) Text('TAJWEED PATH', style: ty.label.copyWith(color: c.onSurfaceVariant, letterSpacing: 2.4, fontFamily: Fonts.inter)),
+          const SizedBox(height: Space.sm),
+          const GoldDivider(),
+        ],
+      ),
+      const _Ayah(from: '73:4'),
+      Text(
+        t('A tajweed course on real Quran words, one lesson at a time.'),
+        textAlign: TextAlign.center,
+        style: ty.headlineMd.copyWith(color: c.onSurface),
+      ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.sm,
+        children: [
           for (final (icon, text) in [
             (Icons.headphones_outlined, t('Lessons are short (about 15 minutes): hear it, say it, then learn the rule')),
             (Icons.menu_book_outlined, t('Each lesson ends on a real passage you recite')),
             (Icons.history_edu_outlined, t('Brings rules back before you forget them')),
             (Icons.record_voice_over_outlined, t("Keeps your teacher's corrections, if you have one")),
           ])
-            Container(
-              padding: const EdgeInsets.all(Space.md),
-              decoration: BoxDecoration(
-                color: c.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(Radii.card),
-                border: Border.all(color: c.outlineVariant),
-              ),
-              child: Row(
-                spacing: Space.md,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
-                    child: Icon(icon, size: 22, color: c.primary),
-                  ),
-                  Expanded(
-                    child: Text(text, style: ty.bodyLg.copyWith(color: c.onSurface)),
-                  ),
-                ],
-              ),
+            Row(
+              spacing: Space.smPlus,
+              children: [
+                Container(
+                  width: Space.clearIcon - Space.smPlus,
+                  height: Space.clearIcon - Space.smPlus,
+                  decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
+                  child: Icon(icon, size: 20, color: c.onSurfaceVariant),
+                ),
+                Expanded(child: Text(text, style: ty.bodyMd.copyWith(color: c.onSurface))),
+              ],
             ),
-          Callout(title: t('An honest note'), child: Text(t('It does not grade your recitation. Only a teacher can. Your recordings stay on this device.'))),
         ],
       ),
-      _WelcomeActions(onNext: () => setState(() => _step = 1)),
+      // the honest note is a quiet line, not a gold callout
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.xsPlus,
+        children: [
+          Padding(padding: const EdgeInsets.only(top: Space.xxs), child: Icon(Icons.info_outline, size: 16, color: c.onSurfaceVariant)),
+          Expanded(
+            child: Text(t('It does not grade your recitation. Only a teacher can. Your recordings stay on this device.'), style: ty.caption.copyWith(color: c.onSurfaceVariant)),
+          ),
+        ],
+      ),
     ];
+  }
+}
+
+/// The welcome's ayah on the page: the Quran text, its reference under it.
+class _Ayah extends StatelessWidget {
+  const _Ayah({required this.from});
+  final String from;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, ty = context.type;
+    return VersesOf(
+      from: from,
+      builder: (context, vs, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (vs == null)
+            const Skeleton(height: Space.target)
+          else
+            Text(vs.first.text, textDirection: TextDirection.rtl, style: ty.quran.copyWith(color: c.onSurface)),
+          Text(verseRef(from), textDirection: TextDirection.rtl, textAlign: isAr ? TextAlign.start : TextAlign.end, style: ty.label.copyWith(color: c.onSurfaceVariant)),
+        ],
+      ),
+    );
   }
 }
 
@@ -312,46 +315,27 @@ class _LangChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c, ty = context.type;
-    final arabic = Expanded(
-      child: Choice(
-        on: isAr,
-        onTap: () => saveLang(Lang.ar),
-        child: Text(
-          '\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
-          style: TextStyle(fontFamily: Fonts.sansArabic, fontSize: ty.bodyLg.fontSize).weight(600),
-        ),
-      ),
-    );
-    final english = Expanded(
-      child: Choice(
-        on: !isAr,
-        onTap: () => saveLang(Lang.en),
-        child: Text('English', style: AppType.of(ar: false).bodyLg.weight(600)),
-      ),
-    );
+    // one row at the top: the label at the start, the two languages as a small segmented control at the end
     return Semantics(
       label: 'Language \u00b7 \u0627\u0644\u0644\u063a\u0629',
       container: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         spacing: Space.sm,
         children: [
-          ExcludeSemantics(
-            child: Row(
-              spacing: 6,
-              children: [
-                Icon(Icons.translate, size: 16, color: c.onSurfaceVariant),
-                Text(
-                  'Language',
-                  style: ty.label.copyWith(color: c.onSurfaceVariant, fontFamily: Fonts.inter),
-                ),
-                const Sep(margin: 0),
-                Text('\u0627\u0644\u0644\u063a\u0629', style: ty.arabicLabel.copyWith(color: c.onSurfaceVariant)),
-              ],
+          Expanded(
+            child: ExcludeSemantics(
+              child: Text(isAr ? '\u0627\u0644\u0644\u063a\u0629' : 'Language', style: ty.label.copyWith(color: c.onSurfaceVariant)),
             ),
           ),
-          // the current interface language first
-          Row(spacing: Space.sm, children: isAr ? [arabic, english] : [english, arabic]),
+          SizedBox(
+            width: Space.rail - Space.xl,
+            child: SegmentedControl<Lang>(
+              small: true,
+              value: lang.value,
+              onChanged: saveLang,
+              options: const [(value: Lang.ar, label: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', icon: null), (value: Lang.en, label: 'English', icon: null)],
+            ),
+          ),
         ],
       ),
     );

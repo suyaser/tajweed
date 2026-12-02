@@ -9,6 +9,7 @@ import 'package:tajweed/audio/player.dart';
 import 'package:tajweed/content/content.dart';
 import 'package:tajweed/i18n/i18n.dart';
 import 'package:tajweed/quran/verse.dart';
+import 'package:tajweed/ui/kit.dart' show stepName;
 
 import 'harness.dart';
 
@@ -31,10 +32,10 @@ void main() {
         if (nextWord.evaluate().isNotEmpty) await tap(tester, nextWord);
       }
       expect((local.getSteps(id)!['done'] as List), contains('hear'));
-      await tap(tester, find.text(t('Next: Learn the rule')));
+      await tap(tester, find.text(t('Next: {x}', {'x': stepName('learn')})));
       expect(local.getSteps(id)!['current'], 'learn');
       expect(find.text(t('Read each part, top to bottom. Play the example.')), findsOneWidget);
-      await tap(tester, find.text(t('Next: Say it yourself')));
+      await tap(tester, find.text(t('Next: {x}', {'x': stepName('say')})));
       // Say: play, then rate each word in the bottom bar
       var rated = 0;
       while (find.text(t('Sounds the same')).evaluate().isNotEmpty && rated < 6) {
@@ -54,7 +55,7 @@ void main() {
       }
       // Recite: play an example (or the passage), then finish
       if (find.bySemanticsLabel(t('Play')).evaluate().isNotEmpty) await tap(tester, play);
-      if (find.text(t('Listen')).evaluate().isNotEmpty) await tap(tester, find.text(t('Listen')));
+      if (find.text(t('Listen to the reciter')).evaluate().isNotEmpty) await tap(tester, find.text(t('Listen to the reciter')));
       await tap(tester, find.text(t('Finish lesson')));
       expect(store.data.introductions.map((i) => i.lessonId), contains(id));
       expect(find.text(t('Back to today')), findsOneWidget);
@@ -89,41 +90,42 @@ void main() {
       await tap(tester, play);
       if (find.text(t('Next word')).evaluate().isNotEmpty) await tap(tester, find.text(t('Next word')));
     }
-    await tap(tester, find.text(t('Next: Notice the difference')));
+    await tap(tester, find.text(t('Next: {x}', {'x': stepName('notice')})));
     // Notice: play both by ear, pick one
     await tap(tester, play.at(0));
     await tap(tester, find.bySemanticsLabel(t('Play')).at(1));
     await tap(tester, find.text(t('This one')));
     expect(local.getSteps(id)!['done'], contains('notice'));
-    await tap(tester, find.text(t('Next: Learn the rule')));
-    await tap(tester, find.text(t('Next: Say it yourself')));
+    await tap(tester, find.text(t('Next: {x}', {'x': stepName('learn')})));
+    await tap(tester, find.text(t('Next: {x}', {'x': stepName('say')})));
     // Say, with the Rule sheet open and closed
-    await tap(tester, find.text(t('Rule')));
+    await tap(tester, find.byTooltip(t('Rule')));
     expect(find.text(t('Remember')), findsWidgets);
-    await tap(tester, find.byTooltip(t('Close')));
+    await tap(tester, find.byTooltip(t('Close')).last); // the sheet's, over the lesson header's
     while (find.text(t('Sounds the same')).evaluate().isNotEmpty) {
       await tap(tester, play);
       await tap(tester, find.text(t('Sounds the same')));
     }
     final steps = local.getSteps(id)!;
     expect(steps['find'], true);
-    await tap(tester, find.text(t('Next: Find it in an ayah')));
+    await tap(tester, find.text(t('Next: {x}', {'x': stepName('find')})));
     await tap(tester, find.byType(WordToken));
     await tap(tester, find.text(t('Check ({n} picked)', {'n': 1})));
-    await tap(tester, find.text(t('Next: Check what you know')));
+    await tap(tester, find.text(t('Next: {x}', {'x': stepName('check')})));
     final option = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('option-'));
     for (var i = 0; i < 4 && find.text(t('Finish lesson')).evaluate().isEmpty; i++) {
       await tap(tester, option);
-      final next = find.text(t('Next question')).evaluate().isNotEmpty ? find.text(t('Next question')) : find.text(t('Next: Recite the passage'));
+      final next = find.text(t('Next question')).evaluate().isNotEmpty ? find.text(t('Next question')) : find.text(t('Next: {x}', {'x': stepName('recite')}));
       await tap(tester, next);
     }
     expect(store.data.attempts.where((a) => a.source == 'learn' && a.refId.isNotEmpty), isNotEmpty);
     expect(local.getSteps(id)!['check'], isNotNull);
     // Recite: listen to the passage, then finish
-    await tap(tester, find.text(t('Listen')));
+    await tap(tester, find.text(t('Listen to the reciter')));
     await tap(tester, find.text(t('Finish lesson')));
     expect(store.data.introductions.map((i) => i.lessonId), contains(id));
     expect(find.text(t('Checks: {n} of {m}', {'n': (local.getSteps(id)!['check'] as List).where((x) => x == true).length, 'm': (local.getSteps(id)!['check'] as List).length})), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
+

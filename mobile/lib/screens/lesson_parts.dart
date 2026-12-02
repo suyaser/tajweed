@@ -17,27 +17,19 @@ import '../ui/theme.dart';
 import 'path.dart';
 import 'study.dart';
 
-/// The step's one instruction line, with the step's icon (LessonShell Instruction).
+/// The step's one instruction line (refresh: plain `body-lg`, no box or icon disc); in the English UI the lesson's
+/// English name ([gloss]) under it.
 class Instruction extends StatelessWidget {
-  const Instruction({super.key, required this.icon, required this.text});
-  final IconData icon;
+  const Instruction({super.key, required this.text, this.gloss});
   final String text;
+  final String? gloss;
   @override
   Widget build(BuildContext context) {
-    final c = context.c;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
-      decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.card)),
-      child: Row(spacing: Space.sm, children: [
-        Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(color: c.secondaryContainer, shape: BoxShape.circle),
-          child: Icon(icon, size: 18, color: c.onSecondaryContainer),
-        ),
-        Expanded(child: Semantics(header: true, child: Tx(text, style: context.type.bodyLg.weight(500).copyWith(color: c.onSurface)))),
-      ]),
-    );
+    final c = context.c, ty = context.type;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xxs, children: [
+      Semantics(header: true, child: Tx(text, style: ty.bodyLg.weight(500).copyWith(color: c.onSurface))),
+      if (!isAr && gloss != null) Text(gloss!, style: ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
+    ]);
   }
 }
 
@@ -128,7 +120,7 @@ class _QuestionViewState extends State<QuestionView> {
               ex: ex,
               verse: v,
               size: VerseSize.focus,
-              actions: [PlayButton(audio: widget.audio, label: t('the ayah'), onTap: v == null ? null : () => widget.audio.ayah(v))],
+              actions: [PlayClip(audio: widget.audio, label: t('the ayah'), onTap: v == null ? null : () => widget.audio.ayah(v))],
             ),
         ]),
         if (ex != null) Text(t('Read it aloud, then choose.'), textAlign: TextAlign.center, style: ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
@@ -169,13 +161,12 @@ class _QuestionViewState extends State<QuestionView> {
     if (q.kind == 'length') {
       final (min, max) = _beatsOf(o);
       content = Column(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
-        CountBeats(min: min, max: max, size: 24),
-        Text(countsText(pick(o.labelEn, o.labelAr)), style: ty.label.copyWith(color: fg)),
+        CountBeats(min: min, max: max, label: countsText(pick(o.labelEn, o.labelAr))),
       ]);
     } else if (q.kind == 'fact') {
       content = _isLetters.hasMatch(o.labelAr.trim())
           ? Wrap(alignment: WrapAlignment.center, textDirection: TextDirection.rtl, spacing: 6, children: [
-              for (final l in o.labelAr.trim().split(RegExp(r'\s'))) LetterTile(letter: l, bare: true),
+              for (final l in o.labelAr.trim().split(RegExp(r'\s'))) Text(l, textDirection: TextDirection.rtl, style: context.type.naskh(28).copyWith(height: 1.3, color: fg)),
             ])
           : Tx(o.labelAr, textAlign: TextAlign.center, style: ty.bodyLg.copyWith(color: fg));
     } else {
@@ -250,7 +241,7 @@ class _QuestionViewState extends State<QuestionView> {
           if (ex != null) ExampleVerse(ex: ex, verse: v, spanOnly: true),
           Wrap(spacing: Space.sm, runSpacing: Space.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
             if (ex != null)
-              PlayButton(audio: widget.audio, label: t('the example'), text: t('Hear it'), onTap: v == null ? null : () => widget.audio.example(v, ex)),
+              PlayClip(audio: widget.audio, label: t('the example'), text: t('Hear it'), onTap: v == null ? null : () => widget.audio.example(v, ex)),
             AppButton(
               label: t('Open card'),
               iconEnd: Icons.chevron_right,
@@ -392,43 +383,49 @@ class _TeachViewState extends State<TeachView> {
     if (teach == null) return glossary ?? const SizedBox.shrink();
     final x = teach.text, c = context.c, ty = context.type;
     final main = [for (final term in teach.terms) if (!term.aside) term];
-    var n = 0;
     final p = ty.bodyMd.copyWith(color: c.onSurface, height: 1.65);
+    final lesson = widget.lesson, counts = lesson.counts;
+    final hasLetters = lesson.letters != null && letterCount(lesson.letters!) > 0;
+    // refresh (item 5): show before telling. Plain words with the rule's letters and its count; what happens with Why
+    // as a callout; mistakes as wrong / right lines; then the rest of the teaching text, each part its card.
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.md, children: [
-      SectionCard(n: ++n, en: t('In plain words'), ar: '\u0628\u0643\u0644\u0645\u0627\u062a \u0628\u0633\u064a\u0637\u0629', child: Tx(x.plain, style: ty.bodyLg.copyWith(color: c.onSurface, height: 1.65))),
-      if (main.isNotEmpty)
-        SectionCard(n: ++n, en: t('New words'), ar: '\u0643\u0644\u0645\u0627\u062a \u062c\u062f\u064a\u062f\u0629', child: Column(spacing: Space.sm, children: [for (final term in main) _TermRow(term: term)])),
-      SectionCard(n: ++n, en: t('Where it fits'), ar: '\u0623\u064a\u0646 \u064a\u0642\u0639', child: Tx(x.fits, style: p)),
       SectionCard(
-        n: ++n,
+        en: t('In plain words'),
+        ar: '\u0628\u0643\u0644\u0645\u0627\u062a \u0628\u0633\u064a\u0637\u0629',
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.md, children: [
+          Tx(x.plain, style: ty.bodyLg.copyWith(color: c.onSurface, height: 1.65)),
+          if (hasLetters) Letters(letters: lesson.letters!),
+          if (counts != null) Align(alignment: AlignmentDirectional.centerStart, child: CountBeats(min: counts.min, max: counts.max)),
+        ]),
+      ),
+      SectionCard(
         en: t('What happens'),
         ar: '\u0645\u0627\u0630\u0627 \u064a\u062d\u062f\u062b',
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.sm, children: [
           for (final (i, s) in x.how.indexed)
             Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.sm, children: [
-              Container(
-                width: 24,
-                height: 24,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: c.surfaceContainer, shape: BoxShape.circle),
-                child: Text(digits(i + 1), style: ty.label.weight(600).copyWith(color: c.primary, height: 1)),
-              ),
+              Text(digits(i + 1), style: ty.bodyMd.weight(600).copyWith(color: c.primary, height: 1.65)),
               Expanded(child: Tx(s, style: p)),
             ]),
-          Container(
-            margin: const EdgeInsets.only(top: Space.sm),
-            padding: const EdgeInsets.all(Space.md),
-            decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
-            child: Text.rich(TextSpan(children: [
-              TextSpan(text: t('Why: '), style: p.weight(600)),
-              TextSpan(text: bidi(x.why), style: p),
-            ])),
-          ),
+          Callout(icon: Icons.lightbulb_outline, title: t('Why: ').replaceAll(RegExp(r'[:\s]+$'), ''), child: Tx(x.why)),
         ]),
       ),
+      if (x.mistakes.isNotEmpty)
+        SectionCard(
+          en: t('Common mistakes'),
+          ar: '\u0623\u062e\u0637\u0627\u0621 \u0634\u0627\u0626\u0639\u0629',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (i, m) in x.mistakes.indexed) ...[
+              if (i > 0) Divider(height: Space.lg, color: c.outlineVariant),
+              _Mistake(wrong: m.wrong, right: m.right),
+            ],
+          ]),
+        ),
+      if (main.isNotEmpty)
+        SectionCard(en: t('New words'), ar: '\u0643\u0644\u0645\u0627\u062a \u062c\u062f\u064a\u062f\u0629', child: Column(spacing: Space.sm, children: [for (final term in main) _TermRow(term: term)])),
+      SectionCard(en: t('Where it fits'), ar: '\u0623\u064a\u0646 \u064a\u0642\u0639', child: Tx(x.fits, style: p)),
       if (x.spot != null && x.spot!.isNotEmpty)
         SectionCard(
-          n: ++n,
           en: t('Spot it in the mu\u1e63\u1e25af'),
           ar: '\u0643\u064a\u0641 \u062a\u0639\u0631\u0641\u0647 \u0641\u064a \u0627\u0644\u0645\u0635\u062d\u0641',
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.sm, children: [
@@ -437,31 +434,26 @@ class _TeachViewState extends State<TeachView> {
               ExampleCard(ex: widget.anchor!, eyebrow: '', flat: true, audio: widget.audio, played: _played, onPlayed: () => setState(() => _played = true)),
           ]),
         ),
-      if (x.mistakes.isNotEmpty)
-        SectionCard(
-          n: ++n,
-          en: t('Common mistakes'),
-          ar: '\u0623\u062e\u0637\u0627\u0621 \u0634\u0627\u0626\u0639\u0629',
-          child: Column(spacing: Space.sm, children: [
-            for (final m in x.mistakes)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(Space.md),
-                decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
-                    Padding(padding: const EdgeInsets.only(top: Space.xs), child: Icon(Icons.close, size: 18, color: c.error)),
-                    Expanded(child: Tx(m.wrong, style: ty.bodyMd.copyWith(color: c.onSurfaceVariant))),
-                  ]),
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
-                    Padding(padding: const EdgeInsets.only(top: Space.xs), child: Icon(Icons.check, size: 18, color: c.success)),
-                    Expanded(child: Tx(m.right, style: ty.bodyMd.copyWith(color: c.onSurface))),
-                  ]),
-                ]),
-              ),
-          ]),
-        ),
       ?glossary,
+    ]);
+  }
+}
+
+/// One common mistake: ✕ what goes wrong, ✓ the fix.
+class _Mistake extends StatelessWidget {
+  const _Mistake({required this.wrong, required this.right});
+  final String wrong, right;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, ty = context.type;
+    Widget line(IconData icon, Color color, String text, TextStyle style) => Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
+      Padding(padding: const EdgeInsets.only(top: Space.xs), child: Icon(icon, size: 18, color: color)),
+      Expanded(child: Tx(text, style: style)),
+    ]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.xs, children: [
+      line(Icons.close, c.error, wrong, ty.bodyMd.copyWith(color: c.onSurface)),
+      line(Icons.check, c.success, right, ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
     ]);
   }
 }
@@ -641,7 +633,7 @@ class _RuleBodyState extends State<RuleBody> {
                   padding: const EdgeInsets.symmetric(horizontal: Space.sm),
                   decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
                   child: Row(spacing: Space.sm, children: [
-                    PlayButton(audio: widget.audio, label: verseRef(ex.verseKey), onTap: vs == null ? null : () => widget.audio.example(vs.first, ex)),
+                    PlayClip(audio: widget.audio, label: verseRef(ex.verseKey), onTap: vs == null ? null : () => widget.audio.example(vs.first, ex)),
                     Expanded(child: ExampleVerse(ex: ex, verse: vs?.first, spanOnly: true, reference: true)),
                   ]),
                 ),
@@ -740,7 +732,7 @@ class _CorrectionStepState extends State<CorrectionStep> {
         RowCard(n: 1, title: t('Listen'), children: [
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: PlayButton(audio: widget.audio, label: verseRef(corr.verseKey), text: t('Listen'), onTap: vs == null ? null : () => widget.audio.ayah(vs.first)),
+            child: PlayClip(audio: widget.audio, label: verseRef(corr.verseKey), text: t('Listen'), onTap: vs == null ? null : () => widget.audio.ayah(vs.first)),
           ),
         ]),
         recorderCards(

@@ -15,6 +15,7 @@ import '../i18n/i18n.dart';
 import '../ui/kit.dart';
 import '../ui/theme.dart';
 import 'path.dart';
+import 'learn.dart' show exampleSets;
 import 'study.dart';
 
 class Today extends StatefulWidget {
@@ -47,8 +48,6 @@ class _TodayState extends State<Today> {
     // review
     final due = q.sabqi.length + q.manzil.length;
     final dueManzil = q.manzil.length + q.overflowCount;
-    final jali = q.manzil.where((i) => i.kind == 'correction' && i.severity == 'jali').length;
-    final reviewedToday = {for (final a in data.attempts) if (a.on == day && a.countsForSchedule && a.source != 'teacher') a.refId}.length;
 
     // practice: the closing passages of the last 3 lessons done (newest first)
     final intros = [...data.introductions]..sort((a, b) => b.at.compareTo(a.at));
@@ -83,32 +82,45 @@ class _TodayState extends State<Today> {
 
     final List<Widget> course;
     if (q.sabaq != null && nextLesson != null) {
+      final unit = content.unitOf(nextLesson.id);
+      final n = content.courseOrder.indexOf(nextLesson.id) + 1;
+      final anchor = nextLesson.examples.isEmpty ? null : exampleSets(nextLesson.examples).learn;
+      final eyebrow = [if (n > 0) t('Lesson {n} of {m}', {'n': n, 'm': content.courseOrder.length}), if (unit != null) t('Unit {n}', {'n': unit.n})];
       course = [
-        Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
+        // the lesson's number and unit, its name, its example in the Quran text (refresh item 9), then the one button
+        Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+          for (final (i, x) in eyebrow.indexed) ...[
+            if (i > 0) const Sep(),
+            Text(isAr ? x : x.toUpperCase(), style: ty.label.weight(isAr ? 700 : 600).copyWith(color: c.secondary, letterSpacing: isAr ? 0 : 0.6)),
+          ],
+        ]),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xxs, children: [
           Text(nextLesson.nameAr, textDirection: TextDirection.rtl, style: ty.arabicHeadline.copyWith(color: c.primary)),
           if (!isAr) Text(nextLesson.nameEn, style: ty.bodyLg.weight(600).copyWith(color: c.onSurface)),
-          Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(started ? t('Step {n} of {m}', {'n': stepIds.indexOf(steps['current'] as String) + 1, 'm': stepIds.length}) : t('{n} steps', {'n': stepIds.length}), style: body),
-            const Sep(),
-            Icon(Icons.schedule, size: 16, color: c.onSurfaceVariant),
-            const SizedBox(width: Space.xs),
-            Text(t('About {n} min', {'n': lessonMinutes}), style: body),
-          ]),
         ]),
+        if (anchor != null)
+          VersesOf(
+            from: anchor.verseKey,
+            // the verse and its reference share the Quran's direction (in English too)
+            builder: (context, vs, _) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: ExampleVerse(ex: anchor, verse: vs?.firstOrNull, spanOnly: true, reference: true),
+            ),
+          ),
+        Text(started ? t('Step {n} of {m}', {'n': stepIds.indexOf(steps['current'] as String) + 1, 'm': stepIds.length}) : t('{n} steps', {'n': stepIds.length}), style: body),
         fwd(started ? t('Continue lesson') : t('Start lesson'), href('learn', nextLesson.id)),
       ];
     } else if (q.sabaqReason == 'finale' && finaleUnit != null) {
       final label = finaleUnit.finale?.label ?? finaleUnit.nameAr;
       course = [
-        inset([
-          Row(spacing: 6, children: [
-            Icon(Icons.star, size: 16, color: c.gold),
-            Text(t('Unit {n} finale', {'n': finaleUnit.n}), style: ty.label.weight(600).copyWith(color: c.secondary)),
-          ]),
-          Text(label, textDirection: TextDirection.rtl, style: ty.arabicHeadline.copyWith(color: c.primary)),
-          Tx(t('Every lesson of {u} is done. Recite {x} from start to end to open the next unit.', {'u': finaleUnit.nameAr, 'x': label}),
-              style: ty.bodyMd.copyWith(color: c.onSurface)),
+        // the finale has no inset (refresh item 4)
+        Row(spacing: Space.xsPlus, children: [
+          Icon(Icons.star, size: 16, color: c.gold),
+          Text(t('Unit {n} finale', {'n': finaleUnit.n}), style: ty.label.weight(600).copyWith(color: c.secondary)),
         ]),
+        Text(label, textDirection: TextDirection.rtl, style: ty.arabicHeadline.copyWith(color: c.primary)),
+        Tx(t('Every lesson of {u} is done. Recite {x} from start to end to open the next unit.', {'u': finaleUnit.nameAr, 'x': label}),
+            style: ty.bodyMd.copyWith(color: c.onSurface)),
         fwd(t('Recite the finale'), '${href('unit', finaleUnit.id)}?finale=1'),
       ];
     } else if (q.sabaqReason == 'pace') {
@@ -148,18 +160,32 @@ class _TodayState extends State<Today> {
       ];
     }
 
+    final reviewHint = due > 0
+        ? t('{n} due', {'n': due})
+        : data.items.isNotEmpty
+        ? t('Nothing due today.')
+        : t('Nothing to review yet. Your first lesson starts it.');
     return PageBody(items: [
-      PageHeader(en: 'Today', ar: '\u0627\u0644\u064a\u0648\u0645', detail: [d.gregorian, d.hijri, d.late], secondaryDetail: const {1}),
-      Container(
-        padding: const EdgeInsets.all(Space.md),
-        decoration: BoxDecoration(
-          color: c.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: c.outlineVariant),
-          boxShadow: c.shadowCard,
+      PageHeader(start: true, en: 'Today', ar: '\u0627\u0644\u064a\u0648\u0645', detail: [d.gregorian, d.hijri, d.late], secondaryDetail: const {1}),
+      // the course card leads, with the screen's one filled button
+      Panel(children: [Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.sm, children: course)]),
+      // review and practice are rows, not more buttons (refresh item 1)
+      Group(en: t('Also today'), children: [
+        ListRow(
+          icon: Icons.history_edu_outlined,
+          label: t('Review'),
+          hint: reviewHint,
+          onTap: due > 0 ? () => go(context, 'review?go=1') : null,
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.lg, children: course),
-      ),
+        // one row per recent passage (up to 3): its reference, its lesson's rule, opening the passage
+        for (final p in practice)
+          ListRow(
+            icon: Icons.record_voice_over_outlined,
+            label: rangeRef(p.from, p.to),
+            hint: content.getLesson(p.id)?.nameAr,
+            onTap: () => go(context, href('listen', p.from == p.to ? p.from : '${p.from}-${p.to}')),
+          ),
+      ]),
       if (catchUp.isNotEmpty)
         Panel(title: t('New in this version'), icon: Icons.new_releases_outlined, children: [
           Text(
@@ -175,51 +201,6 @@ class _TodayState extends State<Today> {
               onPressed: () => go(context, href('learn', catchUp.first)),
             ),
           ),
-        ]),
-      // review
-      Panel(children: [
-        Row(spacing: Space.md, children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(color: c.surfaceContainer, shape: BoxShape.circle),
-            child: Icon(Icons.history_edu_outlined, color: c.primary),
-          ),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
-              Wrap(spacing: Space.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text(t('Review'), style: ty.bodyLg.weight(600).copyWith(color: c.onSurface)),
-                if (!isAr) Text('\u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629', style: ty.arabicLabel.copyWith(color: c.onSurfaceVariant)),
-              ]),
-              if (due > 0) ...[
-                Text(t('{n} due', {'n': due}), style: body),
-                if (jali > 0) Text(tn('{n} correction due', '{n} corrections due', jali), style: ty.bodyMd.copyWith(color: c.onSurface)),
-              ] else
-                Text(data.items.isNotEmpty ? t('Nothing due today.') : t('Nothing to review yet. Your first lesson starts it.'), style: body),
-            ]),
-          ),
-        ]),
-        if (due > 0)
-          AppButton(
-            label: reviewedToday > 0 ? t('Continue review') : t('Review'),
-            variant: ButtonVariant.secondary,
-            block: true,
-            onPressed: () => go(context, 'review?go=1'),
-          ),
-      ]),
-      if (practice.isNotEmpty)
-        Panel(title: isAr ? '\u0627\u0644\u062a\u0644\u0627\u0648\u0629' : 'Practice', ar: '\u0627\u0644\u062a\u0644\u0627\u0648\u0629', icon: Icons.record_voice_over_outlined, children: [
-          Text(t('Recite your recent passages again: listen, recite, record, compare.'), style: body),
-          Column(children: [
-            for (final p in practice)
-              LinkRow(
-                onTap: () => go(context, href('listen', p.from == p.to ? p.from : '${p.from}-${p.to}')),
-                child: Wrap(spacing: Space.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Text(rangeRef(p.from, p.to), textDirection: TextDirection.rtl, style: context.type.naskh(18).copyWith(height: 1.6, color: c.onSurface).weight(600)),
-                  Text(content.getLesson(p.id)?.nameAr ?? '', textDirection: TextDirection.rtl, style: ty.arabicLabel.weight(400).copyWith(color: c.onSurfaceVariant)),
-                ]),
-              ),
-          ]),
         ]),
       if (nudge == 'routine')
         Panel(title: t('Set up your routine'), icon: Icons.tune, children: [
@@ -241,7 +222,7 @@ class _TodayState extends State<Today> {
           action: AppButton(label: t('Back up now'), variant: ButtonVariant.tertiary, onPressed: () => go(context, 'settings')),
           onDismiss: () => setState(() => local.dismiss('backup', day)),
         ),
-      Panel(title: t('This week'), icon: Icons.calendar_month_outlined, children: [
+      SectionCard(en: t('This week'), ar: isAr ? t('This week') : null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.sm, children: [
         WeekDots(days: w.marks, today: w.todayIndex),
         Text(
           w.count == 0 && data.settings.onboardedOn == day
@@ -249,7 +230,7 @@ class _TodayState extends State<Today> {
               : '${tn('{n} day studied this week', '{n} days studied this week', w.count)}$sep${t('This month: {n}', {'n': w.month})}',
           style: body,
         ),
-      ]),
+      ])),
       if (q.welcomeBack case final wb?)
         Note(
           icon: Icons.waving_hand_outlined,
