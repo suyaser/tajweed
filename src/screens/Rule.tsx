@@ -10,7 +10,7 @@ import { usePlayer } from '../audio/usePlayer'
 import { COLOURS, Line, T, VerseBlock, arDigits } from '../components'
 import { Button } from '@/components/ui/button'
 import { fmtDay, lessonStatus, useOnline } from './library/shared'
-import { refLabel } from './library/range'
+import { rangeParam, refLabel } from './library/range'
 import { ColourDot, LevelChip, Letters } from './library/ui'
 import { digits, isAr, t } from '../i18n'
 import { cn } from '@/lib/utils'
@@ -88,10 +88,15 @@ export default function Rule({ params }: ScreenProps) {
           {e.note && <p className="text-body-md text-on-surface"><T>{e.note}</T></p>}
           <p className="text-label text-on-surface-variant"><bdi lang="ar">{refLabel(e.verseKey)}</bdi></p>
         </div>
-        <Button variant="secondary" size="icon" onClick={() => play(e)} disabled={!v || !online} className="self-start sm:self-center"
-          aria-label={online ? `${playingThis ? t('Stop') : t('Play')} ${refLabel(e.verseKey)}` : t('Play: needs a connection')}>
-          <Icon name={playingThis ? 'stop' : 'play_arrow'} size={20} fill />
-        </Button>
+        <div className="flex shrink-0 items-center gap-space-xs">
+          <Button variant="secondary" size="icon" onClick={() => play(e)} disabled={!v || !online}
+            aria-label={online ? `${playingThis ? t('Stop') : t('Play')} ${refLabel(e.verseKey)}` : t('Play: needs a connection')}>
+            <Icon name={playingThis ? 'stop' : 'play_arrow'} size={20} fill />
+          </Button>
+          <Button asChild variant="tertiary" size="sm"><a href={href('listen', rangeParam({ from: e.verseKey, to: e.verseKey }))} aria-label={t('Open {ref} in the player', { ref: refLabel(e.verseKey) })}>
+            {t('Player')}<Icon name="arrow_forward" rtlFlip size={18} />
+          </a></Button>
+        </div>
       </li>
     )
   }
