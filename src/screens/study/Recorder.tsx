@@ -10,6 +10,7 @@ import { Callout, Panel, RecordButton } from '@/components/kit'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 import { digits, t } from '../../i18n'
 import { useVerses } from '../path/ui'
 import { listenHref } from '../path/helpers'
@@ -150,9 +151,15 @@ export function PassageRecite({ from, to, audio, doneLabel, onDone, onReady }: {
         </div>
         <div className="flex flex-col items-center gap-space-xs">
           {audio.offline ? <p className="text-body-md text-on-surface-variant">{t('Audio needs a connection. Read it aloud instead.')}</p> : (
-            <Button variant="secondary" className="w-full" aria-pressed={audio.busy} onClick={listen} disabled={!verses}>
-              <Icon name={audio.busy ? 'pause' : 'play_arrow'} fill size={20} />{audio.busy ? t('Stop') : t('Listen to the reciter')}
-            </Button>
+            <div className="flex w-full items-center gap-space-sm">
+              <Button variant="secondary" className="min-w-0 flex-1" aria-pressed={audio.busy} onClick={listen} disabled={!verses}>
+                <Icon name={audio.busy ? 'pause' : 'play_arrow'} fill size={20} />{audio.busy ? t('Stop') : t('Listen to the reciter')}
+              </Button>
+              <Button variant="secondary" size="sm" aria-pressed={audio.slow} onClick={() => audio.setSlow(!audio.slow)}
+                className={cn(audio.slow && 'border-primary bg-primary-container text-on-primary-container')}><Icon name="speed" size={20} />{t('Slower')}</Button>
+              <Button variant="secondary" size="sm" aria-pressed={audio.loop} aria-label={t('Loop')} onClick={() => audio.setLoop(!audio.loop)}
+                className={cn('px-space-sm-plus', audio.loop && 'border-primary bg-primary-container text-on-primary-container')}><Icon name="repeat" size={20} /></Button>
+            </div>
           )}
           <Button variant="tertiary" asChild><a href={listenHref(from, to)}>{t('Open in the player')}</a></Button>
         </div>
