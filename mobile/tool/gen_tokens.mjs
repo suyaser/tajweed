@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // src/styles/app.css (@theme = light, the `@variant dark` block = dark) + tokens.css (--t-* muṣḥaf palette)
 // → mobile/lib/ui/tokens.g.dart. One source for the colours (docs/19 §2.6); tokens.test.ts stays the contrast check.
-// `--check`: exit 1 if the Dart file is out of date (tool/check.sh).
+// Also → design/tokens.json: the same tokens as Figma variables (collections, light/dark modes, px), the file
+// /sync-tokens diffs against the Figma file's variables.
+// `--check`: exit 1 if the Dart file or tokens.json is out of date (tool/check.sh).
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
@@ -102,12 +104,24 @@ const formatted = () => {
   execFileSync('dart', ['format', '-l', '120', f], { stdio: 'ignore' })
   return readFileSync(f, 'utf8')
 }
+// Figma variables: px = rem × 16 (Figma owns px; the web writes rem for spacing)
+const jsonOut = root + 'design/tokens.json'
+const hexA = (v) => { const m = dartColor(v)?.match(/0x(..)(......)/); return m && '#' + m[2] + (m[1] === 'ff' ? '' : m[1]) }
+const modes = (l, d) => Object.fromEntries(Object.keys(l).filter((k) => hexA(l[k])).map((k) => [k, { light: hexA(l[k]), dark: hexA(d[k]) }]))
+const json = JSON.stringify({
+  color: modes(decls(lightBlock, 'color'), decls(darkBlock, 'color')),
+  mushaf: modes(tLight, tDark),
+  spacing: Object.fromEntries(Object.entries(spacing).map(([k, v]) => [k, px(v)])),
+  radius: Object.fromEntries(Object.entries(radius).map(([k, v]) => [k, px(v)])),
+}, null, 1) + '\n'
+
 const next = formatted()
 if (process.argv.includes('--check')) {
-  let cur = ''
-  try { cur = readFileSync(out, 'utf8') } catch { /* missing */ }
-  if (cur !== next) { console.error('tokens.g.dart is out of date: run node mobile/tool/gen_tokens.mjs'); process.exit(1) }
+  let cur = '', curJson = ''
+  try { cur = readFileSync(out, 'utf8'); curJson = readFileSync(jsonOut, 'utf8') } catch { /* missing */ }
+  if (cur !== next || curJson !== json) { console.error('tokens.g.dart or design/tokens.json is out of date: run node mobile/tool/gen_tokens.mjs'); process.exit(1) }
 } else {
   writeFileSync(out, next)
+  writeFileSync(jsonOut, json)
   console.log(`wrote ${out}: ${colorNames.length} roles, ${tNames.length} muṣḥaf colours, ${shadowNames.length} shadows`)
 }

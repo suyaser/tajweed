@@ -9,3 +9,6 @@ supabase/.branches
 
 # Stitch captures for porting a screen (CLAUDE.md)
 /build/
+
+# Playwright MCP page snapshots
+.playwright-mcp/

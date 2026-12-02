@@ -1,9 +1,9 @@
 # Tajweed Path design system
 
-The one design reference for the web app (`src/`) and the mobile app (`mobile/`), kept in step with the Stitch
-project **"Tajweed Path Learning App"** (`9221109099842782442`, design system "Sand & Ink") and with the sister app
-Muqim (`~/athan`, `lib/theme.dart`, its own `docs/DESIGN.md`). Stitch is the hard reference: a design change is made in
-Stitch first, then here and in code (see `CLAUDE.md`).
+The spec in words for the web app (`src/`) and the mobile app (`mobile/`), kept in step with the Figma file
+**"Tajweed Path"** (https://www.figma.com/design/17dlF0hm9IdJf50XBMNRJv), the source of truth, and with the sister app
+Muqim (`~/athan`, `lib/theme.dart`, its own `docs/DESIGN.md`). A design change is made in Figma first, then here and in
+code (see `CLAUDE.md`). The older Stitch project ("Sand & Ink") is reference only.
 
 Feel: calm, devotional, Arabic first. Paper and ink, a teal that leads, gold that ornaments. No streaks, confetti,
 sound effects or pressure.
@@ -168,6 +168,14 @@ Western in English (`digits()`), Quran references always Arabic-Indic.
 Content widths (web): 480 (tab bar), 560 (onboarding, recovery), 640 (lesson, review), 680–760 (reading pages), 1120
 (desktop grid). Cards stack with `space-md`; sections with `space-lg`.
 
+**Units.** Figma owns px. The web writes spacing in rem at 1rem = 16px and radii, targets and borders in px; Flutter
+uses logical px as is. `design/tokens.json` holds the px values Figma's variables carry.
+
+**Breakpoints.** Frames are drawn at 375 (phone), 768 (tablet) and 1440 (desktop, web only). Between them the layout is
+fluid: content keeps its max width and centres, the page gutter steps to `gutter-md` at 768 (Tailwind `md`), and from
+1024 (`lg`) the tab bar becomes the side rail and wide pages split into columns. The 768 frame is the last
+tab-bar layout; 1440 shows the rail.
+
 ## Radius
 
 | Token | Value | Use |
@@ -234,11 +242,11 @@ Short and quiet; nothing loops for attention. `prefers-reduced-motion` turns eve
 ## Haptics
 
 None. A gentle haptic on a correct answer was proposed (docs/11 C1) and set aside: it conflicts with the
-no-feedback-effects rule (docs/03 §1). Add one only through Stitch and this file.
+no-feedback-effects rule (docs/03 §1). Add one only through Figma and this file.
 
 ## States
 
-Every screen is designed in each state it can reach, each as its own Stitch screen.
+Every screen is designed in each state it can reach, each as its own Figma frame.
 
 | State | What the learner sees |
 |---|---|

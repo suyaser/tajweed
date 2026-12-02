@@ -1,0 +1,29 @@
+name: Design parity
+on: pull_request
+jobs:
+  design:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # tokens: app.css = the palette, contrast passes, tokens.json is committed current. Figma's own variables can't
+      # be read in CI (Variables REST API is Enterprise-only): /sync-tokens checks that side.
+      - run: node scripts/palette.mjs --check
+      - run: git diff --exit-code design/tokens.json
+      - run: scripts/lint-raw.sh origin/${{ github.base_ref }}
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Parity (web frames)
+        env:
+          FIGMA_ACCESS_TOKEN: ${{ secrets.FIGMA_ACCESS_TOKEN }}
+          PARITY_PLATFORM: web
+        run: |
+          npx vite --port 5173 --strictPort &
+          for i in $(seq 60); do curl -sf http://localhost:5173/ >/dev/null && break; sleep 1; done
+          node scripts/parity.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: parity-diffs, path: build/parity, if-no-files-found: ignore }
