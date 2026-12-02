@@ -154,21 +154,27 @@ class RecorderViewState extends State<RecorderView> {
       ),
       if (alert != null) Text(alert, style: ty.bodyMd.copyWith(color: c.error), textAlign: TextAlign.center),
     ]);
-    // after a take: the reciter, record again, both (all secondary: the screen's one teal control is elsewhere)
+    // after a take: Reciter, Me, Both, then Record again (all secondary: the screen's one teal control is elsewhere)
     final compare = path == null || rec
         ? null
-        : Semantics(
-            label: t('Compare'),
-            child: Row(spacing: Space.sm, children: [
-              if (widget.reciter != null)
-                Expanded(child: _btn(Icons.play_circle_outline, t('Reciter'), () {
+        : Column(crossAxisAlignment: CrossAxisAlignment.center, spacing: Space.sm, children: [
+            Semantics(
+              label: t('Compare'),
+              child: Row(spacing: Space.sm, children: [
+                if (widget.reciter != null)
+                  Expanded(child: _btn(Icons.play_circle_outline, t('Reciter'), () {
+                    _stopAll();
+                    widget.reciter!();
+                  })),
+                Expanded(child: _btn(Icons.play_circle_outline, t('Me'), () {
                   _stopAll();
-                  widget.reciter!();
+                  playMe(widget.player, path);
                 })),
-              Expanded(child: _btn(Icons.mic_none, t('Record again'), record)),
-              if (widget.reciter != null) Expanded(child: _btn(Icons.compare_arrows, t('Both'), both)),
-            ]),
-          );
+                if (widget.reciter != null) Expanded(child: _btn(Icons.compare_arrows, t('Both'), both)),
+              ]),
+            ),
+            AppButton(label: t('Record again'), icon: Icons.mic_none, variant: ButtonVariant.secondary, size: ButtonSize.sm, onPressed: record),
+          ]);
     final private = Row(spacing: 6, children: [
       Icon(Icons.lock_outline, size: 14, color: c.onSurfaceVariant),
       Expanded(child: Text(t('Recordings stay on this device.'), style: ty.caption.copyWith(color: c.onSurfaceVariant))),

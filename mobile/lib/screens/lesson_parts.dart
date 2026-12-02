@@ -387,7 +387,7 @@ class _TeachViewState extends State<TeachView> {
     final lesson = widget.lesson, counts = lesson.counts;
     final hasLetters = lesson.letters != null && letterCount(lesson.letters!) > 0;
     // refresh (item 5): show before telling. Plain words with the rule's letters and its count; what happens with Why
-    // as a callout; mistakes with the Arabic example on its own line; then the rest of the teaching text.
+    // as a callout; mistakes as wrong / right lines; then the rest of the teaching text, each part its card.
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.md, children: [
       SectionCard(
         en: t('In plain words'),
@@ -439,18 +439,7 @@ class _TeachViewState extends State<TeachView> {
   }
 }
 
-/// "Prose: «كُونْتُمْ»، «أَانْتُمْ»" → (prose, the vowelled Arabic run); no such tail → (text, null).
-(String, String?) splitMistake(String s) {
-  final i = s.lastIndexOf(':');
-  if (i < 0) return (s, null);
-  final tail = s.substring(i + 1).replaceAll(RegExp('[\u00ab\u00bb]'), '').trim();
-  // an example is vowelled Quran text: every word carries a haraka (Arabic prose after a colon does not)
-  final words = tail.split(RegExp(r'[\s,\u060c]+')).where((w) => w.isNotEmpty);
-  final quran = words.isNotEmpty && words.every((w) => RegExp(r'^[\u0600-\u06ff]+$').hasMatch(w) && RegExp('[\u064b-\u0652]').hasMatch(w));
-  return quran ? (s.substring(0, i).trim(), tail) : (s, null);
-}
-
-/// One common mistake: ✕ what goes wrong, its Arabic example on its own line when the text ends in one, ✓ the fix.
+/// One common mistake: ✕ what goes wrong, ✓ the fix.
 class _Mistake extends StatelessWidget {
   const _Mistake({required this.wrong, required this.right});
   final String wrong, right;
@@ -458,15 +447,12 @@ class _Mistake extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c, ty = context.type;
-    final (prose, example) = splitMistake(wrong);
     Widget line(IconData icon, Color color, String text, TextStyle style) => Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
       Padding(padding: const EdgeInsets.only(top: Space.xs), child: Icon(icon, size: 18, color: color)),
       Expanded(child: Tx(text, style: style)),
     ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.xs, children: [
-      line(Icons.close, c.error, prose, ty.bodyMd.copyWith(color: c.onSurface)),
-      if (example != null)
-        Text(example, textDirection: TextDirection.rtl, textAlign: isAr ? TextAlign.start : TextAlign.end, style: quranStyle(context, VerseSize.inline.px)),
+      line(Icons.close, c.error, wrong, ty.bodyMd.copyWith(color: c.onSurface)),
       line(Icons.check, c.success, right, ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
     ]);
   }

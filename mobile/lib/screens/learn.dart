@@ -279,7 +279,7 @@ class _LessonFlowState extends State<LessonFlow> {
       head: head,
     );
     final notice = course.notice;
-    return _shell(context, rule: true, child: switch (s) {
+    return _shell(context, rule: s != 'check', child: switch (s) {
       'hear' => _Hear(key: const ValueKey('hear'), p: p, exs: sets.hear, notice: notice == null || notice.isEmpty ? null : listenFor(notice)),
       'notice' => _Notice(key: const ValueKey('notice'), p: p, other: other!, ex: sets.notice),
       'learn' => _LearnStep(key: const ValueKey('learn'), p: p, ex: sets.learn),

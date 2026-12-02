@@ -598,19 +598,25 @@ class PassageRecite extends StatelessWidget {
                 if (audio.offline)
                   Text(t('Audio needs a connection. Read it aloud instead.'), style: ty.bodyMd.copyWith(color: c.onSurfaceVariant))
                 else
-                  AppButton(
-                    label: audio.busy ? t('Stop') : t('Listen to the reciter'),
-                    icon: audio.busy ? Icons.pause : Icons.play_arrow,
-                    variant: ButtonVariant.secondary,
-                    block: true,
-                    onPressed: verses == null
-                        ? null
-                        : () {
-                            if (audio.busy) return audio.stop();
-                            audio.passage(verses);
-                            audio.player.whenDone().then((ok) => ok ? onReady?.call() : null);
-                          },
-                  ),
+                  // Listen, with Slower and Loop beside it in one row
+                  Row(spacing: Space.sm, children: [
+                    Expanded(child: AppButton(
+                      label: audio.busy ? t('Stop') : t('Listen to the reciter'),
+                      icon: audio.busy ? Icons.pause : Icons.play_arrow,
+                      variant: ButtonVariant.secondary,
+                      size: ButtonSize.sm,
+                      block: true,
+                      onPressed: verses == null
+                          ? null
+                          : () {
+                              if (audio.busy) return audio.stop();
+                              audio.passage(verses);
+                              audio.player.whenDone().then((ok) => ok ? onReady?.call() : null);
+                            },
+                    )),
+                    AppChip(icon: Icons.speed_outlined, label: t('Slower'), pressed: audio.slow, onTap: () => audio.setSlow(!audio.slow)),
+                    AppChip(icon: Icons.repeat, semanticLabel: t('Loop'), pressed: audio.loop, onTap: () => audio.setLoop(!audio.loop)),
+                  ]),
                 AppButton(
                   label: t('Open in the player'),
                   variant: ButtonVariant.tertiary,

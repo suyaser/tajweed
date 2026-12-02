@@ -48,7 +48,6 @@ class _TodayState extends State<Today> {
     // review
     final due = q.sabqi.length + q.manzil.length;
     final dueManzil = q.manzil.length + q.overflowCount;
-    final jali = q.manzil.where((i) => i.kind == 'correction' && i.severity == 'jali').length;
 
     // practice: the closing passages of the last 3 lessons done (newest first)
     final intros = [...data.introductions]..sort((a, b) => b.at.compareTo(a.at));
@@ -104,11 +103,7 @@ class _TodayState extends State<Today> {
             from: anchor.verseKey,
             builder: (context, vs, _) => ExampleVerse(ex: anchor, verse: vs?.firstOrNull, spanOnly: true, reference: true),
           ),
-        Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text(started ? t('Step {n} of {m}', {'n': stepIds.indexOf(steps['current'] as String) + 1, 'm': stepIds.length}) : t('{n} steps', {'n': stepIds.length}), style: body),
-          const Sep(),
-          Text(t('About {n} min', {'n': lessonMinutes}), style: body),
-        ]),
+        Text(started ? t('Step {n} of {m}', {'n': stepIds.indexOf(steps['current'] as String) + 1, 'm': stepIds.length}) : t('{n} steps', {'n': stepIds.length}), style: body),
         fwd(started ? t('Continue lesson') : t('Start lesson'), href('learn', nextLesson.id)),
       ];
     } else if (q.sabaqReason == 'finale' && finaleUnit != null) {
@@ -162,7 +157,7 @@ class _TodayState extends State<Today> {
     }
 
     final reviewHint = due > 0
-        ? [t('{n} due', {'n': due}), if (jali > 0) tn('{n} correction due', '{n} corrections due', jali)].join(sep)
+        ? t('{n} due', {'n': due})
         : data.items.isNotEmpty
         ? t('Nothing due today.')
         : t('Nothing to review yet. Your first lesson starts it.');
@@ -178,12 +173,13 @@ class _TodayState extends State<Today> {
           hint: reviewHint,
           onTap: due > 0 ? () => go(context, 'review?go=1') : null,
         ),
-        if (practice.isNotEmpty)
+        // one row per recent passage (up to 3): its reference, its lesson's rule, opening the passage
+        for (final p in practice)
           ListRow(
             icon: Icons.record_voice_over_outlined,
-            label: isAr ? '\u0627\u0644\u062a\u0644\u0627\u0648\u0629' : 'Recite',
-            hint: [for (final p in practice) rangeRef(p.from, p.to)].join(sep),
-            onTap: () => go(context, href('listen', practice.first.from == practice.first.to ? practice.first.from : '${practice.first.from}-${practice.first.to}')),
+            label: rangeRef(p.from, p.to),
+            hint: content.getLesson(p.id)?.nameAr,
+            onTap: () => go(context, href('listen', p.from == p.to ? p.from : '${p.from}-${p.to}')),
           ),
       ]),
       if (catchUp.isNotEmpty)

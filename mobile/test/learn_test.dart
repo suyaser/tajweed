@@ -9,13 +9,11 @@ import 'package:tajweed/audio/player.dart';
 import 'package:tajweed/content/content.dart';
 import 'package:tajweed/i18n/i18n.dart';
 import 'package:tajweed/quran/verse.dart';
-import 'package:tajweed/screens/lesson_parts.dart' show splitMistake;
 import 'package:tajweed/ui/kit.dart' show stepName;
 
 import 'harness.dart';
 
 void main() {
-  mistakeSplit();
   setUpAll(loadAll);
   setUp(() => makePlayer = () => Player(out: InstantOut(), online: () async => true));
   tearDown(() => lang.value = Lang.ar);
@@ -103,7 +101,7 @@ void main() {
     // Say, with the Rule sheet open and closed
     await tap(tester, find.byTooltip(t('Rule')));
     expect(find.text(t('Remember')), findsWidgets);
-    await tap(tester, find.byTooltip(t('Close')));
+    await tap(tester, find.byTooltip(t('Close')).last); // the sheet's, over the lesson header's
     while (find.text(t('Sounds the same')).evaluate().isNotEmpty) {
       await tap(tester, play);
       await tap(tester, find.text(t('Sounds the same')));
@@ -131,10 +129,3 @@ void main() {
   });
 }
 
-// the Common mistakes card puts a vowelled Arabic example on its own line, never Arabic prose
-void mistakeSplit() => test('splitMistake', () {
-  expect(splitMistake('Stretching the vowel before the ن: كُونْتُمْ, أَانْتُمْ'),
-      ('Stretching the vowel before the ن', 'كُونْتُمْ, أَانْتُمْ'));
-  expect(splitMistake('تقصيره: نطق أَعُوذُ'), ('تقصيره: نطق أَعُوذُ', null));
-  expect(splitMistake('Cutting the hum short'), ('Cutting the hum short', null));
-});
