@@ -61,8 +61,8 @@ function Line({ l, memorise, marked }: { l: MatnLine; memorise: boolean; marked:
   return (
     <li id={`line-${l.n}`} className={cn('flex gap-space-md rounded-card border px-space-md py-space-sm',
       marked ? 'border-primary bg-primary-container/40' : 'border-outline-variant bg-surface-container-lowest')}>
-      <span className="w-8 shrink-0 pt-2 text-center text-label font-semibold text-secondary">{digits(l.n)}</span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="w-8 shrink-0 pt-space-sm text-center text-label font-semibold text-secondary">{digits(l.n)}</span>
+      <div className="flex min-w-0 flex-1 flex-col gap-space-xs">
         {memorise ? (
           <details className="group">
             <summary lang="ar" dir="rtl" className={`${verse} flex min-h-12 cursor-pointer list-none items-center gap-space-sm [&::-webkit-details-marker]:hidden`}>
@@ -77,7 +77,7 @@ function Line({ l, memorise, marked }: { l: MatnLine; memorise: boolean; marked:
         {!memorise && l.gloss && <p className="text-label text-on-surface-variant"><Tx>{l.gloss}</Tx></p>}
         {!memorise && rules.length > 0 && (
           <p className="flex flex-wrap gap-space-xs">
-            {rules.map(r => <a key={r!.id} href={href('rules', r!.id)} lang="ar" className="rounded-full bg-surface-container px-2.5 py-0.5 text-arabic-label text-primary no-underline hover:bg-surface-container-high">{r!.nameAr}</a>)}
+            {rules.map(r => <a key={r!.id} href={href('rules', r!.id)} lang="ar" className="rounded-full bg-surface-container px-chip-x py-space-2xs text-arabic-label text-primary no-underline hover:bg-surface-container-high">{r!.nameAr}</a>)}
           </p>
         )}
       </div>

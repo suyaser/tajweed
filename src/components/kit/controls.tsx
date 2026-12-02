@@ -22,7 +22,7 @@ export function Chip({ tone = 'neutral', icon, fill, pressed, onClick, children,
   label?: string
 }) {
   const cls = cn(
-    'relative inline-flex h-7 shrink-0 items-center gap-1 rounded-control border border-transparent px-3 text-label whitespace-nowrap',
+    'relative inline-flex h-chip shrink-0 items-center gap-space-xs rounded-control border border-transparent px-space-sm-plus text-label whitespace-nowrap',
     !children && 'w-7 justify-center px-0',
     CHIP[pressed ? 'primary' : tone],
     className,
@@ -31,7 +31,7 @@ export function Chip({ tone = 'neutral', icon, fill, pressed, onClick, children,
   if (!onClick) return <span className={cls}>{body}</span>
   return (
     <button type="button" aria-pressed={pressed} aria-label={label} onClick={onClick}
-      className={cn(cls, 'h-11 min-w-11 cursor-pointer px-3.5 transition-colors hover:brightness-95', !children && 'w-11 px-0', pressed === false && 'border-outline-variant bg-surface-container-lowest')}>
+      className={cn(cls, 'h-control-sm min-w-control-sm cursor-pointer px-chip-x-lg transition-colors hover:brightness-95', !children && 'w-control-sm px-0', pressed === false && 'border-outline-variant bg-surface-container-lowest')}>
       {body}
     </button>
   )
@@ -60,11 +60,11 @@ export function SegmentedControl<V extends string>({ value, onChange, options, l
   const sm = size === 'sm'
   return (
     <ToggleGroup type="single" value={value} onValueChange={(v) => v && onChange(v as V)} aria-label={label} spacing={1}
-      className={cn('rounded-control bg-surface-container', sm ? 'h-10 p-0.5' : 'h-12 p-1', className)}>
+      className={cn('rounded-control bg-surface-container', sm ? 'h-control-xs p-space-2xs' : 'h-control p-space-xs', className)}>
       {options.map((o) => (
         <ToggleGroupItem key={o.value} value={o.value}
           className={cn('flex-1 data-[state=on]:bg-primary-container data-[state=on]:font-semibold data-[state=on]:text-on-primary-container',
-            sm ? "relative h-9 min-w-fit rounded-segment-sm px-3 text-label rtl:text-body-md after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']" : 'h-10 min-w-20 rounded-segment px-space-md')}>
+            sm ? "relative h-9 min-w-fit rounded-segment-sm px-space-sm-plus text-label rtl:text-body-md after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']" : 'h-10 min-w-20 rounded-segment px-space-md')}>
           {o.icon && <Icon name={o.icon} size={18} />}{o.label}
         </ToggleGroupItem>
       ))}

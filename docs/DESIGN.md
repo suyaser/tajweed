@@ -156,17 +156,27 @@ Western in English (`digits()`), Quran references always Arabic-Indic.
 
 | Token | Value | Use |
 |---|---|---|
+| `space-2xs` | 2 | title ↔ subtitle stacks |
 | `space-xs` | 4 | icon to label, chip gaps |
+| `space-xs-plus` | 6 | icon ↔ label in chips and rows |
 | `space-sm` | 8 | within a row |
+| `space-sm-plus` | 12 | control inner padding |
 | `space-md` | 16 | card padding, between rows |
 | `space-lg` | 24 | between sections |
 | `space-xl` | 40 | page top and bottom |
 | `gutter` | 16 | page side margin on phones |
 | `gutter-md` / `gutter-lg` | 32 / 56 | tablet / desktop margins |
-| `target` | 48 | every tap target, at least |
+| `target` | 48 | every tap target, at least; icon buttons |
+| `chip-x` / `chip-x-lg` | 10 / 14 | chip and toggle sides |
+| `indent` | 20 | list and step indent |
+| `clear-chevron` / `clear-icon` / `clear-close` / `clear-bar` / `clear-player` | 32 / 48 / 64 / 112 / 300 | room kept for a select's chevron, an inline icon button, a sheet's close button, the pinned bottom bar, Listen's pinned player |
+| `rail` / `aside` | 240 / 260 | the desktop side rail; the index column beside a rule or the rules list |
+| `dot` / `dot-gap` / `step-rail` | 9 / 3 / 19 | a legend dot; between day dots; the step rail's centre from the list's start |
 
-Content widths (web): 480 (tab bar), 560 (onboarding, recovery), 640 (lesson, review), 680–760 (reading pages), 1120
-(desktop grid). Cards stack with `space-md`; sections with `space-lg`.
+Content widths (web `max-w-*`, `--container-*`): `field` 240, `bar` 480 (tab bar), `narrow` 560 (onboarding,
+recovery), `lesson` 640 (lesson, review), `read` 680 and `read-wide` 760 (reading pages, sheets), `desk` 1120 (desktop
+grid). Line widths: `border-ring` 1.5 (step ring, chip focus), `border-current` 2 (the current step's gold ring),
+`border-accent` 3 (the gold rule beside a highlighted line). Cards stack with `space-md`; sections with `space-lg`.
 
 **Units.** Figma owns px. The web writes spacing in rem at 1rem = 16px and radii, targets and borders in px; Flutter
 uses logical px as is. `design/tokens.json` holds the px values Figma's variables carry.
@@ -183,10 +193,13 @@ tab-bar layout; 1440 shows the rail.
 | `card` | 18 | cards, panels, sheets |
 | `control` | 14 | buttons, inputs, tiles, callouts |
 | segment | 10 (12 small) | a segment inside its 14 px track |
-| full | 9999 | chips, pills, step dots, round buttons |
+| `full` | 9999 | chips, pills, step dots, round buttons (`Radii.full` on mobile) |
 | fine | 2–6 | progress bars, focus-letter highlight, checkboxes |
 
 ## Heights
+
+Tokens (`h-control`, `Space.control` …): `control` 48, `control-sm` 44, `control-xs` 40, `control-lg` 52, `chip` 28,
+`chip-lg` 32, `step` 32, `play` 56, `play-lg` 64, `topbar` 64, `tabbar` 72.
 
 | Element | Height |
 |---|---|

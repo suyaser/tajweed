@@ -25,7 +25,7 @@ const STEP_NAMES = [t('Welcome'), t('Reading check'), t('How it works')]
 function Steps({ step }: { step: number }) {
   return (
     <p className="flex items-center justify-center gap-space-sm text-label text-on-surface-variant">
-      <span aria-hidden className="flex gap-1">
+      <span aria-hidden className="flex gap-space-xs">
         {Array.from({ length: N }, (_, i) => <span key={i} className={cn('h-1.5 rounded-full', i === step ? 'w-4 bg-primary' : i < step ? 'w-1.5 bg-primary' : 'w-1.5 bg-surface-container-highest')} />)}
       </span>
       <span>{t('Step {n} of {m}', { n: step + 1, m: N })}<Sep /><Tx>{STEP_NAMES[step]}</Tx></span>
@@ -42,7 +42,7 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-space-lg">
+    <div className="mx-auto flex w-full max-w-narrow flex-col gap-space-lg">
       {step === 0 && <Welcome onNext={() => { setStep(1); window.scrollTo(0, 0) }} />}
       {step === 1 && <ReadingCheck onNext={() => { setStep(2); window.scrollTo(0, 0) }} />}
       {step === 2 && (
@@ -81,7 +81,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
       <header className="flex flex-col items-center gap-space-xs pt-space-md text-center">
         <span aria-hidden className="grid size-14 place-items-center rounded-full bg-secondary-container text-on-secondary-container"><Icon name="auto_stories" size={28} /></span>
         <p lang="ar" className="mt-space-xs text-naskh-32 leading-[1.4] font-bold text-primary">مسار التجويد</p>
-        <p lang="en" className="text-label tracking-[0.2em] text-on-surface-variant uppercase">Tajweed Path</p>
+        <p lang="en" className="text-label tracking-wordmark text-on-surface-variant uppercase">Tajweed Path</p>
         <span aria-hidden className="mt-space-xs h-0.5 w-12 rounded-full bg-gold" />
       </header>
 
@@ -181,7 +181,7 @@ function LangChoice() {
   const choose = (l: Lang) => setLang(l, l !== lang)
   return (
     <div role="group" aria-label="Language · اللغة" className="flex flex-col gap-space-sm">
-      <p className="flex items-center gap-1.5 text-label text-on-surface-variant" aria-hidden>
+      <p className="flex items-center gap-space-xs-plus text-label text-on-surface-variant" aria-hidden>
         <Icon name="translate" size={16} /><span lang="en">Language</span><Sep /><span lang="ar">اللغة</span>
       </p>
       {/* the current interface language first */}

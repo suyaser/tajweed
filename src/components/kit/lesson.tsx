@@ -42,12 +42,12 @@ export function ExampleCard({ index, total, eyebrow, reference, children, contro
   /** Last example reached (later dots are disabled) and which are played, for the pager dots. */
   reached?: number; played?: (i: number) => boolean
 }) {
-  const nav = 'grid size-12 cursor-pointer place-items-center rounded-full transition-colors hover:bg-surface-container disabled:cursor-default disabled:opacity-30'
+  const nav = 'grid size-target cursor-pointer place-items-center rounded-full transition-colors hover:bg-surface-container disabled:cursor-default disabled:opacity-30'
   return (
     <article className={cn('flex flex-col gap-space-md rounded-card border border-outline-variant bg-surface-container-lowest p-space-md sm:p-space-lg', className)}>
       <header className="flex items-center justify-between gap-space-sm">
         {eyebrow !== false && (
-          <span className="flex items-center gap-1.5 text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case">
+          <span className="flex items-center gap-space-xs-plus text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case">
             <span aria-hidden className="size-1.5 rounded-full bg-gold" />
             {eyebrow ?? t('Example {n} of {total}', { n: index + 1, total })}
           </span>
@@ -57,7 +57,7 @@ export function ExampleCard({ index, total, eyebrow, reference, children, contro
       <div className="flex min-h-24 flex-col items-center justify-center py-space-sm text-center">{children}</div>
       {controls}
       {total > 1 && (
-        <footer className="-mx-2 -mb-2 flex items-center justify-between border-t border-surface-container pt-1">
+        <footer className="-mx-space-sm -mb-space-sm flex items-center justify-between border-t border-surface-container pt-space-xs">
           <button type="button" className={cn(nav, 'text-outline')} onClick={onPrev} disabled={!onPrev || index === 0} aria-label={t('Previous example')}>
             <Icon name="chevron_left" rtlFlip />
           </button>
@@ -84,10 +84,10 @@ export function AudioControls({ playing, onPlay, played, slow, onSlow, loop, onL
         {played && <Chip tone="primary" icon="check_circle">{t('Played')}</Chip>}
       </span>
       <button type="button" onClick={onPlay} disabled={disabled} aria-label={t(playing ? 'Pause' : 'Play')}
-        className="grid size-14 cursor-pointer place-items-center rounded-full bg-primary-fill text-on-primary shadow-card transition-transform hover:bg-primary-hover active:scale-95 disabled:cursor-default disabled:opacity-50">
+        className="grid size-play cursor-pointer place-items-center rounded-full bg-primary-fill text-on-primary shadow-card transition-transform hover:bg-primary-hover active:scale-95 disabled:cursor-default disabled:opacity-50">
         <Icon name={playing ? 'pause' : 'play_arrow'} size={28} fill />
       </button>
-      <span className="flex items-center gap-1.5 justify-self-end">
+      <span className="flex items-center gap-space-xs-plus justify-self-end">
         {onSlow && <Chip icon="speed" pressed={!!slow} onClick={onSlow}>{t('Slower')}</Chip>}
         {onLoop && <Chip icon="repeat" pressed={!!loop} onClick={onLoop} label={t('Loop')} />}
       </span>
@@ -102,7 +102,7 @@ export function LetterTile({ letter, name, selected, onClick, className }: {
   letter: string; name?: ReactNode; selected?: boolean; onClick?: () => void; className?: string
 }) {
   const cls = cn(
-    'inline-flex min-h-16 min-w-14 flex-col items-center justify-center gap-0.5 rounded-control border px-2 py-1.5',
+    'inline-flex min-h-16 min-w-14 flex-col items-center justify-center gap-space-2xs rounded-control border px-space-sm py-space-xs-plus',
     selected ? 'border-primary bg-primary-container text-on-primary-container' : 'border-outline-variant bg-surface-container-lowest text-on-surface',
     className,
   )
@@ -124,12 +124,12 @@ export function LetterTile({ letter, name, selected, onClick, className }: {
 export function CountBeats({ min, max = min, active, className }: { min: number; max?: number; active?: number; className?: string }) {
   const label = min === max ? t('{n} counts', { n: min }) : t('{min} to {max} counts', { min, max })
   return (
-    <span role="img" aria-label={label} className={cn('inline-flex items-center gap-1.5', className)}>
+    <span role="img" aria-label={label} className={cn('inline-flex items-center gap-space-xs-plus', className)}>
       {Array.from({ length: max }, (_, i) => {
         const n = i + 1
         return (
           <span key={n} className={cn(
-            'grid size-8 place-items-center rounded-full text-label font-semibold transition-colors',
+            'grid size-step place-items-center rounded-full text-label font-semibold transition-colors',
             n === active ? 'bg-primary-fill text-on-primary' : n <= min ? 'bg-primary-container text-on-primary-container' : 'border border-dashed border-outline text-on-surface-variant',
           )}>{digits(n)}</span>
         )
@@ -150,7 +150,7 @@ export function UnitPath({ lessons, finale = 'todo', className }: {
   const dot = (state: LessonDotState) => cn(
     'grid size-7 shrink-0 place-items-center rounded-full text-caption font-medium',
     state === 'done' && 'bg-primary-fill text-on-primary',
-    state === 'current' && 'bg-surface-container-lowest shadow-[0_0_0_2px_var(--color-gold)]',
+    state === 'current' && 'bg-surface-container-lowest shadow-[0_0_0_var(--border-current)_var(--color-gold)]',
     state === 'todo' && 'bg-surface-container text-outline',
   )
   const star = finale && (
@@ -160,14 +160,14 @@ export function UnitPath({ lessons, finale = 'todo', className }: {
     </span>
   )
   return (
-    <ol className={cn('flex flex-wrap items-center gap-1.5', className)}>
+    <ol className={cn('flex flex-wrap items-center gap-space-xs-plus', className)}>
       {lessons.map((l, i) => {
         const inner = l.state === 'done' ? <Icon name="check" size={16} /> : l.state === 'current' ? <span className="size-2.5 rounded-full bg-gold" /> : digits(i + 1)
         const node = l.href
           ? <a href={l.href} aria-label={l.label} aria-current={l.state === 'current' ? 'step' : undefined} className="grid size-11 place-items-center rounded-full no-underline"><span className={dot(l.state)}>{inner}</span></a>
           : <span title={l.label} className={dot(l.state)}>{inner}<span className="sr-only">{l.label}</span></span>
         // the finale star shares the last lesson's item, so it never wraps onto a line alone
-        return <li key={i} className="flex items-center gap-1.5">{node}{i === lessons.length - 1 && star}</li>
+        return <li key={i} className="flex items-center gap-space-xs-plus">{node}{i === lessons.length - 1 && star}</li>
       })}
       {!lessons.length && star && <li>{star}</li>}
     </ol>

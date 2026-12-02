@@ -32,7 +32,7 @@ export default function Teacher() {
       <section aria-labelledby="next-session" className="flex flex-col gap-space-md rounded-card border border-outline-variant bg-surface-container-lowest p-space-md shadow-card sm:p-space-lg">
         <div className="flex items-start gap-space-md">
           <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-container text-on-primary-container"><Icon name="record_voice_over" /></span>
-          <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex min-w-0 flex-col gap-space-2xs">
             <h2 id="next-session" className="text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case">
               {next ? t('Next session · {day}', { day: dayLabel(next.on) }) : teacherDay ? t('Next teacher day · {day}', { day: dayLabel(teacherDay) }) : t('Next session')}
             </h2>
@@ -104,7 +104,7 @@ export default function Teacher() {
                             {s.status === 'planned' ? t('Planned, not finished') : s.teacherName ? <bdi lang="ar" className="font-arabic">{s.teacherName}</bdi> : t('Session')}
                           </span>
                         </span>
-                        <span className="flex flex-wrap justify-end gap-1">
+                        <span className="flex flex-wrap justify-end gap-space-xs">
                           {n.jali > 0 && <SeverityTag severity="jali" count={n.jali} />}
                           {n.khafi > 0 && <SeverityTag severity="khafi" count={n.khafi} />}
                           {!n.jali && !n.khafi && s.status === 'done' && <span className="text-label text-on-surface-variant">{t('no corrections')}</span>}

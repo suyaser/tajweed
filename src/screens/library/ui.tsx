@@ -42,7 +42,7 @@ export function Letters({ letters, className }: { letters: string; className?: s
   return (
     <span className={cn('flex flex-wrap items-center gap-x-space-md gap-y-space-sm', className)} dir="rtl" lang="ar">
       {groups.map((g, gi) => (
-        <span key={gi} className="flex flex-wrap items-center gap-1.5">
+        <span key={gi} className="flex flex-wrap items-center gap-space-xs-plus">
           {g.label && <span className="text-arabic-label text-secondary">{g.label}</span>}
           {g.tiles.map((l, i) => <LetterTile key={i} letter={l} className="min-h-12 min-w-11" />)}
         </span>

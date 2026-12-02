@@ -30,7 +30,7 @@ function UnitDetail({ u, p, className }: { u: Unit; p: P; className?: string }) 
         {!isAr && <p className="text-body-lg font-medium text-on-surface">{u.nameEn}</p>}
       </div>
       {u.lessonIds.length > 0 && (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-space-xs-plus">
           <p className="text-label text-on-surface-variant">{t('{n} of {m} lessons done', { n, m: u.lessonIds.length })}</p>
           <Progress value={(100 * n) / u.lessonIds.length} aria-label={t('{n} of {m} lessons done', { n, m: u.lessonIds.length })} />
         </div>
@@ -57,14 +57,14 @@ export default function Plan() {
     <div className="flex flex-col gap-space-lg">
       <PathHeader p={p} />
       <PathTabs value="plan" />
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-space-xs-plus">
         <p className="text-label text-on-surface-variant">{t('{n} of {m} units done', { n: unitsDone, m: units.length })}</p>
         <Progress value={(100 * p.done.size) / courseOrder.length} aria-label={t('{n} of {m} lessons done', { n: p.done.size, m: courseOrder.length })} />
       </div>
 
       <div className="grid items-start gap-space-lg lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-gutter-md">
         <ol className="relative flex flex-col gap-space-sm">
-          <span aria-hidden className="absolute inset-y-6 start-[calc(var(--spacing-space-md)+19px)] w-px bg-outline-variant" />
+          <span aria-hidden className="absolute inset-y-6 start-[calc(var(--spacing-space-md)+var(--spacing-step-rail))] w-px bg-outline-variant" />
           {units.map((u) => {
             const status = statusOf(u, p)
             const n = u.lessonIds.filter((id) => p.done.has(id)).length
@@ -80,15 +80,15 @@ export default function Plan() {
                 <button type="button" aria-expanded={open} onClick={() => setSel(open ? null : u.id)}
                   className={cn('flex w-full cursor-pointer items-center gap-space-md rounded-card p-space-md text-start', isShown && 'lg:bg-surface-container-low')}>
                   <UnitNode n={u.n} status={status} />
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex min-w-0 flex-1 flex-col gap-space-2xs">
                     <span className={cn('text-label font-semibold tracking-wider uppercase rtl:normal-case', status === 'locked' ? 'text-outline' : 'text-secondary')}>{t('Unit {n}', { n: u.n })}</span>
                     <span lang="ar" className={cn('font-naskh text-body-lg font-semibold', status === 'locked' ? 'text-on-surface-variant' : 'text-on-surface')}>{u.nameAr}</span>
                     {!isAr && <span className="text-body-md font-medium text-on-surface-variant">{u.nameEn}</span>}
                     <span className="flex flex-wrap items-center text-label text-on-surface-variant">
                       {u.lessonIds.length > 0 && <span>{status === 'locked' ? tn('{n} lesson', '{n} lessons', u.lessonIds.length) : t('{n} of {m} lessons done', { n, m: u.lessonIds.length })}</span>}
-                      {u.finale && <>{u.lessonIds.length > 0 && <Sep />}<span className="inline-flex items-center gap-1"><Icon name="star" size={14} fill={p.finaleDone(u)} className="text-gold" /><bdi lang="ar" className="font-arabic">{u.finale.label}</bdi></span></>}
+                      {u.finale && <>{u.lessonIds.length > 0 && <Sep />}<span className="inline-flex items-center gap-space-xs"><Icon name="star" size={14} fill={p.finaleDone(u)} className="text-gold" /><bdi lang="ar" className="font-arabic">{u.finale.label}</bdi></span></>}
                     </span>
-                    {status === 'active' && u.lessonIds.length > 0 && <Progress value={(100 * n) / u.lessonIds.length} className="mt-1.5" aria-hidden />}
+                    {status === 'active' && u.lessonIds.length > 0 && <Progress value={(100 * n) / u.lessonIds.length} className="mt-space-xs-plus" aria-hidden />}
                   </span>
                   {status === 'passed' ? <StatusChip status="done">{t('done')}</StatusChip>
                     : status === 'locked' ? <span className="sr-only">{t('locked')}</span>

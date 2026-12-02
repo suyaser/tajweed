@@ -16,7 +16,7 @@ export function Recovery({ message }: { message: string }) {
     try { importJson(await f.text()); location.reload() } catch (e) { setErr(t('Not restored: {reason}', { reason: (e as Error).message })) }
   }
   return (
-    <main className="mx-auto flex w-full max-w-[560px] flex-col px-gutter py-space-xl">
+    <main className="mx-auto flex w-full max-w-narrow flex-col px-gutter py-space-xl">
       <Card level="e2">
         <Eyebrow>{t('Your saved data could not be read')}</Eyebrow>
         <p>{message} {t('Nothing has been changed. Download your saved data first, then restore a backup or reload.')}</p>
@@ -49,7 +49,7 @@ export function SaveErrorBanner() {
   useData() // re-render on every commit
   if (!getSaveError()) return null
   return (
-    <div role="alert" className="mx-auto w-full max-w-[760px] px-gutter pt-space-md">
+    <div role="alert" className="mx-auto w-full max-w-read-wide px-gutter pt-space-md">
       <Nudge action={<Button onClick={() => download(`tajweed-path-${stamp()}.json`, exportJson())}>{t('Export a backup')}</Button>}>
         {t("Couldn't save — storage is full. Export a backup now.")}
       </Nudge>

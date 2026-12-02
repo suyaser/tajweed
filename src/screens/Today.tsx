@@ -55,7 +55,7 @@ function StepLine({ steps }: { steps?: LessonSteps }) {
   return (
     <p className="flex flex-wrap items-center text-body-md text-on-surface-variant">
       <span>{started ? t('Step {n} of {m}', { n: STEP_IDS.indexOf(steps.current) + 1, m: STEP_IDS.length }) : t('{n} steps', { n: STEP_IDS.length })}</span>
-      <Sep /><span className="inline-flex items-center gap-1"><Icon name="schedule" size={16} />{t('About {n} min', { n: LESSON_MINUTES })}</span>
+      <Sep /><span className="inline-flex items-center gap-space-xs"><Icon name="schedule" size={16} />{t('About {n} min', { n: LESSON_MINUTES })}</span>
     </p>
   )
 }
@@ -142,7 +142,7 @@ export default function Today() {
           ) : q.sabaqReason === 'finale' && finaleUnit ? (
             <>
               <Inset>
-                <p className="flex items-center gap-1.5 text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case">
+                <p className="flex items-center gap-space-xs-plus text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case">
                   <Icon name="star" size={16} fill className="text-gold" />{t('Unit {n} finale', { n: finaleUnit.n })}
                 </p>
                 <p lang="ar" className="text-arabic-headline text-primary">{finaleUnit.finale?.label ?? finaleUnit.nameAr}</p>
@@ -187,7 +187,7 @@ export default function Today() {
       <aside className="flex min-w-0 flex-col gap-space-lg">
         <Panel as="div" className="flex-row flex-wrap items-center gap-space-md">
           <span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface-container text-primary"><Icon name="history_edu" /></span>
-          <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
+          <div className="flex min-w-0 flex-1 basis-48 flex-col gap-space-2xs">
             <h2 className="flex flex-wrap items-baseline gap-x-space-sm">
               <span className="text-body-lg font-semibold text-on-surface">{t('Review')}</span>
               {!isAr && <span lang="ar" className="text-arabic-label text-on-surface-variant">المراجعة</span>}
@@ -196,8 +196,8 @@ export default function Today() {
               <>
                 <p className="text-body-md text-on-surface-variant">{t('{n} due', { n: due })}</p>
                 {jali > 0 && (isAr
-                  ? <p className="flex flex-wrap items-center gap-1.5 text-body-md text-on-surface">{tn('{n} correction due', '{n} corrections due', jali)} <SeverityChip severity="jali" /></p>
-                  : <p className="flex flex-wrap items-center gap-1.5 text-body-md text-on-surface">{jali} <SeverityChip severity="jali" /> {jali === 1 ? 'correction' : 'corrections'} due</p>)}
+                  ? <p className="flex flex-wrap items-center gap-space-xs-plus text-body-md text-on-surface">{tn('{n} correction due', '{n} corrections due', jali)} <SeverityChip severity="jali" /></p>
+                  : <p className="flex flex-wrap items-center gap-space-xs-plus text-body-md text-on-surface">{jali} <SeverityChip severity="jali" /> {jali === 1 ? 'correction' : 'corrections'} due</p>)}
               </>
             ) : (
               <p className="text-body-md text-on-surface-variant">{data.items.length ? t('Nothing due today.') : t('Nothing to review yet. Your first lesson starts it.')}</p>
@@ -278,7 +278,7 @@ export default function Today() {
       <Sheet open={howOpen} onOpenChange={setHowOpen}>
         <SheetContent aria-describedby={undefined}>
           <SheetHeader><SheetTitle>{t('Install Tajweed Path')}</SheetTitle></SheetHeader>
-          <ul className="flex list-disc flex-col gap-space-sm px-space-lg ps-10 pb-space-lg text-body-md text-on-surface">
+          <ul className="flex list-disc flex-col gap-space-sm px-space-lg ps-space-xl pb-space-lg text-body-md text-on-surface">
             <li>{t('iPhone (Safari): tap Share, then “Add to Home Screen”.')}</li>
             <li>{t('Android (Chrome): open the ⋮ menu, then “Install app”.')}</li>
             <li>{t('Laptop (Chrome or Edge): use the install icon in the address bar.')}</li>

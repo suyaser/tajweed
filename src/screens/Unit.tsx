@@ -36,7 +36,7 @@ export default function Unit({ params }: ScreenProps) {
     <div className="flex flex-col gap-space-lg">
       <header className="flex items-center gap-space-md">
         <UnitNode n={u.n} size="lg" status={p.lessonsDone(u) && p.finaleDone(u) ? 'passed' : p.open(u) ? 'active' : 'locked'} />
-        <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-col gap-space-2xs">
           <p className="text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case">{isAr ? t('Unit {n}', { n: u.n }) : <>Unit {u.n}<Sep />{u.nameEn}</>}</p>
           <h1 lang="ar" className="text-arabic-headline text-primary">{u.nameAr}</h1>
         </div>
@@ -52,7 +52,7 @@ export default function Unit({ params }: ScreenProps) {
         <Panel id="finale" aria-label={t('Unit finale')} title={t('Finale')} ar={u.finale.label} icon="star"
           aside={isAr ? <span lang="ar" className="font-naskh text-body-md font-semibold text-primary">{u.finale.label}</span> : undefined}>
           {justDone === u.id ? <UnitComplete u={u} /> : <>
-            {recited && <p className="flex items-center gap-1.5 text-body-md text-on-surface"><Icon name="check_circle" size={18} fill className="text-success" />{t('Recited {day}. You can recite it again any time.', { day: dayLabel(recited.on) })}</p>}
+            {recited && <p className="flex items-center gap-space-xs-plus text-body-md text-on-surface"><Icon name="check_circle" size={18} fill className="text-success" />{t('Recited {day}. You can recite it again any time.', { day: dayLabel(recited.on) })}</p>}
             {p.open(u) && p.lessonsDone(u) ? (
               <PassageRecite from={u.finale.from} to={u.finale.to} audio={audio} doneLabel={t('I recited it')}
                 onDone={recited ? undefined : () => { audio.stop(); completeFinale(u.id); setJustDone(u.id); window.scrollTo(0, 0) }} />

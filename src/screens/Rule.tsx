@@ -103,11 +103,11 @@ export default function Rule({ params }: ScreenProps) {
 
   return (
     <Page width="wide">
-      <div className="grid items-start gap-space-lg lg:grid-cols-[260px_1fr]">
+      <div className="grid items-start gap-space-lg lg:grid-cols-[var(--spacing-aside)_1fr]">
         {topic && (
           <nav aria-label={t('Topics')} className="hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-card border border-outline-variant bg-surface-container-lowest p-space-sm lg:sticky lg:top-24 lg:block">
             <p className="px-space-sm pt-space-xs pb-space-sm text-label font-semibold tracking-wider text-on-surface-variant uppercase rtl:normal-case">{t('Topics')}</p>
-            <ul className="flex flex-col gap-0.5">
+            <ul className="flex flex-col gap-space-2xs">
               {topics.map((tp) => {
                 const ls = lessons.filter((l) => l.topicId === tp.id)
                 if (!ls.length) return null
@@ -124,7 +124,7 @@ export default function Rule({ params }: ScreenProps) {
                       <span className="text-caption text-on-surface-variant tabular-nums">{digits(ls.length)}</span>
                     </a>
                     {here && (
-                      <ul className="flex flex-col gap-0.5 ps-space-md pe-space-xs">
+                      <ul className="flex flex-col gap-space-2xs ps-space-md pe-space-xs">
                         {siblings.map((l) => (
                           <li key={l.id}>
                             <a href={href('rules', l.id)} aria-current={l.id === lesson.id ? 'page' : undefined}
@@ -159,7 +159,7 @@ export default function Rule({ params }: ScreenProps) {
             </div>
             {corrections.map((c) => (
               <p key={c.id} className="flex flex-wrap items-center gap-space-sm">
-                <a href={href('listen', c.verseKey)} className="inline-flex min-h-11 items-center gap-1 rounded-control bg-error-container px-3 text-label font-semibold text-on-error-container no-underline">
+                <a href={href('listen', c.verseKey)} className="inline-flex min-h-11 items-center gap-space-xs rounded-control bg-error-container px-space-sm-plus text-label font-semibold text-on-error-container no-underline">
                   <Icon name="flag" size={16} fill />{t('Teacher correction open:')} <bdi lang="ar" className="font-arabic">{refLabel(c.verseKey)}</bdi>
                 </a>
                 {c.note && <span className="text-body-md text-on-surface-variant"><T>{c.note}</T></span>}
@@ -169,7 +169,7 @@ export default function Rule({ params }: ScreenProps) {
                 <div role="note">
                   <Callout variant="note" icon="edit_note" title={t('Draft.')}>
                     {t('Not yet checked by a teacher. Read it with your teacher before relying on it.')}
-                    {lesson.review.notes && <p className="mt-1 text-on-surface-variant"><T>{lesson.review.notes}</T></p>}
+                    {lesson.review.notes && <p className="mt-space-xs text-on-surface-variant"><T>{lesson.review.notes}</T></p>}
                   </Callout>
                 </div>
               )}
@@ -198,13 +198,13 @@ export default function Rule({ params }: ScreenProps) {
                 )}
                 {lesson.conditions?.length ? (
                   <Fact label={t('When')}>
-                    <ul className="flex flex-col gap-1">{lesson.conditions.map((c, i) => <li key={i} className="flex gap-space-sm"><Icon name="check" size={18} className="mt-0.5 text-primary" /><span><T>{c}</T></span></li>)}</ul>
+                    <ul className="flex flex-col gap-space-xs">{lesson.conditions.map((c, i) => <li key={i} className="flex gap-space-sm"><Icon name="check" size={18} className="mt-space-2xs text-primary" /><span><T>{c}</T></span></li>)}</ul>
                   </Fact>
                 ) : null}
                 {lesson.list?.length ? (
                   <Fact wide label={t('List')}>
                     <ul className="flex flex-col divide-y divide-outline-variant">
-                      {lesson.list.map(([a, b], i) => <li key={i} className="flex flex-col gap-1 py-space-sm sm:flex-row sm:items-center sm:justify-between"><span><T>{a}</T></span>{b && <Line text={b} />}</li>)}
+                      {lesson.list.map(([a, b], i) => <li key={i} className="flex flex-col gap-space-xs py-space-sm sm:flex-row sm:items-center sm:justify-between"><span><T>{a}</T></span>{b && <Line text={b} />}</li>)}
                     </ul>
                   </Fact>
                 ) : null}
@@ -218,7 +218,7 @@ export default function Rule({ params }: ScreenProps) {
                 {lesson.examples.slice(0, 3).map(exampleCard)}
                 {more.length > 0 && (
                   <details className="group/more lg:col-span-2">
-                    <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1 rounded-control px-space-sm text-body-md font-semibold text-primary hover:bg-surface-container [&::-webkit-details-marker]:hidden">
+                    <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-space-xs rounded-control px-space-sm text-body-md font-semibold text-primary hover:bg-surface-container [&::-webkit-details-marker]:hidden">
                       {t('More examples ({n})', { n: more.length })}<Icon name="expand_more" size={20} className="transition-transform group-open/more:rotate-180" />
                     </summary>
                     <div className="mt-space-md grid gap-space-md lg:grid-cols-2">{more.map(exampleCard)}</div>
@@ -239,7 +239,7 @@ export default function Rule({ params }: ScreenProps) {
                     {lesson.confusableWith.map((id) => {
                       const o = getLesson(id)
                       return o ? (
-                        <a key={id} href={href('rules', id)} className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-outline-variant bg-surface-container-lowest px-space-md no-underline hover:bg-surface-container-low">
+                        <a key={id} href={href('rules', id)} className="inline-flex min-h-11 items-center gap-space-xs-plus rounded-control border border-outline-variant bg-surface-container-lowest px-space-md no-underline hover:bg-surface-container-low">
                           <ColourDot colour={o.colour} /><span lang="ar" className="text-arabic-body font-semibold text-on-surface">{o.nameAr}</span>
                         </a>
                       ) : null
@@ -267,7 +267,7 @@ export default function Rule({ params }: ScreenProps) {
               </summary>
               <ul className="flex flex-col gap-space-xs px-space-md pb-space-md">
                 {lesson.review.status === 'verified' && (
-                  <li className="flex gap-space-xs text-body-md text-on-surface-variant"><Icon name="verified" size={18} fill className="mt-0.5 shrink-0 text-primary" />
+                  <li className="flex gap-space-xs text-body-md text-on-surface-variant"><Icon name="verified" size={18} fill className="mt-space-2xs shrink-0 text-primary" />
                     <span>{t('Checked against at least two sources and the muṣḥaf text. Not yet reviewed by a teacher.')}{lesson.review.notes ? <> <T>{lesson.review.notes}</T></> : null}</span></li>
                 )}
                 {lesson.sources.map((src, i) => (

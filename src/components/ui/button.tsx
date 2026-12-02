@@ -5,7 +5,7 @@ import { Slot } from "radix-ui"
 
 // DESIGN.md buttons: one primary per screen; secondary = hairline outline; tertiary = teal text.
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center no-underline justify-center gap-2 rounded-control text-body-md font-semibold whitespace-nowrap transition-colors select-none active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_[data-slot=icon]]:pointer-events-none",
+  "inline-flex shrink-0 cursor-pointer items-center no-underline justify-center gap-space-sm rounded-control text-body-md font-semibold whitespace-nowrap transition-colors select-none active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_[data-slot=icon]]:pointer-events-none",
   {
     variants: {
       variant: {
@@ -17,10 +17,10 @@ const buttonVariants = cva(
         destructive: "bg-error text-on-error hover:opacity-90 disabled:bg-surface-container-high disabled:text-outline disabled:opacity-100",
       },
       size: {
-        default: "h-12 px-6",
-        sm: "h-11 px-4", // 44px: still a touch target
-        lg: "h-[52px] px-6 text-body-lg",
-        icon: "size-12 rounded-full",
+        default: "h-control px-space-lg",
+        sm: "h-control-sm px-space-md", // 44px: still a touch target
+        lg: "h-control-lg px-space-lg text-body-lg",
+        icon: "size-target rounded-full",
       },
     },
     defaultVariants: {

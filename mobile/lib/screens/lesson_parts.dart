@@ -450,11 +450,11 @@ class _TeachViewState extends State<TeachView> {
                 decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
                   Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
-                    Padding(padding: const EdgeInsets.only(top: 4), child: Icon(Icons.close, size: 18, color: c.error)),
+                    Padding(padding: const EdgeInsets.only(top: Space.xs), child: Icon(Icons.close, size: 18, color: c.error)),
                     Expanded(child: Tx(m.wrong, style: ty.bodyMd.copyWith(color: c.onSurfaceVariant))),
                   ]),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
-                    Padding(padding: const EdgeInsets.only(top: 4), child: Icon(Icons.check, size: 18, color: c.success)),
+                    Padding(padding: const EdgeInsets.only(top: Space.xs), child: Icon(Icons.check, size: 18, color: c.success)),
                     Expanded(child: Tx(m.right, style: ty.bodyMd.copyWith(color: c.onSurface))),
                   ]),
                 ]),
@@ -583,7 +583,7 @@ class _RuleBodyState extends State<RuleBody> {
         sec('At a glance', Column(children: [
           for (final (i, r) in lesson.list!.indexed)
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: Space.chipX),
               decoration: BoxDecoration(border: i == lesson.list!.length - 1 ? null : Border(bottom: BorderSide(color: c.surfaceContainer))),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.sm, children: [
                 Expanded(child: Tx(r.first, style: ty.bodyMd.weight(500).copyWith(color: c.onSurface))),

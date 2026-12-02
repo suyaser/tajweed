@@ -116,7 +116,7 @@ class _NameList extends StatelessWidget {
         Text(title, style: ty.label.weight(600).copyWith(color: c.onSurfaceVariant)),
         for (final (i, (ar, detail)) in items.indexed)
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: Space.xsPlus),
             decoration: BoxDecoration(
               border: i == items.length - 1 ? null : Border(bottom: BorderSide(color: c.surfaceContainer)),
             ),

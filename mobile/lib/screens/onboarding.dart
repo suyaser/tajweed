@@ -79,7 +79,7 @@ class _OnboardingState extends State<Onboarding> {
               decoration: BoxDecoration(color: c.secondaryContainer, shape: BoxShape.circle),
               child: Icon(Icons.auto_stories_outlined, size: 28, color: c.onSecondaryContainer),
             ),
-            const SizedBox(height: Space.xs * 2),
+            const SizedBox(height: Space.xs * Space.xxs),
             Text(
               _brand,
               style: context.type.naskh(32).copyWith(color: c.primary).weight(700),
@@ -424,7 +424,7 @@ class _ReadingCheckState extends State<_ReadingCheck> {
                     mode: LaunchMode.externalApplication,
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    padding: const EdgeInsets.symmetric(vertical: Space.xsPlus),
                     child: Text(
                       bidi(t('Watch \u0627\u0644\u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0646\u0648\u0631\u0627\u0646\u064a\u0629')),
                       style: ty.bodyMd.weight(600).copyWith(color: c.primary, decoration: TextDecoration.underline, decorationColor: c.primary),

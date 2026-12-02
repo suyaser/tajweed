@@ -41,9 +41,9 @@ class GoldDivider extends StatelessWidget {
           child: Row(
             children: [
               line(),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Icon(Icons.star, size: 12, color: gold),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               line(),
             ],
           ),
@@ -129,11 +129,11 @@ class AppButton extends StatelessWidget {
                   mainAxisSize: block ? MainAxisSize.max : MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 8)],
+                    if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: Space.sm)],
                     Flexible(
                       child: Text(label, style: style, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, maxLines: 2),
                     ),
-                    if (iconEnd != null) ...[const SizedBox(width: 8), Icon(iconEnd, size: 20, color: fg)],
+                    if (iconEnd != null) ...[const SizedBox(width: Space.sm), Icon(iconEnd, size: 20, color: fg)],
                   ],
                 ),
               ),
@@ -201,7 +201,7 @@ class AppChip extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (icon != null) Icon(_filled(icon!, fill ?? pressed ?? false), size: 16, color: fg),
-        if (icon != null && label != null) const SizedBox(width: 4),
+        if (icon != null && label != null) const SizedBox(width: Space.xs),
         if (label != null)
           Flexible(
             child: Text(
@@ -216,7 +216,7 @@ class AppChip extends StatelessWidget {
     final box = Container(
       height: h,
       constraints: BoxConstraints(minWidth: h),
-      padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : (toggle ? 14 : 12)),
+      padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : (toggle ? Space.chipXLg : Space.smPlus)),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(Radii.control),
@@ -290,11 +290,11 @@ class Segmented<V> extends StatelessWidget {
     final c = context.c;
     return Container(
       height: small ? 40 : 48,
-      padding: EdgeInsets.all(small ? 2 : 4),
+      padding: EdgeInsets.all(small ? Space.xxs : Space.xs),
       decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
       child: Row(
         children: [
-          for (final (i, o) in options.indexed) ...[if (i > 0) const SizedBox(width: 4), Expanded(child: _segment(context, o, o.value == value))],
+          for (final (i, o) in options.indexed) ...[if (i > 0) const SizedBox(width: Space.xs), Expanded(child: _segment(context, o, o.value == value))],
         ],
       ),
     );
@@ -318,12 +318,12 @@ class Segmented<V> extends StatelessWidget {
           onTap: () => onChanged(o.value),
           child: Container(
             decoration: BoxDecoration(borderRadius: r),
-            padding: EdgeInsets.symmetric(horizontal: small ? 12 : 16),
+            padding: EdgeInsets.symmetric(horizontal: small ? Space.smPlus : Space.md),
             alignment: Alignment.center,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (o.icon != null) ...[Icon(o.icon, size: 18, color: style.color), const SizedBox(width: 6)],
+                if (o.icon != null) ...[Icon(o.icon, size: 18, color: style.color), const SizedBox(width: Space.xsPlus)],
                 Flexible(
                   child: Text(o.label, style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
@@ -534,7 +534,7 @@ class PageHeader extends StatelessWidget {
               style: ty.ornament.copyWith(color: c.gold),
             ),
           ),
-        const SizedBox(height: 4),
+        const SizedBox(height: Space.xs),
         if (stacked) ...[
           Text(ar ?? en, style: arTitle, textAlign: TextAlign.center, textDirection: TextDirection.rtl),
           if (!isAr)
@@ -563,7 +563,7 @@ class PageHeader extends StatelessWidget {
             ],
           ),
         if (items.isNotEmpty) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: Space.xs),
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -581,7 +581,7 @@ class PageHeader extends StatelessWidget {
           ),
           if (place != null) Text(place!, textAlign: TextAlign.center, style: ty.bodyMd.copyWith(color: c.secondary)),
         ],
-        if (!plain) ...[const SizedBox(height: 10), const GoldDivider()],
+        if (!plain) ...[const SizedBox(height: Space.chipX), const GoldDivider()],
       ],
     );
   }
@@ -629,7 +629,7 @@ class StepBar extends StatelessWidget {
       label: t('Lesson steps'),
       container: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: Space.sm),
+        padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.sm),
         decoration: BoxDecoration(color: c.surfaceContainerLowest, borderRadius: BorderRadius.circular(Radii.card), boxShadow: c.shadowCard),
         child: Stack(
           children: [
@@ -663,7 +663,7 @@ class StepBar extends StatelessWidget {
     if (s == StepMark.current) {
       // ring-2 ring-primary ring-offset-2
       node = Container(
-        padding: const EdgeInsets.all(2),
+        padding: const EdgeInsets.all(Space.xxs),
         decoration: BoxDecoration(
           color: c.surfaceContainerLowest,
           shape: BoxShape.circle,
@@ -696,12 +696,12 @@ class StepBar extends StatelessWidget {
     final body = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Padding(
-        padding: EdgeInsets.only(top: s == StepMark.current ? 4 : 8),
+        padding: EdgeInsets.only(top: s == StepMark.current ? Space.xs : Space.sm),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             node,
-            SizedBox(height: s == StepMark.visited ? 2 : 4),
+            SizedBox(height: s == StepMark.visited ? Space.xxs : Space.xs),
             if (s == StepMark.visited)
               Container(
                 width: 4,
@@ -767,7 +767,7 @@ class Nudge extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.only(top: Space.smPlus),
               child: Icon(Icons.info_outline, size: 20, color: c.primary),
             ),
             const SizedBox(width: Space.sm),
@@ -780,7 +780,7 @@ class Nudge extends StatelessWidget {
                   runSpacing: Space.xs,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      padding: const EdgeInsets.symmetric(vertical: Space.xsPlus),
                       child: Text(text, style: context.type.bodyMd.copyWith(color: c.onSurface)),
                     ),
                     ?action,
@@ -1079,7 +1079,7 @@ class PagerDots extends StatelessWidget {
                   borderRadius: BorderRadius.circular(Radii.bar),
                 ),
               );
-              if (onPick == null) return SizedBox(width: 12, height: 24, child: Center(child: dot));
+              if (onPick == null) return SizedBox(width: Space.smPlus, height: Space.lg, child: Center(child: dot));
               final on = i <= reached;
               return Semantics(
                 button: true,
@@ -1196,7 +1196,7 @@ class ExampleFrame extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: c.surfaceContainer)),
               ),
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: Space.xs),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -1251,7 +1251,7 @@ class AudioControls extends StatelessWidget {
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: onPlay,
-                  child: SizedBox(width: 56, height: 56, child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 28, color: c.onPrimary)),
+                  child: SizedBox(width: Space.play, height: Space.play, child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 28, color: c.onPrimary)),
                 ),
               ),
             ),
@@ -1322,7 +1322,7 @@ class LetterTile extends StatelessWidget {
     final c = context.c;
     return Container(
       constraints: const BoxConstraints(minWidth: 56, minHeight: 64),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xsPlus),
       decoration: bare
           ? null
           : BoxDecoration(
@@ -1448,7 +1448,7 @@ class ListRow extends StatelessWidget {
       ],
     );
     final body = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.smPlus),
       child: stack && child != null ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.sm, children: [head, child!]) : head,
     );
     return onTap == null

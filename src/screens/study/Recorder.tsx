@@ -87,7 +87,7 @@ export function RecordControl({ r, offReason = t("Recording isn't available here
 export function CompareControl({ r, reciter, model }: { r: Takes; reciter?: () => void; model?: (rec: Recording) => void }) {
   const { audio, last } = r
   if (!last || r.recording) return <p className="text-body-md text-on-surface-variant">{t('Record first, then compare.')}</p>
-  const btn = 'h-auto min-h-14 flex-1 flex-col gap-0.5 px-2 py-2'
+  const btn = 'h-auto min-h-14 flex-1 flex-col gap-space-2xs px-space-sm py-space-sm'
   return (
     <div className="flex gap-space-sm" role="group" aria-label={t('Compare')}>
       {reciter && !audio.offline && (
@@ -103,7 +103,7 @@ export function CompareControl({ r, reciter, model }: { r: Takes; reciter?: () =
   )
 }
 
-const Private = () => <p className="flex items-center gap-1.5 text-caption text-on-surface-variant"><Icon name="lock" size={14} />{t('Recordings stay on this device.')}</p>
+const Private = () => <p className="flex items-center gap-space-xs-plus text-caption text-on-surface-variant"><Icon name="lock" size={14} />{t('Recordings stay on this device.')}</p>
 
 /**
  * Record and compare in one block (drill, Recite fallback). With `model` (reciter, then me) and `reciter` (the
@@ -155,8 +155,8 @@ export function PassageRecite({ from, to, audio, doneLabel, onDone, onReady }: {
     <div className="flex flex-col gap-space-md">
       {!onReady && <p className="text-body-lg text-on-surface"><Tx>{t('Recite {x}. Listen first, then recite it yourself and record.', { x: rangeRef(from, to) })}</Tx></p>}
       <section className="rounded-card border border-outline-variant bg-surface-container-lowest p-space-md sm:p-space-lg">
-        <p className="mb-space-xs flex items-center gap-1.5 text-label font-semibold tracking-wider text-secondary"><Icon name="bookmark" size={16} /><span lang="ar">{rangeRef(from, to)}</span></p>
-        {loading && <div role="status" className="flex flex-col gap-3 py-space-md"><span className="sr-only">{t('Loading the text…')}</span>{[0, 1, 2].map(i => <Skeleton key={i} className="h-6 w-full" />)}</div>}
+        <p className="mb-space-xs flex items-center gap-space-xs-plus text-label font-semibold tracking-wider text-secondary"><Icon name="bookmark" size={16} /><span lang="ar">{rangeRef(from, to)}</span></p>
+        {loading && <div role="status" className="flex flex-col gap-space-sm-plus py-space-md"><span className="sr-only">{t('Loading the text…')}</span>{[0, 1, 2].map(i => <Skeleton key={i} className="h-6 w-full" />)}</div>}
         {error && <p className="text-body-md text-on-surface-variant">{error}</p>}
         {ayahs && <Passage ayahs={ayahs} size="read" tajweed={false} />}
       </section>

@@ -66,7 +66,7 @@ function SheetContent({
           side === "top" &&
             "inset-x-0 top-0 h-auto border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
           side === "bottom" &&
-            "inset-x-0 bottom-0 mx-auto h-auto max-h-[85dvh] max-w-[680px] rounded-t-card border-t border-outline-variant pb-[env(safe-area-inset-bottom)] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+            "inset-x-0 bottom-0 mx-auto h-auto max-h-[85dvh] max-w-read rounded-t-card border-t border-outline-variant pb-[env(safe-area-inset-bottom)] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
           className
         )}
         {...props}
@@ -87,7 +87,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-space-lg pe-16", className)}
+      className={cn("flex flex-col gap-space-xs-plus p-space-lg pe-clear-close", className)}
       {...props}
     />
   )
@@ -97,7 +97,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-space-lg", className)}
+      className={cn("mt-auto flex flex-col gap-space-sm p-space-lg", className)}
       {...props}
     />
   )

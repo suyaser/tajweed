@@ -208,7 +208,7 @@ class _PlayButtonState extends State<PlayButton> {
           child: InkWell(
             borderRadius: BorderRadius.circular(Radii.control),
             onTap: widget.onTap == null ? null : tap,
-            child: SizedBox(width: 48, height: 48, child: Icon(playing ? Icons.pause : Icons.play_arrow, color: c.onPrimaryContainer)),
+            child: SizedBox(width: Space.target, height: Space.target, child: Icon(playing ? Icons.pause : Icons.play_arrow, color: c.onPrimaryContainer)),
           ),
         ),
       );
@@ -563,7 +563,7 @@ class PassageRecite extends StatelessWidget {
                   ],
                 ),
                 if (failed) Text(t('The text needs a connection the first time it is opened.'), style: ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
-                if (verses == null && !failed) ...[for (var i = 0; i < 3; i++) const Padding(padding: EdgeInsets.only(top: 12), child: Skeleton())],
+                if (verses == null && !failed) ...[for (var i = 0; i < 3; i++) const Padding(padding: EdgeInsets.only(top: Space.smPlus), child: Skeleton())],
                 if (verses != null) Passage(ayahs: [for (final v in verses) QAyah.of(v)], size: VerseSize.read),
               ],
             ),

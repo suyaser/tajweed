@@ -203,7 +203,7 @@ export default function Listen({ params }: ScreenProps) {
   const quranCom = `https://quran.com/${s1}/${s1 === s2 ? (a1 === a2 ? a1 : `${a1}-${a2}`) : a1}`
 
   return (
-    <Page width="wide" className="lg:max-w-[1120px]">
+    <Page width="wide" className="lg:max-w-desk">
     <Hint id="listen">{t('Play to hear the reciter, repeat in the pause after each ayah. Tap a word to hear it alone. Record yourself, then play “reciter, then me”.')}</Hint>
     <div data-listen className="grid items-start gap-space-lg lg:grid-cols-[minmax(0,1fr)_360px]">
       <header className="flex flex-wrap items-center justify-between gap-x-space-md gap-y-space-sm lg:col-span-2">
@@ -211,11 +211,11 @@ export default function Listen({ params }: ScreenProps) {
         <label className="flex items-center gap-space-sm">
           <span className="text-label font-semibold text-on-surface-variant">{t('Reciter')}</span>
           <select value={reciter.id} onChange={(e) => { cancelCompare(); setReciterId(e.target.value) }} dir="auto"
-            className={fieldCls('w-auto max-w-[240px] cursor-pointer font-arabic text-body-md')}>
+            className={fieldCls('w-auto max-w-field cursor-pointer font-arabic text-body-md')}>
             {RECITERS.map((r) => <option key={r.id} value={r.id} lang="ar">{r.nameAr}</option>)}
           </select>
         </label>
-        {listenDone && <p className="flex basis-full items-center gap-1 text-body-md text-success" role="status"><Icon name="check_circle" size={18} fill />{t('Listening counted for today')}</p>}
+        {listenDone && <p className="flex basis-full items-center gap-space-xs text-body-md text-success" role="status"><Icon name="check_circle" size={18} fill />{t('Listening counted for today')}</p>}
       </header>
 
       {(params.range && !parsed) || range.to !== wanted.to ? (
@@ -225,7 +225,7 @@ export default function Listen({ params }: ScreenProps) {
         </div>
       ) : null}
 
-      <div className="flex min-w-0 flex-col gap-space-md rounded-card border border-outline-variant bg-surface-container-lowest p-space-md sm:p-space-lg [&_.w]:scroll-mt-20 [&_.w]:scroll-mb-[300px]">
+      <div className="flex min-w-0 flex-col gap-space-md rounded-card border border-outline-variant bg-surface-container-lowest p-space-md sm:p-space-lg [&_.w]:scroll-mt-20 [&_.w]:scroll-mb-clear-player">
         {textError ? (
           <EmptyState icon="cloud_off" title={t("Couldn't load the text.")} action={<Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>{t('Try again')}</Button>}>
             {t('Check your connection. Text you have opened before works offline.')}
@@ -321,7 +321,7 @@ export default function Listen({ params }: ScreenProps) {
               </summary>
               <ul className="flex flex-col divide-y divide-outline-variant px-space-md">
                 {recs.map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-space-sm gap-y-1 py-space-xs">
+                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-space-sm gap-y-space-xs py-space-xs">
                     <span className="text-body-md tabular-nums">{fmtWhen(r.createdAt)}<Sep />{mmss(r.durationMs)}</span>
                     <span className="flex flex-wrap items-center">
                       <Button variant="ghost" size="sm" onClick={() => me(r)} disabled={recording} aria-label={t('Play me, {when}', { when: fmtWhen(r.createdAt) })}><Icon name="play_arrow" size={18} fill />{t('Me')}</Button>
@@ -344,7 +344,7 @@ export default function Listen({ params }: ScreenProps) {
         </Panel>
 
         <div className="flex flex-col gap-space-sm text-body-md">
-          <a href={quranCom} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1 font-medium text-primary"><T>{t('Open on Quran.com')}</T><Icon name="open_in_new" size={18} /></a>
+          <a href={quranCom} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-space-xs font-medium text-primary"><T>{t('Open on Quran.com')}</T><Icon name="open_in_new" size={18} /></a>
           <p className="hidden text-caption text-on-surface-variant lg:block" aria-hidden="true"><T>{t('Keys: Space play · R record · M model, then me · L loop · G gap · S speed · ← next · → previous')}</T></p>
         </div>
       </aside>

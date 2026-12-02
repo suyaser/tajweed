@@ -368,8 +368,11 @@ class AppColors extends ThemeExtension<AppColors> {
 
 /// Spacing (--spacing-*), in logical pixels.
 abstract final class Space {
+  static const double xxs = 2;
   static const double xs = 4;
+  static const double xsPlus = 6;
   static const double sm = 8;
+  static const double smPlus = 12;
   static const double md = 16;
   static const double lg = 24;
   static const double xl = 40;
@@ -377,6 +380,31 @@ abstract final class Space {
   static const double gutterMd = 32;
   static const double gutterLg = 56;
   static const double target = 48;
+  static const double chipX = 10;
+  static const double chipXLg = 14;
+  static const double indent = 20;
+  static const double clearChevron = 32;
+  static const double clearIcon = 48;
+  static const double clearClose = 64;
+  static const double clearBar = 112;
+  static const double control = 48;
+  static const double controlSm = 44;
+  static const double controlXs = 40;
+  static const double controlLg = 52;
+  static const double chip = 28;
+  static const double chipLg = 32;
+  static const double step = 32;
+  static const double play = 56;
+  static const double playLg = 64;
+  static const double topbar = 64;
+  static const double tabbar = 72;
+  static const double rail = 240;
+  static const double menu = 128;
+  static const double dot = 9;
+  static const double dotGap = 3;
+  static const double aside = 260;
+  static const double clearPlayer = 300;
+  static const double stepRail = 19;
 }
 
 /// Radii (--radius-*).
@@ -388,4 +416,5 @@ abstract final class Radii {
   static const double mark = 6;
   static const double fine = 4;
   static const double bar = 3;
+  static const double full = 9999;
 }

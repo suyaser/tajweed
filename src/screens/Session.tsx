@@ -156,8 +156,8 @@ function InClass({ d, s, index }: { d: UserData; s: SessionT; index: number }) {
   return (
     <Page width="narrow">
       <div className="flex flex-wrap items-center justify-between gap-space-sm rounded-card bg-surface-container p-space-sm ps-space-md">
-        <p className="flex min-w-0 flex-wrap items-center gap-x-space-sm gap-y-1 text-body-md">
-          <span className="inline-flex items-center gap-1 font-semibold text-primary"><span aria-hidden="true" className="size-2 rounded-full bg-error motion-safe:animate-pulse" />{t('In class')}</span>
+        <p className="flex min-w-0 flex-wrap items-center gap-x-space-sm gap-y-space-xs text-body-md">
+          <span className="inline-flex items-center gap-space-xs font-semibold text-primary"><span aria-hidden="true" className="size-2 rounded-full bg-error motion-safe:animate-pulse" />{t('In class')}</span>
           {s.teacherName && <bdi lang="ar" className="font-arabic">{s.teacherName}</bdi>}
           {p && <><span className="text-on-surface-variant">{t('Passage {i} of {n}', { i: i + 1, n: passages.length })}</span><ReasonTag p={p} /></>}
         </p>
@@ -245,14 +245,14 @@ function Recheck({ c, sessionId, d }: { c: Correction; sessionId: string; d: Use
   const stillWrong = c.status === 'open' && d.attempts.some((a) => a.kind === 'correction' && a.refId === c.id && a.source === 'teacher' && !a.correct && a.at >= (d.sessions.find((s) => s.id === sessionId)?.createdAt ?? ''))
   return (
     <li className="flex flex-col gap-space-sm p-space-md">
-      <span className="flex flex-col gap-0.5">
+      <span className="flex flex-col gap-space-2xs">
         <span className="flex flex-wrap items-center gap-space-sm"><span className={refCls} lang="ar">{corrLabel(c)}</span> <SeverityTag severity={c.severity} /></span>
         <span className="text-body-md text-on-surface-variant"><T>{ruleNames(c) || t('No rule tagged')}</T>{c.note && <><Sep /><bdi dir="auto">{c.note}</bdi></>}</span>
       </span>
       {c.status === 'resolved' ? (
-        <span className="flex items-center gap-1 text-body-md text-primary"><Icon name="check_circle" size={18} fill />{t('Correct now · closed')}</span>
+        <span className="flex items-center gap-space-xs text-body-md text-primary"><Icon name="check_circle" size={18} fill />{t('Correct now · closed')}</span>
       ) : stillWrong ? (
-        <span className="flex items-center gap-1 text-body-md text-on-surface-variant"><Icon name="replay" size={18} />{t('Still wrong · back in review tomorrow')}</span>
+        <span className="flex items-center gap-space-xs text-body-md text-on-surface-variant"><Icon name="replay" size={18} />{t('Still wrong · back in review tomorrow')}</span>
       ) : (
         <Actions>
           <Button variant="secondary" onClick={() => resolveCorrection(c.id, 'correct', sessionId)}><Icon name="check" size={20} />{t('Correct now')}</Button>
@@ -302,7 +302,7 @@ function CorrectionSheet({ target, verse, d, onClose, onSave }: {
       <div className="grid grid-cols-2 gap-space-sm" role="group" aria-label={t('Severity')}>
         {(['jali', 'khafi'] as const).map((sv) => (
           <button key={sv} type="button" aria-pressed={severity === sv} onClick={() => setSeverity(sv)}
-            className={cn('flex min-h-20 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control border p-space-sm text-center transition-colors',
+            className={cn('flex min-h-20 cursor-pointer flex-col items-center justify-center gap-space-2xs rounded-control border p-space-sm text-center transition-colors',
               severity === sv ? 'border-2 border-primary bg-primary-container text-on-primary-container' : 'border-outline-variant hover:bg-surface-container')}>
             <b lang="ar" className="text-naskh-22 leading-snug">{sv === 'jali' ? 'جلي' : 'خفي'}</b>
             <small className="text-caption text-on-surface-variant">{sv === 'jali' ? t('clear error: a letter or vowel') : t('fine detail of a rule')}</small>

@@ -197,3 +197,17 @@ Once decided, the work splits into separate PRs: **tokens** (§1, before/after s
 - Flutter: `EdgeInsets…(<n>)`, `SizedBox(height|width: <n>)`, `BorderRadius.circular(<n>)`, `fontSize:` in
   `mobile/lib/{screens,app,ui/kit.dart}`.
 - Components: for each name, the files rendering `<Name` and where that file imports it from.
+
+## Log
+
+- **Step 2, tokens (branch `design/tokens`).** §1.1–1.4 done at current values: 20 spacing tokens (scale 2/4/6/8/12/16/
+  24/40 plus named clearances), 11 heights, 7 content widths, 3 line widths, `tracking-wordmark`, `radius-full`. Web:
+  245 numeric spacing classes and every bracketed px/rem value replaced; Heights-table sizes in `ui/`, `kit/`,
+  `Controls.tsx` and `Shell.tsx` (screens' icon and avatar sizes stay numeric: they become component sizes in Figma).
+  Flutter: 70 literals in `EdgeInsets`/`SizedBox` → `Space.*`, `circular(999)` → `Radii.full`. Proof: 215/216 web shots
+  (18 routes × 375/768/1440 × light/dark × ar/en) and 100/100 deterministic Flutter shots pixel-identical; the odd
+  ones out (Guide at 375, Flutter Review) differ between two runs of the same code. Picks: tokens named by role where
+  one exists (`chip-x`, `clear-icon`), by scale step otherwise (`space-xs-plus`); 10 px used vertically maps to
+  `chip-x` too (one value, one token). `tailwind-merge` learns the new names (`src/lib/utils.ts`), otherwise an
+  override no longer replaces a token class (this caught 114 shots on the first pass). Line heights (§1.4) left for
+  the type pass with the Figma `type` collection.

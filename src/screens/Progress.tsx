@@ -46,11 +46,11 @@ const Muted = ({ children, className }: { children: ReactNode; className?: strin
 /** "Title:" then one Arabic name per line, so a wrapped Arabic island never reorders the sentence. */
 function NameList({ title, items }: { title: string; items: [ar: string, detail: string][] }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-space-xs">
       <p className="text-label font-semibold text-on-surface-variant">{title}</p>
       <ul className="flex flex-col">
         {items.map(([ar, detail], i) => (
-          <li key={i} className="flex flex-wrap items-baseline gap-x-space-sm border-b border-surface-container py-1.5 last:border-0">
+          <li key={i} className="flex flex-wrap items-baseline gap-x-space-sm border-b border-surface-container py-space-xs-plus last:border-0">
             <bdi lang="ar" className="font-arabic text-body-lg text-on-surface">{ar}</bdi>
             <span className="text-label text-on-surface-variant">{detail}</span>
           </li>
@@ -71,7 +71,7 @@ function Recitation({ d }: { d: UserData }) {
 
   return (
     <Panel>
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-space-2xs">
         <Eyebrow>{t('From your teacher')}</Eyebrow>
         <h2 className="text-body-lg font-semibold text-on-surface">{t('How you recite')}</h2>
       </div>
@@ -82,7 +82,7 @@ function Recitation({ d }: { d: UserData }) {
           {sessions.length > 0 && (
             <div className="flex flex-col gap-space-sm">
               <p className="text-label font-semibold text-on-surface-variant">{t('Corrections per session')} <span className="font-normal">{t('· newest first')}</span></p>
-              <ul className="flex flex-col gap-1.5">
+              <ul className="flex flex-col gap-space-xs-plus">
                 {sessions.map((s) => {
                   const mine = cs.filter((c) => c.sessionId === s.id)
                   const j = mine.filter((c) => c.severity === 'jali').length
@@ -90,9 +90,9 @@ function Recitation({ d }: { d: UserData }) {
                   return (
                     <li key={s.id} className="grid min-h-8 grid-cols-[7.5em_1fr_auto] items-center gap-x-space-sm">
                       <span className="text-label text-on-surface-variant">{dayLabel(s.on)}</span>
-                      <span className="flex flex-wrap gap-[3px]" aria-hidden="true">
+                      <span className="flex flex-wrap gap-dot-gap" aria-hidden="true">
                         {Array.from({ length: j }, (_, i) => <i key={'j' + i} className="size-3 rounded-bar bg-error" />)}
-                        {Array.from({ length: k }, (_, i) => <i key={'k' + i} className="size-3 rounded-bar border-[1.5px] border-outline" />)}
+                        {Array.from({ length: k }, (_, i) => <i key={'k' + i} className="size-3 rounded-bar border-(length:--border-ring) border-outline" />)}
                       </span>
                       <span className="text-label text-on-surface"><Tx>{`${digits(j)} جلي${SEP}${digits(k)} خفي`}</Tx></span>
                     </li>
@@ -131,7 +131,7 @@ function Recognition({ d }: { d: UserData }) {
 
   return (
     <Panel>
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-space-2xs">
         <Eyebrow>{t('From the quiz')}</Eyebrow>
         <h2 className="text-body-lg font-semibold text-on-surface">{t('What you can recognise')}</h2>
       </div>
@@ -139,7 +139,7 @@ function Recognition({ d }: { d: UserData }) {
         <Muted>{t('Levels start after your first lesson.')}</Muted>
       ) : (
         <>
-          <p className="flex flex-wrap gap-1.5">{LEVELS.map((lv) => <LevelChip key={lv} level={lv} detail={digits(count(lv))} />)}</p>
+          <p className="flex flex-wrap gap-space-xs-plus">{LEVELS.map((lv) => <LevelChip key={lv} level={lv} detail={digits(count(lv))} />)}</p>
           {acc.total > 0 && (
             <p className="text-body-md text-on-surface">{t('In the last 30 days you answered {n} of {m} review questions correctly.', { n: acc.correct, m: acc.total })}</p>
           )}
@@ -156,12 +156,12 @@ function Recognition({ d }: { d: UserData }) {
                 const tr = rows.filter((r) => r.l.topicId === tp.id).sort((a, b) => (b.it?.lapses ?? 0) - (a.it?.lapses ?? 0))
                 if (!tr.length) return null
                 return (
-                  <section key={tp.id} className="flex flex-col gap-1">
+                  <section key={tp.id} className="flex flex-col gap-space-xs">
                     <h3 className="px-space-sm pt-space-xs text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case">{isAr ? tp.nameAr : <><bdi lang="ar">{tp.nameAr}</bdi><Sep />{tp.nameEn}</>}</h3>
                     <ul className="flex flex-col">
                       {tr.map(({ l, it, level, last5, n5, open }) => (
                         <li key={l.id}>
-                          <a href={`#/rules/${l.id}`} className="flex flex-wrap items-center gap-x-space-sm gap-y-1 rounded-control px-space-sm py-space-sm text-on-surface no-underline transition-colors hover:bg-surface-container-low">
+                          <a href={`#/rules/${l.id}`} className="flex flex-wrap items-center gap-x-space-sm gap-y-space-xs rounded-control px-space-sm py-space-sm text-on-surface no-underline transition-colors hover:bg-surface-container-low">
                             <span className="flex min-w-0 flex-1 basis-48 flex-col">
                               <span lang="ar" className="font-arabic text-body-lg">{l.nameAr}</span>
                               <span className="text-label text-on-surface-variant">
@@ -170,7 +170,7 @@ function Recognition({ d }: { d: UserData }) {
                                   : t('not started')}
                               </span>
                             </span>
-                            <span className="flex flex-wrap gap-1">
+                            <span className="flex flex-wrap gap-space-xs">
                               <LevelChip level={level} />
                               {open && <Chip tone="error" icon="flag" fill>{t('teacher correction open')}</Chip>}
                             </span>
@@ -185,7 +185,7 @@ function Recognition({ d }: { d: UserData }) {
           </details>
         </>
       )}
-      <p className="flex items-start gap-1.5 text-label text-on-surface-variant"><Icon name="info" size={16} className="mt-px shrink-0" />{t('This shows you can name a rule. Only your teacher can tell you if you recite it.')}</p>
+      <p className="flex items-start gap-space-xs-plus text-label text-on-surface-variant"><Icon name="info" size={16} className="mt-px shrink-0" />{t('This shows you can name a rule. Only your teacher can tell you if you recite it.')}</p>
     </Panel>
   )
 }
@@ -204,7 +204,7 @@ function Consistency({ d }: { d: UserData }) {
       <WeekDots days={thisWeek.marks} today={thisWeek.marks.includes('future') ? thisWeek.marks.indexOf('future') - 1 : 6} />
       {shown.length > 1 && <ol className="flex flex-col gap-space-sm" aria-label={t('Days studied per week, oldest first')}>
         {shown.slice(0, -1).map((x) => (
-          <li key={x.start} className="flex flex-col gap-1">
+          <li key={x.start} className="flex flex-col gap-space-xs">
             <span className="text-label text-on-surface-variant">{dayLabel(x.start)}</span>
             <WeekDots days={x.marks} compact />
           </li>
@@ -245,7 +245,7 @@ function Goals({ d }: { d: UserData }) {
       </summary>
       <dl className="grid gap-space-sm border-t border-outline-variant p-space-md sm:grid-cols-2 sm:p-space-lg">
         {goals.map(([id, name, value]) => (
-          <div key={id} className="flex flex-col gap-0.5 rounded-control bg-surface-container p-space-md">
+          <div key={id} className="flex flex-col gap-space-2xs rounded-control bg-surface-container p-space-md">
             <dt className="text-label text-on-surface-variant"><b className="text-secondary">{isAr ? digits(id.slice(1)) : id}</b><Sep />{name}</dt>
             <dd className="text-body-md text-on-surface"><Tx>{value}</Tx></dd>
           </div>

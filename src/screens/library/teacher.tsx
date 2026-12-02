@@ -13,7 +13,7 @@ const REASON_ICON: Record<Planned['reason'], string> = { milestone: 'star', corr
 export function SeverityTag({ severity, count }: { severity: 'jali' | 'khafi'; count?: number }) {
   const jali = severity === 'jali'
   return (
-    <span className={cn('inline-flex h-7 shrink-0 items-center gap-1 rounded-control border px-2.5 text-label font-semibold',
+    <span className={cn('inline-flex h-7 shrink-0 items-center gap-space-xs rounded-control border px-chip-x text-label font-semibold',
       jali ? 'border-on-surface bg-on-surface text-surface' : 'border-outline text-on-surface')}>
       {count != null && <span>{digits(count)}</span>}
       <span lang="ar" className="font-arabic">{jali ? 'جلي' : 'خفي'}</span>
@@ -25,8 +25,8 @@ export function SeverityTag({ severity, count }: { severity: 'jali' | 'khafi'; c
 export function ReasonTag({ p }: { p: Planned }) {
   const open = p.reason === 'correction' ? getSnapshot().corrections.find((c) => !c.deletedAt && c.status === 'open' && c.verseKey === p.from) : undefined
   return (
-    <span className="inline-flex flex-wrap items-center gap-1">
-      <span className={cn('inline-flex h-7 items-center gap-1 rounded-control px-2.5 text-label',
+    <span className="inline-flex flex-wrap items-center gap-space-xs">
+      <span className={cn('inline-flex h-7 items-center gap-space-xs rounded-control px-chip-x text-label',
         p.reason === 'milestone' ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container text-on-surface-variant')}>
         <Icon name={REASON_ICON[p.reason]} size={16} fill={p.reason === 'milestone'} />{REASON[p.reason].label}
       </span>
@@ -39,7 +39,7 @@ export function ReasonTag({ p }: { p: Planned }) {
 export function Item({ children, end, className }: { children: ReactNode; end?: ReactNode; className?: string }) {
   return (
     <li className={cn('flex flex-wrap items-center gap-x-space-md gap-y-space-xs px-space-md py-space-sm', className)}>
-      <div className="flex min-w-0 flex-1 basis-40 flex-col gap-0.5">{children}</div>
+      <div className="flex min-w-0 flex-1 basis-40 flex-col gap-space-2xs">{children}</div>
       {end}
     </li>
   )

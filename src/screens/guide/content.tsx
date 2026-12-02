@@ -11,8 +11,8 @@ import guide from '../../../content/guide.json'
 // `app: false` marks what the phone app hides until it has accounts and the teacher log (docs/19 phase 2).
 export const BASICS: { ar: string; en: string; body: string; icon: string }[] = guide.basics.map((b) => ({ ...b, en: t(b.en), body: t(b.body) }))
 
-const BUL = 'flex list-disc flex-col gap-space-xs ps-5 marker:text-gold'
-const NUM = 'flex list-decimal rtl:list-[arabic-indic] flex-col gap-space-xs ps-5 marker:font-semibold marker:text-secondary'
+const BUL = 'flex list-disc flex-col gap-space-xs ps-indent marker:text-gold'
+const NUM = 'flex list-decimal rtl:list-[arabic-indic] flex-col gap-space-xs ps-indent marker:font-semibold marker:text-secondary'
 
 export function Basics() {
   return (
@@ -23,7 +23,7 @@ export function Basics() {
             <Icon name={b.icon} size={22} />
             <span className="absolute -end-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-secondary-container text-caption font-bold text-on-secondary-container">{digits(i + 1)}</span>
           </span>
-          <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex min-w-0 flex-col gap-space-2xs">
             <p className="flex flex-wrap items-baseline gap-x-space-sm">
               {isAr ? <b className="text-body-lg font-semibold text-on-surface">{b.en}</b>
                 : <><b className="text-body-lg font-semibold text-on-surface">{b.en}</b><span lang="ar" className="text-arabic-label text-secondary">{b.ar}</span></>}

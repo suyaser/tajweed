@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon'
 /** Separator between items on one line (dates, eyebrows, counts): a small gold dot, never a "·" glyph, which reads
  *  as the Arabic zero ٠ next to Arabic-Indic digits. Screen readers hear a comma. For plain strings use SEP (i18n). */
 export function Sep({ className }: { className?: string }) {
-  return <><span className="sr-only">, </span><span aria-hidden className={cn('mx-1.5 inline-block size-1 shrink-0 rounded-full bg-gold align-middle', className)} /></>
+  return <><span className="sr-only">, </span><span aria-hidden className={cn('mx-space-xs-plus inline-block size-1 shrink-0 rounded-full bg-gold align-middle', className)} /></>
 }
 
 /** A white card on the sand canvas. `title` (translated) with its Arabic beside it in the English UI. */
@@ -18,7 +18,7 @@ export function Panel({ title, ar, icon, aside, children, className, as: Tag = '
     <Tag {...rest} className={cn('flex min-w-0 flex-col gap-space-md rounded-card border border-outline-variant bg-surface-container-lowest p-space-md sm:p-space-lg', className)}>
       {(title || aside) && (
         <header className="flex items-center justify-between gap-space-sm">
-          <h2 className="flex min-w-0 flex-wrap items-center gap-x-space-sm gap-y-0.5">
+          <h2 className="flex min-w-0 flex-wrap items-center gap-x-space-sm gap-y-space-2xs">
             {icon && <Icon name={icon} size={20} className="text-primary" />}
             {title && <span className="text-body-lg font-semibold text-on-surface">{title}</span>}
             {!isAr && ar && <span lang="ar" dir="rtl" className="text-arabic-label text-on-surface-variant">{ar}</span>}
@@ -38,7 +38,7 @@ export function Page({ children, width = 'default', className }: { children: Rea
       className={cn(
         'mx-auto flex w-full flex-col gap-space-lg py-space-lg',
         'ps-[max(var(--spacing-gutter),env(safe-area-inset-left))] pe-[max(var(--spacing-gutter),env(safe-area-inset-right))] md:px-gutter-md',
-        { narrow: 'max-w-[680px]', default: 'max-w-[760px]', wide: 'max-w-[1120px]' }[width],
+        { narrow: 'max-w-read', default: 'max-w-read-wide', wide: 'max-w-desk' }[width],
         className,
       )}
     >
@@ -50,7 +50,7 @@ export function Page({ children, width = 'default', className }: { children: Rea
 /** The thin gold rule with a small star under a page title (also the lesson header). */
 export function Divider({ className }: { className?: string }) {
   return (
-    <span aria-hidden className={cn('flex w-32 items-center gap-2 opacity-80', className)}>
+    <span aria-hidden className={cn('flex w-32 items-center gap-space-sm opacity-80', className)}>
       <span className="h-px flex-1 bg-gold" /><Icon name="star" size={12} fill className="text-gold" /><span className="h-px flex-1 bg-gold" />
     </span>
   )
@@ -67,8 +67,8 @@ export function PageHeader({ en, ar, eyebrow, detail, place, actions, stacked, p
 }) {
   const items = (detail ?? []).filter((x) => x != null && x !== false && x !== '')
   return (
-    <header className={cn('flex flex-col items-center gap-1 text-center lg:flex-row lg:items-end lg:justify-between lg:gap-space-lg lg:text-start', className)}>
-      <div className="flex w-full min-w-0 flex-col items-center gap-1 lg:w-auto lg:items-start">
+    <header className={cn('flex flex-col items-center gap-space-xs text-center lg:flex-row lg:items-end lg:justify-between lg:gap-space-lg lg:text-start', className)}>
+      <div className="flex w-full min-w-0 flex-col items-center gap-space-xs lg:w-auto lg:items-start">
         {(eyebrow || actions) && (
           <div className={cn('flex min-h-12 w-full items-center gap-space-sm lg:min-h-0', eyebrow ? 'justify-between' : 'justify-end lg:hidden')}>
             {eyebrow && <p className="text-label font-semibold tracking-widest text-secondary uppercase rtl:tracking-normal">{eyebrow}</p>}
@@ -100,7 +100,7 @@ export function PageHeader({ en, ar, eyebrow, detail, place, actions, stacked, p
         )}
         {/* the place (riwayah) on its own line, in gold: it is not one more fact, and a wrap put a bullet before it */}
         {place && <p lang="ar" className="text-body-md text-secondary">{place}</p>}
-        {!plain && <Divider className="mt-1.5 lg:hidden" />}
+        {!plain && <Divider className="mt-space-xs-plus lg:hidden" />}
       </div>
       {actions && <div className="hidden shrink-0 items-center gap-space-xs lg:flex">{actions}</div>}
     </header>
@@ -143,7 +143,7 @@ export function Callout({ variant = 'note', title, icon, children, className }: 
   return (
     <aside className={cn('flex items-start gap-space-sm rounded-e-card rounded-s-sm border-s-2 border-gold p-space-md', v.box, className)}>
       <span className={cn('grid size-7 shrink-0 place-items-center rounded-full', v.badge)}><Icon name={icon ?? v.icon} size={16} /></span>
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-col gap-space-2xs">
         {title && <span className="text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case">{title}</span>}
         <div className="text-body-md text-on-surface">{children}</div>
       </div>
@@ -167,7 +167,7 @@ export function EmptyState({ icon = 'inbox', title, children, action, className 
 
 /**
  * Sticky bottom action bar (the screen's one primary action). Phone: pinned to the bottom with the safe area;
- * ≥ lg: sits inline at the end of the content. Leave room under the content with `pb-28` on phones.
+ * ≥ lg: sits inline at the end of the content. Leave room under the content with `pb-clear-bar` on phones.
  */
 export function BottomBar({ children, className }: { children: ReactNode; className?: string }) {
   return (

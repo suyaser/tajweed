@@ -110,13 +110,13 @@ class _PlanState extends State<Plan> {
                       if (fin != null) ...[
                         if (u.lessonIds.isNotEmpty) const Sep(),
                         Icon(p.finaleDone(u) ? Icons.star : Icons.star_outline, size: 14, color: c.gold),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: Space.xs),
                         Text(fin.label, textDirection: TextDirection.rtl, style: ty.arabicLabel.weight(400).copyWith(color: c.onSurfaceVariant)),
                       ],
                     ]),
                     if (status == UnitStatus.active && u.lessonIds.isNotEmpty)
-                      Padding(padding: const EdgeInsets.only(top: 6), child: ExcludeSemantics(child: ProgressBar(value: n / u.lessonIds.length))),
-                    if (big && chip != null) Padding(padding: const EdgeInsets.only(top: 4), child: chip),
+                      Padding(padding: const EdgeInsets.only(top: Space.xsPlus), child: ExcludeSemantics(child: ProgressBar(value: n / u.lessonIds.length))),
+                    if (big && chip != null) Padding(padding: const EdgeInsets.only(top: Space.xs), child: chip),
                   ]),
                 ),
                 if (!big) ?chip,

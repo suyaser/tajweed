@@ -58,7 +58,7 @@ export function CorrectionStep({ c, audio, onRate, onNext }: {
         {vs.verse ? (
           <VerseBlock text={vs.verse.text} size="focus" reference={verseRef(c.verseKey)} marks={c.wordPosition ? { [c.wordPosition]: 'ring' } : undefined} />
         ) : vs.failed ? <p className="text-body-md text-on-surface-variant">{t('The text needs a connection. Recite from your muṣḥaf.')}</p>
-          : <div role="status" className="flex flex-col gap-3 py-space-md">{[0, 1].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>}
+          : <div role="status" className="flex flex-col gap-space-sm-plus py-space-md">{[0, 1].map(i => <Skeleton key={i} className="h-8 w-full" />)}</div>}
         {c.note && <Callout variant="note" title={t("Your teacher's note: ")}><Tx>{c.note}</Tx></Callout>}
         {lessons.length > 0 && <p className="text-body-md text-on-surface-variant"><Tx>{t('Rule: {x}', { x: lessons.map(l => l!.nameAr).join(' · ') })}</Tx></p>}
       </Panel>

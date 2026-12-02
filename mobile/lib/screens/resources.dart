@@ -60,7 +60,7 @@ class _Ext extends StatelessWidget {
                 WidgetSpan(
                   alignment: PlaceholderAlignment.middle,
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    padding: const EdgeInsetsDirectional.only(start: Space.xs),
                     child: Icon(Icons.open_in_new, size: 16, color: c.primary),
                   ),
                 ),
@@ -217,7 +217,7 @@ class _Credit extends StatelessWidget {
                       WidgetSpan(
                         alignment: PlaceholderAlignment.middle,
                         child: Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 2),
+                          padding: const EdgeInsetsDirectional.only(start: Space.xxs),
                           child: Icon(Icons.open_in_new, size: 14, color: c.primary),
                         ),
                       ),
@@ -279,7 +279,7 @@ class Basics extends StatelessWidget {
                       Container(
                         width: 44,
                         height: 44,
-                        margin: const EdgeInsetsDirectional.only(top: 6),
+                        margin: const EdgeInsetsDirectional.only(top: Space.xsPlus),
                         decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
                         child: Icon(iconOf(b['icon']), size: 22, color: c.primary),
                       ),

@@ -79,8 +79,8 @@ export interface ShellProps {
   children: ReactNode
 }
 
-const iconBtn = 'grid size-12 shrink-0 cursor-pointer place-items-center rounded-full text-on-surface-variant no-underline transition-colors hover:bg-surface-container hover:text-on-surface'
-const bar = 'sticky top-0 z-30 flex h-16 items-center gap-space-xs border-b border-outline-variant bg-surface/85 shadow-top pt-[env(safe-area-inset-top)] backdrop-blur-xl ps-[max(var(--spacing-space-sm),env(safe-area-inset-left))] pe-[max(var(--spacing-space-sm),env(safe-area-inset-right))] box-content'
+const iconBtn = 'grid size-target shrink-0 cursor-pointer place-items-center rounded-full text-on-surface-variant no-underline transition-colors hover:bg-surface-container hover:text-on-surface'
+const bar = 'sticky top-0 z-30 flex h-topbar items-center gap-space-xs border-b border-outline-variant bg-surface/85 shadow-top pt-[env(safe-area-inset-top)] backdrop-blur-xl ps-[max(var(--spacing-space-sm),env(safe-area-inset-left))] pe-[max(var(--spacing-space-sm),env(safe-area-inset-right))] box-content'
 
 export function Shell({ route, theme, textSize = 'm', tajweedPatterns = false, miniPlayer, focusStatus, children }: ShellProps) {
   const meta = META[route.name]
@@ -114,10 +114,10 @@ export function Shell({ route, theme, textSize = 'm', tajweedPatterns = false, m
         {t('Skip to content')}
       </a>
       {rail && <Rail active={meta.tab} current={route.name} />}
-      <div className={cn('flex min-h-[calc(100dvh/var(--zoom))] min-w-0 flex-col', rail && 'lg:ps-60')}>
+      <div className={cn('flex min-h-[calc(100dvh/var(--zoom))] min-w-0 flex-col', rail && 'lg:ps-rail')}>
         {kind === 'focus' && (
           <header className={cn(bar, deskPage && 'lg:hidden')}>
-            <button type="button" className={cn(iconBtn, 'w-auto gap-1 px-space-sm')} onClick={() => navigate(parent)}>
+            <button type="button" className={cn(iconBtn, 'w-auto gap-space-xs px-space-sm')} onClick={() => navigate(parent)}>
               <Icon name="close" /><span className="text-label font-semibold">{t('Close')}</span>
             </button>
             <FocusTitle route={route} ar={meta.ar} en={meta.en} />
@@ -127,7 +127,7 @@ export function Shell({ route, theme, textSize = 'm', tajweedPatterns = false, m
         {kind === 'tab' && <TabBarTop />}
         {deskPage && (
           <header className={cn(bar, 'hidden lg:flex lg:ps-space-lg')}>
-            <a className={cn(iconBtn, 'flex w-auto items-center gap-1 px-space-sm')} href={href(parent)}>
+            <a className={cn(iconBtn, 'flex w-auto items-center gap-space-xs px-space-sm')} href={href(parent)}>
               <Icon name="arrow_back" rtlFlip /><span className="text-label font-semibold">{isAr ? META[parent as RouteName]?.ar ?? META.today.ar : META[parent as RouteName]?.en ?? META.today.en}</span>
             </a>
             <FocusTitle route={route} ar={meta.ar} en={meta.en} />
@@ -148,7 +148,7 @@ export function Shell({ route, theme, textSize = 'm', tajweedPatterns = false, m
           {children}
         </main>
         {hasNav && miniPlayer && (
-          <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 border-t border-outline-variant bg-surface-container-lowest shadow-bar lg:bottom-0 lg:start-60">
+          <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 border-t border-outline-variant bg-surface-container-lowest shadow-bar lg:bottom-0 lg:start-rail">
             {miniPlayer}
           </div>
         )}
@@ -166,7 +166,7 @@ function TabBarTop() {
         <a className={iconBtn} href={href('guide')} aria-label={t('Help')}><Icon name="help" /></a>
       </div>
       <a href={href('today')} className="flex flex-col items-center text-center no-underline">
-        <span lang="ar" className="font-naskh text-[22px] leading-tight font-bold text-primary">مسار التجويد</span>
+        <span lang="ar" className="text-naskh-22 leading-tight font-bold text-primary">مسار التجويد</span>
         {!isAr && <span className="text-caption tracking-wider text-on-surface-variant uppercase">Tajweed Path</span>}
       </a>
       <div className="flex flex-1 items-center justify-end">
@@ -231,13 +231,13 @@ function TabBar({ active }: { active?: Tab }) {
   return (
     <nav aria-label={t('Main')}
       className="fixed inset-x-0 bottom-0 z-30 bg-surface/90 pb-[env(safe-area-inset-bottom)] shadow-bar backdrop-blur-xl lg:hidden">
-      <ul className="mx-auto flex h-[4.5rem] max-w-[480px] items-stretch justify-around px-space-sm">
+      <ul className="mx-auto flex h-tabbar max-w-bar items-stretch justify-around px-space-sm">
         {TABS.map((tab) => {
           const on = tab.id === active
           return (
             <li key={tab.id} className="flex flex-1">
               <a href={href(tab.to)} aria-current={on ? 'page' : undefined}
-                className={cn('flex flex-1 flex-col items-center justify-center gap-0.5 rounded-control no-underline transition-colors',
+                className={cn('flex flex-1 flex-col items-center justify-center gap-space-2xs rounded-control no-underline transition-colors',
                   on ? 'text-primary' : 'text-on-surface-variant hover:text-on-surface')}>
                 <span className={cn('grid h-7 w-14 place-items-center rounded-full transition-colors', on && 'bg-primary-container')}>
                   <Icon name={tab.icon} size={22} fill={on} />
@@ -257,7 +257,7 @@ function TabBar({ active }: { active?: Tab }) {
   )
 }
 
-const railItem = 'flex min-h-12 items-center gap-space-sm rounded-control px-space-md no-underline transition-colors'
+const railItem = 'flex min-h-target items-center gap-space-sm rounded-control px-space-md no-underline transition-colors'
 const railIdle = 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
 const railOn = 'bg-primary-fill text-on-primary font-semibold'
 
@@ -279,13 +279,13 @@ function RailLink({ to, icon, en, ar, on, small }: { to: string; icon: string; e
 function Rail({ active, current }: { active?: Tab; current: RouteName }) {
   return (
     <nav aria-label={t('Main')}
-      className="fixed inset-y-0 start-0 z-40 hidden w-60 flex-col gap-space-lg overflow-y-auto border-e border-outline-variant bg-surface-container-low p-space-md lg:flex">
+      className="fixed inset-y-0 start-0 z-40 hidden w-rail flex-col gap-space-lg overflow-y-auto border-e border-outline-variant bg-surface-container-low p-space-md lg:flex">
       <a href={href('today')} className="flex items-center gap-space-sm px-space-xs py-space-sm no-underline">
         <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-container text-gold">
           <Icon name="auto_awesome" />
         </span>
         <span className="flex flex-col">
-          <span lang="ar" className="font-naskh text-[22px] leading-tight font-bold text-primary">مسار التجويد</span>
+          <span lang="ar" className="text-naskh-22 leading-tight font-bold text-primary">مسار التجويد</span>
           {!isAr && <span className="text-caption tracking-wider text-on-surface-variant uppercase">Tajweed Path</span>}
         </span>
       </a>

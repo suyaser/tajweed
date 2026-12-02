@@ -104,7 +104,7 @@ class _MutunState extends State<Mutun> {
                     SizedBox(
                       width: 32,
                       child: Padding(
-                        padding: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.only(top: Space.sm),
                         child: Text(
                           digits(l.n),
                           textAlign: TextAlign.center,
@@ -168,12 +168,12 @@ class _MutunState extends State<Mutun> {
                                   for (final r in rules)
                                     Material(
                                       color: c.surfaceContainer,
-                                      borderRadius: BorderRadius.circular(999),
+                                      borderRadius: BorderRadius.circular(Radii.full),
                                       child: InkWell(
-                                        borderRadius: BorderRadius.circular(999),
+                                        borderRadius: BorderRadius.circular(Radii.full),
                                         onTap: () => go(context, href('rules', r.id)),
                                         child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                          padding: const EdgeInsets.symmetric(horizontal: Space.smPlus, vertical: Space.xsPlus),
                                           child: Text(
                                             r.nameAr,
                                             textDirection: TextDirection.rtl,

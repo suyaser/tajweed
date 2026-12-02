@@ -189,7 +189,7 @@ class _RulesState extends State<Rules> {
                 borderRadius: BorderRadius.circular(Radii.control),
                 borderSide: BorderSide(color: c.outline),
               ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(vertical: Space.smPlus),
               prefixIcon: Icon(Icons.search, color: c.onSurfaceVariant),
               suffixIcon: _q.text.isEmpty ? null : AppIconButton(icon: Icons.close, label: t('Clear'), onPressed: () => setState(_q.clear)),
             ),
@@ -500,7 +500,7 @@ class _MindMap extends StatelessWidget {
               ExcludeSemantics(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
-                  decoration: BoxDecoration(color: c.primaryFill, borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: c.primaryFill, borderRadius: BorderRadius.circular(Radii.full)),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: Space.sm,
@@ -768,7 +768,7 @@ class _RuleState extends State<RuleScreen> {
               if (lesson.colour != null)
                 Container(
                   height: 28,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: Space.chipX),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(Radii.control),
                     border: Border.all(color: c.outlineVariant),
@@ -813,7 +813,7 @@ class _RuleState extends State<RuleScreen> {
                     onTap: () => go(context, listenPath(x.verseKey)),
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: Space.smPlus),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         spacing: 4,
@@ -925,7 +925,7 @@ class _RuleState extends State<RuleScreen> {
                         spacing: Space.sm,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.only(top: 2),
+                            padding: const EdgeInsets.only(top: Space.xxs),
                             child: Icon(Icons.check, size: 18, color: c.primary),
                           ),
                           Expanded(child: Tx(x)),
@@ -1066,7 +1066,7 @@ class _RuleState extends State<RuleScreen> {
                   spacing: Space.xs,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: Space.xxs),
                       child: Icon(Icons.verified, size: 18, color: c.primary),
                     ),
                     Expanded(

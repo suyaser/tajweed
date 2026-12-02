@@ -72,7 +72,7 @@ export default function Settings({ params }: ScreenProps) {
           <SegmentedControl size="sm" label={t('Theme')} value={s.theme} onChange={(v) => set({ theme: v })}
             options={[{ value: 'light', label: t('Light') }, { value: 'dark', label: t('Dark') }, { value: 'system', label: t('System') }]} />
         </Row>
-        <label className="flex cursor-pointer items-center gap-3 px-space-md py-3">
+        <label className="flex cursor-pointer items-center gap-space-sm-plus px-space-md py-space-sm-plus">
           <span className="grid size-9 shrink-0 place-items-center rounded-control bg-surface-container text-on-surface-variant"><Icon name="texture" size={20} /></span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-body-md font-semibold rtl:text-body-lg">{t('Tajweed patterns')}</span>
@@ -86,7 +86,7 @@ export default function Settings({ params }: ScreenProps) {
         <Reciters value={s.reciterId} onChange={(id) => set({ reciterId: id })} />
         {/* changes lessons and questions before المد المنفصل is taught: folded */}
         <details className="group">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-space-md py-3 text-body-md font-semibold text-on-surface rtl:text-body-lg [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-space-sm-plus px-space-md py-space-sm-plus text-body-md font-semibold text-on-surface rtl:text-body-lg [&::-webkit-details-marker]:hidden">
             <span className="grid size-9 shrink-0 place-items-center rounded-control bg-surface-container text-on-surface-variant"><Icon name="tune" size={20} /></span>
             <span className="flex-1">{t('Advanced')}</span>
             <Icon name="expand_more" size={20} className="text-outline transition-transform group-open:rotate-180" />
@@ -145,7 +145,7 @@ export default function Settings({ params }: ScreenProps) {
 
       <Group en="About" ar="عن التطبيق">
         <Row icon="library_books" href="#/resources" label={t('Credits and sources')} />
-        <p className="px-space-md py-3 text-label font-normal text-on-surface-variant rtl:text-body-md">
+        <p className="px-space-md py-space-sm-plus text-label font-normal text-on-surface-variant rtl:text-body-md">
           <T>{t('Quran text: Tanzil (Uthmani). Tajweed markup: cpfair/quran-tajweed. Word timings: cpfair/quran-align. Recitations: everyayah.com. Everything you do is stored on this device. If you sign in, your progress (not your recordings) is also backed up to your account.')}</T>
         </p>
       </Group>
@@ -172,21 +172,21 @@ function Reciters({ value, onChange }: { value: string; onChange: (id: string) =
     setPlaying(r.id)
   }
   return (
-    <div className="flex flex-col gap-space-xs px-space-md py-3">
+    <div className="flex flex-col gap-space-xs px-space-md py-space-sm-plus">
       <span id="reciter-label" className="text-label font-semibold text-on-surface-variant">{t('Model reciter')}</span>
-      <RadioGroup value={value} onValueChange={onChange} aria-labelledby="reciter-label" className="gap-0.5">
+      <RadioGroup value={value} onValueChange={onChange} aria-labelledby="reciter-label" className="gap-space-2xs">
         {RECITERS.map((r) => {
           const on = value === r.id
           return (
             <div key={r.id} className={cn('flex items-center gap-space-sm rounded-control border ps-space-md pe-space-xs transition-colors',
               on ? 'border-primary/40 bg-primary-container/50' : 'border-transparent hover:bg-surface-container-low')}>
               <RadioGroupItem id={`reciter-${r.id}`} value={r.id} className="relative after:absolute after:-inset-3 after:content-['']" />
-              <label htmlFor={`reciter-${r.id}`} className="flex min-h-12 min-w-0 flex-1 cursor-pointer flex-col justify-center py-1">
+              <label htmlFor={`reciter-${r.id}`} className="flex min-h-12 min-w-0 flex-1 cursor-pointer flex-col justify-center py-space-xs">
                 <span lang="ar" className="text-arabic-body leading-snug font-medium">{r.nameAr}</span>
                 {!isAr && <small className="text-caption text-on-surface-variant">{r.nameEn}</small>}
               </label>
               <button type="button" onClick={() => sample(r)} aria-label={playing === r.id ? t('Stop sample') : t('Play a sample of {name}', { name: r.nameAr })}
-                className={cn('flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 text-label font-semibold transition-colors',
+                className={cn('flex h-10 shrink-0 cursor-pointer items-center gap-space-xs rounded-full px-space-sm-plus text-label font-semibold transition-colors',
                   playing === r.id ? 'bg-primary-fill text-on-primary' : 'bg-surface-container text-on-surface hover:bg-surface-container-high')}>
                 <Icon name={playing === r.id ? 'stop' : 'play_arrow'} size={20} fill />
                 <span aria-hidden="true">{t('Sample')}</span>
@@ -277,7 +277,7 @@ function Data({ lastExportOn }: { lastExportOn: string | null }) {
         <label className="flex w-full flex-col gap-space-sm">
           <span className="sr-only">{t('Restore from a backup')}</span>
           <input className="peer sr-only" type="file" accept="application/json,.json" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
-          <span aria-hidden="true" className="inline-flex h-12 cursor-pointer items-center gap-2 self-start rounded-control border border-outline-variant px-6 text-body-md font-semibold hover:bg-surface-container peer-focus-visible:outline-[1.5px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-focus-visible:outline-solid">
+          <span aria-hidden="true" className="inline-flex h-12 cursor-pointer items-center gap-space-sm self-start rounded-control border border-outline-variant px-space-lg text-body-md font-semibold hover:bg-surface-container peer-focus-visible:outline-(length:--border-ring) peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-focus-visible:outline-solid">
             <Icon name="folder_open" size={20} />{t('Choose a backup file…')}
           </span>
         </label>
@@ -349,8 +349,8 @@ function Reset() {
   const [word, setWord] = useState('')
   const ok = RESET_WORDS.includes(word.trim().toLowerCase())
   return (
-    <section aria-label={t('Reset everything')} className="flex flex-col gap-space-sm rounded-card border border-error/30 bg-error-container/30 px-space-md py-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <section aria-label={t('Reset everything')} className="flex flex-col gap-space-sm rounded-card border border-error/30 bg-error-container/30 px-space-md py-space-sm-plus">
+      <div className="flex flex-wrap items-center gap-space-sm-plus">
         <span className="grid size-9 shrink-0 place-items-center rounded-control bg-error-container text-on-error-container"><Icon name="restart_alt" size={20} /></span>
         <div className="flex min-w-0 flex-1 basis-48 flex-col">
           <span className="text-body-md font-semibold text-error rtl:text-body-lg">{t('Reset everything')}</span>

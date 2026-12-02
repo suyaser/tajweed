@@ -500,7 +500,7 @@ class Legend extends StatelessWidget {
                     onTap: onIsolate == null ? null : () => onIsolate!(on ? null : k),
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: Space.chipXLg),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         spacing: 6,
@@ -748,7 +748,7 @@ class _Transport extends StatelessWidget {
                             child: InkWell(
                               customBorder: const CircleBorder(),
                               onTap: unavailable != null ? null : onPlay,
-                              child: SizedBox(width: 64, height: 64, child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 32, color: c.onPrimary)),
+                              child: SizedBox(width: Space.playLg, height: Space.playLg, child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 32, color: c.onPrimary)),
                             ),
                           ),
                         ),

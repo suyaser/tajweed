@@ -5,7 +5,7 @@ import { Slot } from "radix-ui"
 
 // DESIGN.md chips & metadata badges: 28px tall, 12px text, 14px radius.
 const badgeVariants = cva(
-  "inline-flex h-7 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-control border border-transparent px-3 text-label whitespace-nowrap",
+  "inline-flex h-chip w-fit shrink-0 items-center justify-center gap-space-xs overflow-hidden rounded-control border border-transparent px-space-sm-plus text-label whitespace-nowrap",
   {
     variants: {
       variant: {

@@ -58,7 +58,7 @@ function saveRun(r: SavedRun) {
 /** The example or fact asked last for this lesson, from any source (Learn checks too), so it is not asked again next. */
 const lastAsked = (d: UserData, refId: string) => d.attempts.filter(a => a.kind === 'lesson' && a.refId === refId && a.exampleId).pop()?.exampleId
 
-const COLUMN = 'mx-auto flex w-full max-w-[640px] min-w-0 flex-col gap-space-lg pt-space-sm pb-space-lg'
+const COLUMN = 'mx-auto flex w-full max-w-lesson min-w-0 flex-col gap-space-lg pt-space-sm pb-space-lg'
 
 const DAY_NAME = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(locale, { weekday: 'long', timeZone: 'UTC' })
 
@@ -127,7 +127,7 @@ export default function Review({ params }: ScreenProps) {
     const upcoming = data.items.filter(i => !i.deletedAt && (i.state === 'sabqi' || i.state === 'manzil') && i.dueOn > day).map(i => i.dueOn).sort()[0]
     return (
       <EmptyState
-        className="mx-auto mt-space-lg max-w-[640px]" icon="event_available"
+        className="mx-auto mt-space-lg max-w-lesson" icon="event_available"
         title={data.items.length ? t('Nothing due today.') : t('Nothing to review yet.')}
         action={<Button asChild><a href={href('today')}>{t('Back')}</a></Button>}
       >
@@ -186,7 +186,7 @@ export default function Review({ params }: ScreenProps) {
     )
   }
 
-  if (!question) return <EmptyState className="mx-auto mt-space-lg max-w-[640px]" title={t('This item has no question yet.')} action={<Button onClick={next}>{t('Skip')}</Button>} />
+  if (!question) return <EmptyState className="mx-auto mt-space-lg max-w-lesson" title={t('This item has no question yet.')} action={<Button onClick={next}>{t('Skip')}</Button>} />
 
   const it = entry.item
   const again = !!(entry.relearn || entry.contrast)

@@ -88,7 +88,7 @@ ${fields.map(([n, t]) => `  final ${t} ${n};`).join('\n')}
 
 /// Spacing (--spacing-*), in logical pixels.
 abstract final class Space {
-${Object.entries(spacing).map(([k, v]) => `  static const double ${camel(k.replace(/^space-/, ''))} = ${px(v)};`).join('\n')}
+${Object.entries(spacing).map(([k, v]) => `  static const double ${camel(k.replace(/^space-/, '').replace(/^(\d)x/, (_, n) => 'x'.repeat(+n)))} = ${px(v)};`).join('\n')}
 }
 
 /// Radii (--radius-*).

@@ -94,11 +94,11 @@ async function pickFindAyah(lesson: Lesson, closing?: string): Promise<FindPick 
 
 /** Steps with the rule card one tap away (review S1): worked example at hand, but never during Check (retrieval). */
 const RULE_SHEET: StepId[] = ['say', 'find', 'recite']
-const COLUMN = 'mx-auto flex w-full max-w-[640px] min-w-0 flex-col gap-space-lg pt-space-sm lg:max-w-none'
+const COLUMN = 'mx-auto flex w-full max-w-lesson min-w-0 flex-col gap-space-lg pt-space-sm lg:max-w-none'
 /** Gate and done screens: one centred column on desktop too. */
-const NARROW = `${COLUMN} lg:max-w-[760px]`
+const NARROW = `${COLUMN} lg:max-w-read-wide`
 /** One-column steps (Check, Recite) on desktop. */
-const SOLO = 'flex min-w-0 flex-col gap-space-lg max-lg:contents lg:mx-auto lg:w-full lg:max-w-[760px]'
+const SOLO = 'flex min-w-0 flex-col gap-space-lg max-lg:contents lg:mx-auto lg:w-full lg:max-w-read-wide'
 
 /**
  * From lg a step uses the width: `aside` (the word or ayah) at the start, sticky under the bar, and the step's work
@@ -401,7 +401,7 @@ function VideoLink({ lessonId }: { lessonId: string }) {
   return (
     <a href={`https://www.youtube.com/watch?v=${videos.episodes[v.ep - 1]}&t=${v.t}s`} target="_blank" rel="noopener"
       title={t('م. علاء حامد, episode {n} at {at}', { n: v.ep, at })}
-      className="-my-space-sm inline-flex min-h-11 items-center gap-1.5 self-end rounded-control px-space-sm text-label font-semibold text-primary no-underline hover:bg-surface-container-low">
+      className="-my-space-sm inline-flex min-h-11 items-center gap-space-xs-plus self-end rounded-control px-space-sm text-label font-semibold text-primary no-underline hover:bg-surface-container-low">
       <Icon name="smart_display" size={20} />{t('Watch it explained')}<Icon name="open_in_new" size={14} className="text-outline" />
     </a>
   )
@@ -481,11 +481,11 @@ function Say({ lesson, exs, audio, nextLabel, onNext, onDone, wasDone }: StepPro
         <BottomBar hint={<span id="say-rate">{ok ? t('Did it sound the same?') : t('Play the reciter first, then rate yourself.')}</span>}>
           <div className="grid grid-cols-2 gap-space-sm" role="group" aria-labelledby="say-rate">
             <Button variant="secondary" size="lg" disabled={!ok} aria-pressed={mine === false} onClick={() => rate(false)}
-              className={cn('h-auto min-h-[52px] whitespace-normal', mine === false && 'border-primary bg-surface-container')}>
+              className={cn('h-auto min-h-control-lg whitespace-normal', mine === false && 'border-primary bg-surface-container')}>
               <Icon name="replay" size={20} />{t('Not yet')}
             </Button>
             <Button size="lg" disabled={!ok} aria-pressed={mine === true} onClick={() => rate(true)}
-              className={cn('h-auto min-h-[52px] whitespace-normal', mine === true && 'ring-2 ring-primary ring-offset-2')}>
+              className={cn('h-auto min-h-control-lg whitespace-normal', mine === true && 'ring-2 ring-primary ring-offset-2')}>
               <Icon name="done_all" size={20} />{t('Sounds the same')}
             </Button>
           </div>

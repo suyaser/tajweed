@@ -90,10 +90,10 @@ class WeekDots extends StatelessWidget {
               child: Column(spacing: 6, children: [
                 Text(t(_weekNames[i]), maxLines: 1, style: ty.caption.weight(i == today ? 700 : 400).copyWith(color: i == today ? c.secondary : c.onSurfaceVariant)),
                 Container(
-                  padding: const EdgeInsets.all(2),
+                  padding: const EdgeInsets.all(Space.xxs),
                   decoration: i == today ? BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.gold, width: 2)) : null,
                   child: Container(
-                    margin: EdgeInsets.all(i == today ? 2 : 4),
+                    margin: EdgeInsets.all(i == today ? Space.xxs : Space.xs),
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
@@ -311,7 +311,7 @@ class LessonRow extends StatelessWidget {
                         if (passage != null) ...[
                           if (meta.isNotEmpty) const Sep(),
                           Icon(Icons.verified_outlined, size: 14, color: sub),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: Space.xs),
                           Text(passage!, textDirection: TextDirection.rtl, style: ty.arabicLabel.weight(400).copyWith(color: sub)),
                         ],
                       ]),

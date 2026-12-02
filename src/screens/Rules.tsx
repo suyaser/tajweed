@@ -57,17 +57,17 @@ export default function Rules(_: ScreenProps) {
           <input
             type="search" dir="auto" value={q} onChange={(e) => { setQ(e.target.value); if (e.target.value) setView('list') }}
             placeholder={t('Search · ابحث — e.g. إخفاء or مد')} aria-label={t('Search rules')}
-            className="h-12 w-full min-w-0 rounded-control border border-outline bg-surface-container-lowest ps-12 pe-4 text-body-lg placeholder:text-on-surface-variant"
+            className="h-12 w-full min-w-0 rounded-control border border-outline bg-surface-container-lowest ps-clear-icon pe-space-md text-body-lg placeholder:text-on-surface-variant"
           />
         </label>
         <div className="flex flex-wrap items-center justify-between gap-space-sm lg:flex-nowrap">
           <SegmentedControl label={t('View')} value={view} onChange={setView}
             options={[{ value: 'list', label: t('List') }, { value: 'map', label: t('Map') }]} />
           <details className="group open:basis-full lg:relative lg:open:basis-auto">
-            <summary className="ms-auto flex h-12 w-fit cursor-pointer list-none items-center gap-1 rounded-control px-space-md text-body-md font-semibold text-primary hover:bg-surface-container [&::-webkit-details-marker]:hidden">
+            <summary className="ms-auto flex h-12 w-fit cursor-pointer list-none items-center gap-space-xs rounded-control px-space-md text-body-md font-semibold text-primary hover:bg-surface-container [&::-webkit-details-marker]:hidden">
               <Icon name="palette" size={20} />{t('Colours')}<Icon name="expand_more" size={20} className="transition-transform group-open:rotate-180" />
             </summary>
-            <div className="mt-1 rounded-card border border-outline-variant bg-surface-container-lowest p-space-md shadow-card lg:absolute lg:end-0 lg:z-20 lg:w-[480px]">
+            <div className="mt-space-xs rounded-card border border-outline-variant bg-surface-container-lowest p-space-md shadow-card lg:absolute lg:end-0 lg:z-20 lg:w-bar">
               <Legend colours={COLOUR_KEYS} />
             </div>
           </details>
@@ -75,7 +75,7 @@ export default function Rules(_: ScreenProps) {
       </div>
 
       {/* the map shows every topic itself: no topic list beside it, so its columns get the width */}
-      <div className={cn('grid items-start gap-space-lg', view !== 'map' && 'lg:grid-cols-[260px_1fr]')}>
+      <div className={cn('grid items-start gap-space-lg', view !== 'map' && 'lg:grid-cols-[var(--spacing-aside)_1fr]')}>
         <nav aria-label={t('Topics')} hidden={view === 'map'} className="fade-end -mx-gutter overflow-x-auto px-gutter md:-mx-gutter-md md:px-gutter-md lg:sticky lg:top-24 lg:mx-0 lg:px-0">
           <ul className="flex gap-space-sm lg:flex-col lg:gap-space-xs lg:rounded-card lg:border lg:border-outline-variant lg:bg-surface-container-lowest lg:p-space-sm">
             {byTopic.map(({ tp, all }) => {
@@ -109,7 +109,7 @@ export default function Rules(_: ScreenProps) {
               <section key={tp.id} className="flex flex-col gap-space-md" aria-labelledby={`topic-${tp.id}`}>
                 <header className="flex items-start gap-space-md">
                   <span className="grid size-10 shrink-0 place-items-center rounded-full border border-gold bg-surface-container-lowest text-label font-bold text-secondary">{digits(tp.order + 1)}</span>
-                  <div className="flex min-w-0 flex-col gap-0.5">
+                  <div className="flex min-w-0 flex-col gap-space-2xs">
                     <h2 id={`topic-${tp.id}`} tabIndex={-1} lang="ar" className="scroll-mt-24 text-naskh-22 leading-snug font-bold text-on-surface">{tp.nameAr}</h2>
                     <p className="text-body-md text-on-surface-variant"><T>{isAr ? tp.intro : `${tp.nameEn}. ${tp.intro}`}</T></p>
                   </div>
@@ -133,7 +133,7 @@ export default function Rules(_: ScreenProps) {
                             {!isAr && <span className="text-body-md font-medium text-on-surface-variant">{l.nameEn}</span>}
                             {facts.length > 0 && <span className="text-label font-normal text-on-surface-variant">{facts.map((f, i) => <span key={i} className="whitespace-nowrap">{i > 0 && <Sep />}{f}</span>)}</span>}
                             {/* on a phone the chips go under the name: beside it they squeezed the name and broke its facts line */}
-                            {<span className="flex flex-wrap gap-1 pt-1 sm:hidden">{s.correction && <Chip tone="error" icon="flag" fill>{t('correction open')}</Chip>}<LevelChip level={s.level} /></span>}
+                            {<span className="flex flex-wrap gap-space-xs pt-space-xs sm:hidden">{s.correction && <Chip tone="error" icon="flag" fill>{t('correction open')}</Chip>}<LevelChip level={s.level} /></span>}
                           </span>
                           <span className="contents max-sm:hidden">
                             {s.correction && <Chip tone="error" icon="flag" fill>{t('correction open')}</Chip>}
@@ -171,7 +171,7 @@ function Chooser({ topicId, ls }: { topicId: string; ls: Lesson[] }) {
         {rows.map((l) => (
           <li key={l.id} className="flex flex-wrap items-center justify-between gap-space-sm rounded-control bg-surface-container-lowest p-space-sm">
             {ASK[topicId] ? <Letters letters={l.letters!} /> : <CountBeats min={l.counts!.min} max={l.counts!.max} />}
-            <a href={href('rules', l.id)} className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-space-sm no-underline hover:bg-surface-container">
+            <a href={href('rules', l.id)} className="inline-flex min-h-11 items-center gap-space-xs-plus rounded-control px-space-sm no-underline hover:bg-surface-container">
               <ColourDot colour={l.colour} /><span lang="ar" className="text-arabic-body font-semibold text-on-surface">{l.nameAr}</span>
             </a>
           </li>

@@ -108,7 +108,7 @@ class _ShellPageState extends State<ShellPage> {
       ShellKind.focus => _Bar(children: [
         _CloseButton(onTap: () => leave(context, r)),
         Expanded(child: _title(context, m, r, focus: true)),
-        const SizedBox(width: 48),
+        const SizedBox(width: Space.target),
       ]),
       ShellKind.bare => null,
     };
@@ -185,7 +185,7 @@ class _Bar extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(color: c.surface, border: Border(bottom: BorderSide(color: c.outlineVariant)), boxShadow: c.shadowTop),
         padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top, left: Space.sm, right: Space.sm),
-        child: SizedBox(height: 64, child: Row(spacing: Space.xs, children: children)),
+        child: SizedBox(height: Space.topbar, child: Row(spacing: Space.xs, children: children)),
       ),
     );
   }

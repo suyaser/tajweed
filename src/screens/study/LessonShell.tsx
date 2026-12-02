@@ -62,9 +62,9 @@ export function StepNav({ stateOf, onGo }: { stateOf: (id: StepId) => StepState;
         : s === 'visited' ? t('{x}, visited, not finished', { x: stepName(id) })
           : t('{x}, not started', { x: stepName(id) })
   return (
-    <nav aria-label={t('Lesson steps')} className="rounded-card bg-surface-container-lowest px-1 py-space-sm shadow-card">
+    <nav aria-label={t('Lesson steps')} className="rounded-card bg-surface-container-lowest px-space-xs py-space-sm shadow-card">
       <ol onKeyDown={key} className="relative flex items-start justify-between">
-        <span aria-hidden className="absolute inset-x-6 top-6 h-[1.5px] bg-surface-container-highest" />
+        <span aria-hidden className="absolute inset-x-6 top-6 h-(--border-ring) bg-surface-container-highest" />
         {ids.map((id, k) => {
           const s = stateOf(id)
           const node = (
@@ -79,7 +79,7 @@ export function StepNav({ stateOf, onGo }: { stateOf: (id: StepId) => StepState;
               </span>
             </>
           )
-          const cls = 'relative z-10 flex min-h-12 w-full min-w-0 flex-col items-center gap-1 rounded-control pt-2'
+          const cls = 'relative z-10 flex min-h-12 w-full min-w-0 flex-col items-center gap-space-xs rounded-control pt-space-sm'
           return (
             <li key={id} data-state={s} className="flex min-w-0 flex-1 justify-center">
               {s === 'pending' ? (

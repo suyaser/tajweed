@@ -21,7 +21,7 @@ const AR_LETTER = /[\u0600-\u06FF]/
 /** Every outside link looks the same: teal, underlined, with the "opens elsewhere" icon. */
 const Ext = ({ to, children }: { to: string; children: ReactNode }) => (
   <a href={to} target="_blank" rel="noopener" className="font-semibold text-primary underline underline-offset-4">
-    {children}<Icon name="open_in_new" size={16} className="ms-1 align-middle" />{/* inline: the icon follows the title's last word when it wraps */}
+    {children}<Icon name="open_in_new" size={16} className="ms-space-xs align-middle" />{/* inline: the icon follows the title's last word when it wraps */}
   </a>
 )
 
@@ -37,7 +37,7 @@ function Item({ icon, title, children, extra }: { icon: string; title: ReactNode
   return (
     <li className="flex items-start gap-space-md p-space-md">
       <span className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-container text-on-surface-variant"><Icon name={icon} size={22} /></span>
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-space-xs">
         <b className="text-body-lg font-semibold">{title}</b>
         <span className="text-body-md text-on-surface-variant"><T>{children}</T></span>
         {extra}
@@ -71,16 +71,16 @@ export default function Resources(_: ScreenProps) {
             <Credit key={c.title} title={t(c.title)}>
               {c.en && <Parts parts={(isAr ? c.ar : c.en)!} />}
               {c.reciters && (
-                <ul className="mt-1 list-disc ps-5">
+                <ul className="mt-space-xs list-disc ps-indent">
                   {RECITERS.map((r) => <li key={r.id}><bdi lang="ar" className="font-arabic">{r.nameAr}</bdi>{!isAr && <><Sep />{r.nameEn}</>}</li>)}
                 </ul>
               )}
               {c.editions && (
-                <ul className="list-disc ps-5">
+                <ul className="list-disc ps-indent">
                   {c.editions.map((m) => <li key={m.link}><T>{t(m.text)}</T> <Ext to={m.link}>{t(m.label)}</Ext></li>)}
                 </ul>
               )}
-              {c.after && <p className="mt-1">{t(c.after)}</p>}
+              {c.after && <p className="mt-space-xs">{t(c.after)}</p>}
             </Credit>
           ))}
         </dl>
@@ -91,7 +91,7 @@ export default function Resources(_: ScreenProps) {
 
 function Credit({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 p-space-md">
+    <div className="flex flex-col gap-space-xs p-space-md">
       <dt className="font-semibold text-on-surface">{title}</dt>
       <dd className="text-on-surface-variant">{children}</dd>
     </div>
@@ -108,7 +108,7 @@ function Title({ e }: { e: Entry }) {
 
 function Episodes() {
   return (
-    <span className="flex flex-wrap gap-space-xs pt-1">
+    <span className="flex flex-wrap gap-space-xs pt-space-xs">
       {EPISODES.map((id, i) => (
         <a key={id} href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener" aria-label={t('Episode {n}', { n: i + 1 })} 
           className="grid size-11 place-items-center rounded-full bg-surface-container text-body-md font-semibold text-primary no-underline hover:bg-primary-container">

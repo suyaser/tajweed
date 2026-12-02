@@ -30,7 +30,7 @@ const bi = (en: string, ar: string) => ({ en: t(en), ar })
 function TermRow({ term, from }: { term: Term; from?: string }) {
   const lesson = from ? getLesson(from) : undefined
   return (
-    <li className="flex flex-col gap-0.5 rounded-control bg-surface-container p-space-md">
+    <li className="flex flex-col gap-space-2xs rounded-control bg-surface-container p-space-md">
       <span className="flex flex-wrap items-baseline gap-x-space-sm">
         <span lang="ar" className="text-naskh-22 leading-[1.5] font-bold text-primary">{term.term}</span>
         {!isAr && <span className="text-body-md text-on-surface-variant italic">{term.say}</span>}
@@ -40,7 +40,7 @@ function TermRow({ term, from }: { term: Term; from?: string }) {
         <span className="text-label text-on-surface-variant"><Tx>{t('Literally: {x}', { x: (isAr ? term.arLiteral : term.literal)! })}</Tx></span>
       )}
       {lesson && (
-        <a href={href('rules', lesson.id)} className="mt-0.5 self-start text-label text-primary underline-offset-4 hover:underline">
+        <a href={href('rules', lesson.id)} className="mt-space-2xs self-start text-label text-primary underline-offset-4 hover:underline">
           <Tx>{courseOrder.indexOf(lesson.id) >= 0 ? t('Lesson {n}: {x}', { n: courseOrder.indexOf(lesson.id) + 1, x: lesson.nameAr }) : lesson.nameAr}</Tx>
         </a>
       )}
@@ -124,9 +124,9 @@ export function Teach({ lesson, anchor, audio }: { lesson: Lesson; anchor?: Exam
         <SectionCard n={++n} {...bi('Common mistakes', 'أخطاء شائعة')}>
           <ul className="flex flex-col gap-space-sm">
             {x.mistakes.map((m, i) => (
-              <li key={i} className="flex flex-col gap-1 rounded-control bg-surface-container p-space-md">
-                <span className="flex gap-space-xs text-on-surface-variant"><Icon name="close" size={18} className="mt-0.5 shrink-0 text-error" /><Tx>{m.wrong}</Tx></span>
-                <span className="flex gap-space-xs text-on-surface"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-success" /><Tx>{m.right}</Tx></span>
+              <li key={i} className="flex flex-col gap-space-xs rounded-control bg-surface-container p-space-md">
+                <span className="flex gap-space-xs text-on-surface-variant"><Icon name="close" size={18} className="mt-space-2xs shrink-0 text-error" /><Tx>{m.wrong}</Tx></span>
+                <span className="flex gap-space-xs text-on-surface"><Icon name="check" size={18} className="mt-space-2xs shrink-0 text-success" /><Tx>{m.right}</Tx></span>
               </li>
             ))}
           </ul>

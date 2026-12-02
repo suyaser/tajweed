@@ -47,7 +47,7 @@ function Grid() {
       </div>
       <div className="flex flex-wrap gap-space-md">
         {frames.map(([lang, theme]) => (
-          <figure key={lang + theme} className="flex flex-col gap-1">
+          <figure key={lang + theme} className="flex flex-col gap-space-xs">
             <figcaption className="text-label text-on-surface-variant">{lang.toUpperCase()} · {theme}</figcaption>
             <iframe title={`${lang} ${theme}`} src={`#/dev/components?frame=1&lang=${lang}&theme=${theme}`}
               className="h-[85dvh] rounded-card border border-outline-variant" style={{ width: wide ? 1100 : 390 }} />
@@ -97,7 +97,7 @@ function Frame() {
           <ExampleCard index={ex} total={3} reference="الناس ٤" onPrev={() => setEx(ex - 1)} onNext={() => setEx(ex + 1)} onPick={setEx}
             controls={<AudioControls playing={playing} onPlay={() => setPlaying(!playing)} played={ex > 0 || playing} slow={slow} onSlow={() => setSlow(!slow)} loop={loop} onLoop={() => setLoop(!loop)} />}>
             <p lang="ar" dir="rtl" className="text-quran">
-              مِ<mark className="rounded-md bg-focus-bg px-1.5 text-focus-ink">نْ</mark> شَرِّ
+              مِ<mark className="rounded-md bg-focus-bg px-space-xs-plus text-focus-ink">نْ</mark> شَرِّ
             </p>
           </ExampleCard>
         </Sec>
@@ -202,7 +202,7 @@ function Frame() {
         </Sec>
 
         <Sec title="ui · Input · Label · Select · Switch · Checkbox · RadioGroup">
-          <div className="grid gap-1.5"><Label htmlFor="g-name">Teacher's name</Label><Input id="g-name" placeholder="Shaykh …" /></div>
+          <div className="grid gap-space-xs-plus"><Label htmlFor="g-name">Teacher's name</Label><Input id="g-name" placeholder="Shaykh …" /></div>
           <Select defaultValue="husary">
             <SelectTrigger className="w-full" aria-label="Reciter"><SelectValue /></SelectTrigger>
             <SelectContent>

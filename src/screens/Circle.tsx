@@ -190,11 +190,11 @@ function CircleView({ id, userId }: { id: string; userId: string }) {
                       <Button variant="ghost" className="text-error" onClick={() => setRemoving(m)}>{t('Remove {name}', { name: m.display_name })}</Button>
                     )}
                   </div>
-                  <ol className="grid grid-cols-7 gap-1" aria-label={n === 1 ? t('1 day studied this week') : t('{n} days studied this week', { n })}>
+                  <ol className="grid grid-cols-7 gap-space-xs" aria-label={n === 1 ? t('1 day studied this week') : t('{n} days studied this week', { n })}>
                     {days.map((d, j) => {
                       const on = studied.has(d)
                       return (
-                        <li key={d} className="flex flex-col items-center gap-1">
+                        <li key={d} className="flex flex-col items-center gap-space-xs">
                           <span className={cn('text-caption', j === 6 ? 'font-bold text-primary' : 'text-on-surface-variant')} aria-hidden="true">{labels[j]}</span>
                           <span aria-hidden="true" className={cn('grid size-8 place-items-center rounded-full',
                             on ? 'bg-primary-fill text-on-primary' : 'bg-surface-container', j === 6 && !on && 'ring-2 ring-gold')}>
@@ -225,7 +225,7 @@ function CircleView({ id, userId }: { id: string; userId: string }) {
 
       <Group en="Invite" ar="الدعوة">
         <div className="flex flex-col gap-space-sm p-space-md">
-          <p>{t('Code:')} <bdi dir="ltr" className="rounded-fine bg-surface-container px-2 py-0.5 font-mono text-body-lg tracking-widest">{circle.invite_code}</bdi></p>
+          <p>{t('Code:')} <bdi dir="ltr" className="rounded-fine bg-surface-container px-space-sm py-space-2xs font-mono text-body-lg tracking-widest">{circle.invite_code}</bdi></p>
           <CopyField text={inviteLink(circle.invite_code)} label={t('Invite link')} />
           <p className="text-body-md text-on-surface-variant">{t('Anyone with the code or link who signs in can join (up to 20 members).')}</p>
           {owner && <Button variant="secondary" className="self-start" onClick={() => void rpc('rotate_invite', { p_circle: id })}><Icon name="autorenew" size={20} />{t('Change the code')}</Button>}

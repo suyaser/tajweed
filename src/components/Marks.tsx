@@ -31,12 +31,12 @@ export interface LegendProps {
   notShown?: string[]
 }
 
-const chip = 'inline-flex min-h-12 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-3.5 text-arabic-label text-on-surface no-underline forced-colors:border-[CanvasText]'
+const chip = 'inline-flex min-h-12 items-center gap-space-xs-plus rounded-full border border-outline-variant bg-surface-container-lowest px-chip-x-lg text-arabic-label text-on-surface no-underline forced-colors:border-[CanvasText]'
 
 function RuleChip({ c, selected, onClick }: { c: ColourKey; selected?: boolean; onClick?: () => void }) {
   const style = { '--rc': `var(--t-${c})` } as CSSProperties
-  const inner = <><i aria-hidden="true" className="size-[9px] shrink-0 rounded-full bg-[var(--rc)]" /><span lang="ar">{COLOURS[c].ar}</span></>
-  const cls = cn(chip, selected && 'border-2 border-[var(--rc)] px-[13px]')
+  const inner = <><i aria-hidden="true" className="size-dot shrink-0 rounded-full bg-[var(--rc)]" /><span lang="ar">{COLOURS[c].ar}</span></>
+  const cls = cn(chip, selected && 'border-2 border-[var(--rc)] px-[calc(var(--spacing-chip-x-lg)-1px)]')
   return onClick
     ? <button type="button" className={cn(cls, 'cursor-pointer')} style={style} onClick={onClick} aria-pressed={!!selected}>{inner}</button>
     : <span className={cls} style={style}>{inner}</span>
@@ -45,7 +45,7 @@ function RuleChip({ c, selected, onClick }: { c: ColourKey; selected?: boolean; 
 export function Legend({ colours, isolate, onIsolate, notShown }: LegendProps) {
   return (
     <div className="grid gap-space-sm">
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-space-xs-plus">
         {colours.map((c) => (
           <RuleChip key={c} c={c} selected={onIsolate ? isolate === c : undefined} onClick={onIsolate && (() => onIsolate(isolate === c ? null : c))} />
         ))}
@@ -64,7 +64,7 @@ export function Legend({ colours, isolate, onIsolate, notShown }: LegendProps) {
 export function CorrectionTag({ severity, gloss, count }: { severity: 'jali' | 'khafi'; gloss?: boolean; count?: number }) {
   const jali = severity === 'jali'
   return (
-    <span className={cn('inline-flex min-h-7 items-center gap-1.5 rounded-full border border-on-surface px-2.5 text-label normal-case tracking-normal', jali ? 'bg-on-surface text-surface' : 'bg-surface text-on-surface')}>
+    <span className={cn('inline-flex min-h-7 items-center gap-space-xs-plus rounded-full border border-on-surface px-chip-x text-label normal-case tracking-normal', jali ? 'bg-on-surface text-surface' : 'bg-surface text-on-surface')}>
       <span aria-hidden="true">{jali ? '■' : '□'}</span>
       {count != null && <span className="tabular-nums">{count}</span>}
       <span lang="ar" className="text-arabic-label font-bold">{jali ? 'جلي' : 'خفي'}</span>

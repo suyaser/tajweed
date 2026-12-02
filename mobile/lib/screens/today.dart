@@ -91,7 +91,7 @@ class _TodayState extends State<Today> {
             Text(started ? t('Step {n} of {m}', {'n': stepIds.indexOf(steps['current'] as String) + 1, 'm': stepIds.length}) : t('{n} steps', {'n': stepIds.length}), style: body),
             const Sep(),
             Icon(Icons.schedule, size: 16, color: c.onSurfaceVariant),
-            const SizedBox(width: 4),
+            const SizedBox(width: Space.xs),
             Text(t('About {n} min', {'n': lessonMinutes}), style: body),
           ]),
         ]),

@@ -45,9 +45,9 @@ function Letters({ letters }: { letters: string }) {
   return (
     <div className="flex flex-col gap-space-sm" lang="ar" dir="rtl">
       {groups.map((g, i) => (
-        <div key={i} className="flex flex-col gap-1.5">
+        <div key={i} className="flex flex-col gap-space-xs-plus">
           {g.label && <span className="text-arabic-label text-secondary">{g.label}</span>}
-          <div className="flex flex-wrap gap-2">{g.tiles.map((l, j) => <LetterTile key={j} letter={l} />)}</div>
+          <div className="flex flex-wrap gap-space-sm">{g.tiles.map((l, j) => <LetterTile key={j} letter={l} />)}</div>
         </div>
       ))}
       {note && <span className="text-arabic-label text-on-surface-variant">({note})</span>}
@@ -68,7 +68,7 @@ function MoreExample({ ex, audio }: { ex: Example; audio: StudyAudio }) {
       <PlayButton audio={audio} label={verseRef(ex.verseKey)} onClick={vs.verse && (() => audio.example(vs.verse!, ex))} />
       <div className="min-w-0 flex-1">
         <ExampleVerse ex={ex} vs={vs} spanOnly reference />
-        {ex.note && <p className="pb-2 text-caption text-on-surface-variant"><Tx>{ex.note}</Tx></p>}
+        {ex.note && <p className="pb-space-sm text-caption text-on-surface-variant"><Tx>{ex.note}</Tx></p>}
       </div>
     </li>
   )
@@ -87,9 +87,9 @@ function MunfasilChoice() {
           const on = settings.munfasilLength === n
           return (
             <button key={n} type="button" aria-pressed={on} onClick={() => { updateSettings({ munfasilLength: n }); setChanged(true) }}
-              className={cn('flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-control border p-space-sm transition-colors',
+              className={cn('flex min-h-16 cursor-pointer flex-col items-center justify-center gap-space-xs-plus rounded-control border p-space-sm transition-colors',
                 on ? 'border-primary bg-primary-container text-on-primary-container' : 'border-outline-variant hover:bg-surface-container-low')}>
-              <CountBeats min={n} className="gap-1 [&>span]:size-6" />
+              <CountBeats min={n} className="gap-space-xs [&>span]:size-6" />
               <span className="text-label font-semibold">{countsText(n)}</span>
             </button>
           )
@@ -114,7 +114,7 @@ function Matn({ lines }: { lines: MatnLine[] }) {
     <SectionCard {...bi('In the matn')}>
       <div className="flex flex-col gap-space-sm rounded-control bg-surface-container p-space-md text-center">
         {shown.map(m => (
-          <figure key={m.id} className="flex flex-col gap-0.5">
+          <figure key={m.id} className="flex flex-col gap-space-2xs">
             <blockquote lang="ar" dir="rtl" className="text-naskh-20 leading-[1.9] text-on-surface">
               {m.sadr} <span aria-hidden className="text-gold">۞</span> {m.ajz}
             </blockquote>
@@ -122,7 +122,7 @@ function Matn({ lines }: { lines: MatnLine[] }) {
           </figure>
         ))}
       </div>
-      <a href={`${href('mutun', shown[0].matn)}?from=${shown[0].n}&to=${shown[shown.length - 1].n}`} lang="ar" className="mt-space-sm inline-flex min-h-11 items-center gap-1 text-arabic-label text-primary no-underline hover:underline">
+      <a href={`${href('mutun', shown[0].matn)}?from=${shown[0].n}&to=${shown[shown.length - 1].n}`} lang="ar" className="mt-space-sm inline-flex min-h-11 items-center gap-space-xs text-arabic-label text-primary no-underline hover:underline">
         <Icon name="history_edu" size={18} />{MATN_NAME[shown[0].matn]} {arDigits(shown[0].n)}{shown.length > 1 && `–${arDigits(shown[shown.length - 1].n)}`}
       </a>
     </SectionCard>
@@ -177,8 +177,8 @@ export function RuleBody({ lesson, audio, onRead, example }: { lesson: Lesson; a
           <tbody>
             {lesson.list.map(([a, b], i) => (
               <tr key={i} className="border-b border-surface-container align-top last:border-b-0">
-                <th scope="row" className="py-2.5 pe-space-sm text-start font-medium text-on-surface"><Tx>{a}</Tx></th>
-                <td className="py-2.5 text-on-surface-variant">{b && <Line text={b} />}</td>
+                <th scope="row" className="py-chip-x pe-space-sm text-start font-medium text-on-surface"><Tx>{a}</Tx></th>
+                <td className="py-chip-x text-on-surface-variant">{b && <Line text={b} />}</td>
               </tr>
             ))}
           </tbody>
@@ -269,7 +269,7 @@ export function RuleBody({ lesson, audio, onRead, example }: { lesson: Lesson; a
               {lesson.sources.length > 0 && (
                 <div>
                   <h4 className={SUB}>{t('Sources')}</h4>
-                  <ul className="list-disc ps-5 text-body-md">
+                  <ul className="list-disc ps-indent text-body-md">
                     {lesson.sources.map((s, i) => <li key={i}><Tx>{s.title}</Tx>{s.locator && <span className="text-on-surface-variant"> · <Tx>{s.locator}</Tx></span>}</li>)}
                   </ul>
                 </div>

@@ -84,8 +84,11 @@
   --color-ring: var(--color-primary);
 
   /* spacing (DESIGN.md) → p-space-md, gap-space-lg, px-gutter … */
+  --spacing-space-2xs: 0.125rem;     /* 2: title ↔ subtitle stacks */
   --spacing-space-xs: 0.25rem;
+  --spacing-space-xs-plus: 0.375rem; /* 6: icon ↔ label in chips and rows */
   --spacing-space-sm: 0.5rem;
+  --spacing-space-sm-plus: 0.75rem;  /* 12: control inner padding */
   --spacing-space-md: 1rem;
   --spacing-space-lg: 1.5rem;
   --spacing-space-xl: 2.5rem;
@@ -93,6 +96,42 @@
   --spacing-gutter-md: 2rem;
   --spacing-gutter-lg: 3.5rem;
   --spacing-target: 48px;
+  --spacing-chip-x: 0.625rem;        /* 10: chip and toggle sides */
+  --spacing-chip-x-lg: 0.875rem;     /* 14: large chip sides */
+  --spacing-indent: 1.25rem;         /* 20: list and step indent */
+  --spacing-clear-chevron: 2rem;     /* 32: room for a select's chevron */
+  --spacing-clear-icon: 3rem;        /* 48: room for an inline icon button */
+  --spacing-clear-close: 4rem;       /* 64: room for a sheet's close button */
+  --spacing-clear-bar: 7rem;         /* 112: room above the pinned bottom bar on phones */
+
+  /* heights (DESIGN.md Heights) → h-control, size-play … */
+  --spacing-control: 48px;
+  --spacing-control-sm: 44px;
+  --spacing-control-xs: 40px;        /* small segmented control */
+  --spacing-control-lg: 52px;
+  --spacing-chip: 28px;
+  --spacing-chip-lg: 32px;
+  --spacing-step: 32px;              /* step node */
+  --spacing-play: 56px;
+  --spacing-play-lg: 64px;
+  --spacing-topbar: 64px;
+  --spacing-tabbar: 72px;
+  --spacing-rail: 15rem;             /* 240: the desktop side rail */
+  --spacing-menu: 8rem;              /* a menu's least width */
+  --spacing-dot: 9px;                /* a legend colour dot */
+  --spacing-dot-gap: 3px;            /* between day dots */
+  --spacing-aside: 260px;            /* the desktop index column beside a rule or the rules list */
+  --spacing-clear-player: 300px;     /* keeps the playing word above Listen's pinned player */
+  --spacing-step-rail: 19px;         /* the step rail's centre line from the list's start edge */
+
+  /* content widths (DESIGN.md Spacing) → max-w-lesson … */
+  --container-field: 240px;          /* a select that sizes to its text */
+  --container-bar: 480px;            /* the tab bar */
+  --container-narrow: 560px;         /* onboarding, recovery */
+  --container-lesson: 640px;         /* lesson, review */
+  --container-read: 680px;           /* reading pages, sheets */
+  --container-read-wide: 760px;      /* wide reading pages */
+  --container-desk: 1120px;          /* the desktop grid */
 
   /* radii: rounded-control (buttons, inputs, pills), rounded-card (cards, panels) */
   --radius-control: 14px;
@@ -102,6 +141,13 @@
   --radius-mark: 6px;        /* a highlighted word or ayah */
   --radius-fine: 4px;        /* checkboxes, code chips */
   --radius-bar: 3px;         /* progress bars, thin rails */
+  --radius-full: 9999px;     /* chips, pills, round buttons */
+
+  /* line widths for rings and accents → border-(length:--border-ring) … */
+  --border-ring: 1.5px;      /* step node ring, focus outline on chips */
+  --border-current: 2px;     /* the current step's gold ring */
+  --border-accent: 3px;
+  --tracking-wordmark: 0.2em; /* the Latin wordmark under the Arabic name */      /* the gold rule beside a highlighted line */
 
   /* the single resting shadow (DESIGN.md "ephemeral") and the bottom bar's upward one */
   --shadow-card: 0 4px 20px -2px rgb(30 28 22 / 0.05);

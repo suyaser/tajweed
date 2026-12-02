@@ -24,7 +24,7 @@ const TEXT = cn(
   '[&_.pause]:text-[0.8em] [&_.pause]:text-secondary [&_.br]:text-[0.85em] [&_.br]:text-gold',
 )
 /** Find: each tappable word a chip on its own tinted tile. */
-const CHIPS = '[&_.br]:hidden [&_.w[role=button]]:mx-0.5 [&_.w[role=button]]:my-1.5 [&_.w[role=button]]:inline-block [&_.w[role=button]]:bg-surface-container-low [&_.w[role=button]]:px-2 [&_.w[role=button]]:leading-[1.9] [&_.w[role=button]]:hover:bg-surface-container'
+const CHIPS = '[&_.br]:hidden [&_.w[role=button]]:mx-space-2xs [&_.w[role=button]]:my-space-xs-plus [&_.w[role=button]]:inline-block [&_.w[role=button]]:bg-surface-container-low [&_.w[role=button]]:px-space-sm [&_.w[role=button]]:leading-[1.9] [&_.w[role=button]]:hover:bg-surface-container'
 /** Find results: a labelled badge under the word (in the flow, so nothing is clipped; never over the Quran text). */
 const BADGE: Partial<Record<WordMark, { icon: string; label: string; cls: string }>> = {
   found: { icon: 'check', label: 'Found', cls: 'bg-success-container text-on-success-container' },
@@ -35,7 +35,7 @@ function Badge({ mark }: { mark: WordMark }) {
   const b = BADGE[mark]!
   return (
     <span aria-hidden lang={isAr ? 'ar' : 'en'} dir={isAr ? 'rtl' : 'ltr'}
-      className={cn('mx-auto mt-0.5 mb-1 flex w-fit items-center gap-0.5 rounded-full ps-1 pe-2 text-label leading-6 font-semibold whitespace-nowrap', b.cls)}>
+      className={cn('mx-auto mt-space-2xs mb-space-xs flex w-fit items-center gap-space-2xs rounded-full ps-space-xs pe-space-sm text-label leading-6 font-semibold whitespace-nowrap', b.cls)}>
       <Icon name={b.icon} size={14} />{t(b.label)}
     </span>
   )
@@ -45,7 +45,7 @@ const SIZE = {
   read: 'text-verse-read',
   focus: 'text-verse-focus text-center',
 } as const
-const AYAH_END = 'ayah-end inline-grid min-h-12 min-w-12 place-items-center border-0 bg-transparent px-0.5 font-quran text-[0.85em] leading-none text-gold'
+const AYAH_END = 'ayah-end inline-grid min-h-12 min-w-12 place-items-center border-0 bg-transparent px-space-2xs font-quran text-[0.85em] leading-none text-gold'
 
 /** A run of verse text; `colour` set = a tajweed rule from a named source (design §1.2). */
 export interface TajweedSegment { text: string; colour?: ColourKey | null }
@@ -66,7 +66,7 @@ const BASMALA = BASMALA_PREFIX.trim()
 /** Surah title, and the basmala line for every surah except الفاتحة (its ayah 1) and التوبة (none). Not a numbered ayah. */
 export function SurahOpening({ surah }: { surah: number }) {
   return (
-    <span className="surah-open mt-2 mb-1 block text-center text-on-surface [&>span]:block [&>[role=heading]]:border-y [&>[role=heading]]:border-secondary-container [&>[role=heading]]:py-0.5 [&>[role=heading]]:text-naskh-18 [&>[role=heading]]:leading-[1.6] [&>[role=heading]]:font-bold [&>[role=heading]]:text-secondary">
+    <span className="surah-open mt-space-sm mb-space-xs block text-center text-on-surface [&>span]:block [&>[role=heading]]:border-y [&>[role=heading]]:border-secondary-container [&>[role=heading]]:py-space-2xs [&>[role=heading]]:text-naskh-18 [&>[role=heading]]:leading-[1.6] [&>[role=heading]]:font-bold [&>[role=heading]]:text-secondary">
       <span className="surah-name" role="heading" aria-level={3}>سورة {surahName(surah)}</span>
       {surah !== 1 && surah !== 9 && (
         <span className="basmala">
@@ -272,14 +272,14 @@ export function VerseBlock({
     : join(toks)
   const hasCaption = reference || stopping || actions
   return (
-    <figure className={`verse verse-${size} m-0 grid min-w-0 gap-1 py-2`} lang="ar" dir="rtl" data-isolate={isolate ?? undefined} aria-describedby={hasCaption ? capId : undefined}>
+    <figure className={`verse verse-${size} m-0 grid min-w-0 gap-space-xs py-space-sm`} lang="ar" dir="rtl" data-isolate={isolate ?? undefined} aria-describedby={hasCaption ? capId : undefined}>
       {ayah === 1 && <SurahOpening surah={surah} />}
       <p className={cn(TEXT, SIZE[size], chips && CHIPS)} onKeyDown={onWord ? roving : undefined}>
         <span className="br" aria-hidden="true">﴿</span>{'\u00A0'}{body}<span className="whitespace-nowrap">{'\u00A0'}<span className="br" aria-hidden="true">﴾</span></span>
       </p>
       {hasCaption && (
-        <figcaption id={capId} className={cn('flex flex-wrap items-center gap-3 text-caption text-on-surface-variant', size === 'focus' && 'justify-center')}>
-          {stopping && <em className="stop rounded border border-current px-1.5 text-label font-bold text-on-surface not-italic">◼ وقف{!isAr && <><Sep /><span lang="en" className="font-ui">stopping here</span></>}</em>}
+        <figcaption id={capId} className={cn('flex flex-wrap items-center gap-space-sm-plus text-caption text-on-surface-variant', size === 'focus' && 'justify-center')}>
+          {stopping && <em className="stop rounded border border-current px-space-xs-plus text-label font-bold text-on-surface not-italic">◼ وقف{!isAr && <><Sep /><span lang="en" className="font-ui">stopping here</span></>}</em>}
           {reference && <span className="ref text-arabic-label text-on-surface-variant">{reference}</span>}
           {actions}
         </figcaption>
@@ -312,7 +312,7 @@ export function Passage({ ayahs, size = 'read', tajweed = false, currentAyah, cu
   const word = useCallback((k: string, w: number, t: string) => cb.current.onWord?.(k, w, t), [])
   const ayah = useCallback((k: string) => cb.current.onAyah?.(k), [])
   return (
-    <div className={`verse verse-${size} passage m-0 grid min-w-0 gap-1 py-2`} lang="ar" dir="rtl">
+    <div className={`verse verse-${size} passage m-0 grid min-w-0 gap-space-xs py-space-sm`} lang="ar" dir="rtl">
       <p className={cn(TEXT, SIZE[size], 'text-start')} onKeyDown={onWord ? roving : undefined}>
         {ayahs.map((a, ai) => (
           <Fragment key={a.key}>

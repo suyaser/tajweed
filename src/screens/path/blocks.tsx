@@ -70,7 +70,7 @@ export function WeekDots({ days, today: ti, compact }: { days: DayMark[]; today?
         const isToday = ti === i
         const label = t(WEEK[i])
         return (
-          <li key={i} className="flex flex-col items-center gap-1.5">
+          <li key={i} className="flex flex-col items-center gap-space-xs-plus">
             {!compact && <span aria-hidden className={cn('text-caption whitespace-nowrap', isToday ? 'font-bold text-secondary' : 'text-on-surface-variant')}>{label}</span>}
             <span aria-hidden className={cn(
               'grid place-items-center rounded-full',
@@ -169,7 +169,7 @@ function Row({ link, ar, en, st, finale, meta, passage }: { link: string; ar: st
           {(facts.length > 0 || passage) && (
             <span className={cn('flex flex-wrap items-center text-label font-normal', st !== 'next' && 'text-on-surface-variant')}>
               {facts.map((f, i) => <Fragment key={i}>{i > 0 && <Sep />}<span>{f}</span></Fragment>)}
-              {passage && <>{facts.length > 0 && <Sep />}<span className="inline-flex items-center gap-1"><Icon name="verified" size={14} /><bdi lang="ar" className="font-arabic">{passage}</bdi></span></>}
+              {passage && <>{facts.length > 0 && <Sep />}<span className="inline-flex items-center gap-space-xs"><Icon name="verified" size={14} /><bdi lang="ar" className="font-arabic">{passage}</bdi></span></>}
             </span>
           )}
         </span>
@@ -198,7 +198,7 @@ export function UnitLessons({ u, p }: { u: Unit; p: Progress }) {
   }
   const finale: St = p.finaleDone(u) ? 'done' : p.next.kind === 'finale' && p.next.unit === u ? 'next' : 'locked'
   return (
-    <ul className="-mx-space-sm flex flex-col gap-0.5">
+    <ul className="-mx-space-sm flex flex-col gap-space-2xs">
       {u.lessonIds.map((id) => {
         const l = getLesson(id)!
         const st: St = p.done.has(id) ? 'done' : id === nextId ? 'next' : p.catchUp(id) ? 'catch-up' : 'locked'

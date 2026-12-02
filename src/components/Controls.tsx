@@ -99,14 +99,14 @@ export function EmptyState({ title, children, action, icon }: { title: ReactNode
 export function Nudge({ children, action, onDismiss }: { children: ReactNode; action?: ReactNode; onDismiss?: () => void }) {
   return (
     <div role="note" className="flex items-start gap-space-sm rounded-card border border-outline-variant bg-surface-container-lowest py-space-sm ps-space-md pe-space-xs text-body-md text-on-surface">
-      <Icon name="info" size={20} className="mt-3 text-primary" />
+      <Icon name="info" size={20} className="mt-space-sm-plus text-primary" />
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-space-sm gap-y-space-xs py-space-xs">
-        <p className="min-w-0 flex-1 basis-56 py-1.5">{children}</p>
+        <p className="min-w-0 flex-1 basis-56 py-space-xs-plus">{children}</p>
         {action}
       </div>
       {onDismiss && (
         <button type="button" onClick={onDismiss} aria-label={t('Dismiss')}
-          className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full text-on-surface-variant hover:bg-surface-container">
+          className="grid size-target shrink-0 cursor-pointer place-items-center rounded-full text-on-surface-variant hover:bg-surface-container">
           <Icon name="close" size={20} />
         </button>
       )}
@@ -121,7 +121,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     <UISheet open={open} onOpenChange={(o) => !o && onClose()}>
       <SheetContent dir={isAr ? 'rtl' : 'ltr'} aria-describedby={undefined} className="gap-space-md overflow-y-auto p-space-lg pt-space-md">
         <div aria-hidden="true" className="mx-auto h-1 w-10 shrink-0 rounded-full bg-surface-container-highest" />
-        <SheetTitle className="pe-12">{title}</SheetTitle>
+        <SheetTitle className="pe-clear-icon">{title}</SheetTitle>
         <div className="flex flex-col gap-space-md text-body-md">{children}</div>
       </SheetContent>
     </UISheet>
@@ -152,7 +152,7 @@ export function Row({ icon, label, hint, children, href, className, stack }: {
   stack?: boolean
 }) {
   const head = (
-    <div className={cn('flex min-w-0 flex-1 items-start gap-3', !stack && (hint ? 'basis-60' : 'basis-32'))}>
+    <div className={cn('flex min-w-0 flex-1 items-start gap-space-sm-plus', !stack && (hint ? 'basis-60' : 'basis-32'))}>
       {icon && <span className="grid size-9 shrink-0 place-items-center rounded-control bg-surface-container text-on-surface-variant"><Icon name={icon} size={20} /></span>}
       <div className="flex min-w-0 flex-1 flex-col self-center">
         <span className="text-body-md font-semibold text-on-surface rtl:text-body-lg">{label}</span>
@@ -161,7 +161,7 @@ export function Row({ icon, label, hint, children, href, className, stack }: {
     </div>
   )
   // compact grouped-list row (Stitch settings): 12px block padding, 36px icon tile, 14px label, 12px hint
-  const box = 'flex gap-x-3 gap-y-space-sm px-space-md py-3'
+  const box = 'flex gap-x-space-sm-plus gap-y-space-sm px-space-md py-space-sm-plus'
   if (href)
     return (
       <a href={href} className={cn(box, 'min-h-14 items-center text-on-surface no-underline transition-colors hover:bg-surface-container-low', className)}>
@@ -172,12 +172,12 @@ export function Row({ icon, label, hint, children, href, className, stack }: {
   return (
     <div className={cn(box, stack ? 'flex-col' : 'flex-wrap items-center', className)}>
       {head}
-      {children && <div className={cn('flex flex-wrap items-center gap-space-sm', stack ? (icon ? 'sm:ps-12' : '') : 'ms-auto')}>{children}</div>}
+      {children && <div className={cn('flex flex-wrap items-center gap-space-sm', stack ? (icon ? 'sm:ps-clear-icon' : '') : 'ms-auto')}>{children}</div>}
     </div>
   )
 }
 
-const inputCls = 'h-12 w-full min-w-0 rounded-control border border-outline bg-surface-container-lowest px-4 text-body-lg text-on-surface placeholder:text-on-surface-variant'
+const inputCls = 'h-control w-full min-w-0 rounded-control border border-outline bg-surface-container-lowest px-space-md text-body-lg text-on-surface placeholder:text-on-surface-variant'
 /** Classes for a text input / textarea / select (same look as ui Input). */
 export const fieldCls = (extra?: string) => cn(inputCls, extra)
 
@@ -242,7 +242,7 @@ export interface AudioTransportProps {
   chips?: ReactNode
 }
 
-const tbtn = 'flex h-12 min-w-12 cursor-pointer items-center justify-center gap-1 rounded-full px-space-sm text-label font-semibold text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface'
+const tbtn = 'flex h-control min-w-control cursor-pointer items-center justify-center gap-space-xs rounded-full px-space-sm text-label font-semibold text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface'
 
 /** Docked player transport (design §5.7, §6, §7.5). The ayahs run right to left (Arabic text) in both UI languages, so
  *  the row is pinned LTR: ← Next on the left, Prev → on the right (the ← / → keys do the same); play is never mirrored. */
@@ -250,7 +250,7 @@ export function AudioTransport(p: AudioTransportProps) {
   return (
     <div className="flex flex-col gap-space-md" role="group" aria-label={t('Recitation player')}>
       {p.ayahCount ? (
-        <div className="flex items-center gap-1" dir="rtl">
+        <div className="flex items-center gap-space-xs" dir="rtl">
           {Array.from({ length: p.ayahCount }, (_, i) => (
             <button key={i} type="button" aria-current={i === p.ayahIndex || undefined} aria-label={t('Ayah {n}', { n: i + 1 })}
               onClick={() => p.onSeekAyah?.(i)} disabled={!p.onSeekAyah}
@@ -273,7 +273,7 @@ export function AudioTransport(p: AudioTransportProps) {
           <Icon name="arrow_back" />{t('Next')}
         </button>
         <button type="button" onClick={p.onPlayPause} disabled={!!p.unavailable} aria-label={`${p.playing ? t('Pause') : t('Play')} ${p.label}`}
-          className={cn('grid size-16 cursor-pointer place-items-center rounded-full bg-primary-fill text-on-primary shadow-card transition-transform hover:bg-primary-hover active:scale-95 disabled:cursor-default disabled:opacity-50', p.loading && 'animate-pulse')}>
+          className={cn('grid size-play-lg cursor-pointer place-items-center rounded-full bg-primary-fill text-on-primary shadow-card transition-transform hover:bg-primary-hover active:scale-95 disabled:cursor-default disabled:opacity-50', p.loading && 'animate-pulse')}>
           <Icon name={p.playing ? 'pause' : 'play_arrow'} size={32} fill />
         </button>
         <button type="button" className={tbtn} onClick={p.onPrev} aria-label={t('Previous ayah')}>
@@ -299,7 +299,7 @@ export function RecordButton({ state, seconds = 0, onClick, offReason }: { state
   return (
     <div className="flex items-center gap-space-md">
       <button type="button" data-state={state} onClick={onClick} aria-label={rec ? t('Stop recording') : t('Record')}
-        className={cn('grid size-14 shrink-0 cursor-pointer place-items-center rounded-full border-2 transition-colors',
+        className={cn('grid size-play shrink-0 cursor-pointer place-items-center rounded-full border-2 transition-colors',
           rec ? 'border-error bg-error text-on-error' : 'border-error/60 bg-surface-container-lowest text-error hover:bg-error-container')}>
         <Icon name={rec ? 'stop' : 'mic'} size={28} fill />
       </button>

@@ -32,7 +32,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "flex min-h-12 flex-1 cursor-pointer items-center justify-between gap-4 rounded-control py-3 text-start text-body-lg font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>[data-slot=icon]]:rotate-180",
+          "flex min-h-12 flex-1 cursor-pointer items-center justify-between gap-space-md rounded-control py-space-sm-plus text-start text-body-lg font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>[data-slot=icon]]:rotate-180",
           className
         )}
         {...props}
@@ -55,7 +55,7 @@ function AccordionContent({
       className="overflow-hidden text-body-md data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
       {...props}
     >
-      <div className={cn("pt-0 pb-4", className)}>{children}</div>
+      <div className={cn("pt-0 pb-space-md", className)}>{children}</div>
     </AccordionPrimitive.Content>
   )
 }

@@ -288,7 +288,7 @@ class _SettingsState extends State<SettingsScreen> {
           children: [
             ListRow(icon: Icons.library_books_outlined, label: t('Credits and sources'), onTap: () => go(context, 'resources')),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.smPlus),
               child: Tx(
                 t(
                   'Quran text: Tanzil (Uthmani). Tajweed markup: cpfair/quran-tajweed. Word timings: cpfair/quran-align. Recitations: everyayah.com. Everything you do is stored on this device.',
@@ -352,7 +352,7 @@ class _RecitersState extends State<_Reciters> {
   Widget build(BuildContext context) {
     final c = context.c, ty = context.type;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.smPlus),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 2,
@@ -401,13 +401,13 @@ class _RecitersState extends State<_Reciters> {
                               excludeSemantics: true,
                               child: Material(
                                 color: playing ? c.primaryFill : c.surfaceContainer,
-                                borderRadius: BorderRadius.circular(999),
+                                borderRadius: BorderRadius.circular(Radii.full),
                                 child: InkWell(
-                                  borderRadius: BorderRadius.circular(999),
+                                  borderRadius: BorderRadius.circular(Radii.full),
                                   onTap: () => _sample(r),
                                   child: Container(
                                     height: 40,
-                                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                                    padding: const EdgeInsets.symmetric(horizontal: Space.smPlus),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       spacing: 4,
@@ -646,7 +646,7 @@ class _ResetState extends State<_Reset> {
     final c = context.c, ty = context.type;
     final ok = {'reset', t('reset')}.contains(_word.text.trim().toLowerCase());
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.smPlus),
       decoration: BoxDecoration(
         color: c.errorContainer.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(Radii.card),
@@ -742,7 +742,7 @@ class _RowFoldState extends State<_RowFold> {
         child: InkWell(
           onTap: () => setState(() => _open = !_open),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.smPlus),
             child: Row(spacing: 12, children: [
               Container(
                 width: 36,

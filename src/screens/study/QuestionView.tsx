@@ -30,7 +30,7 @@ function OptionBody({ q, o }: { q: Question; o: Option }) {
   }
   if (q.kind === 'fact')
     return isLetters(o.labelAr)
-      ? <span className="flex flex-wrap justify-center gap-1.5" dir="rtl">{o.labelAr.trim().split(/\s/).map((l, i) => <LetterTile key={i} letter={l} className="min-h-12 bg-transparent" />)}</span>
+      ? <span className="flex flex-wrap justify-center gap-space-xs-plus" dir="rtl">{o.labelAr.trim().split(/\s/).map((l, i) => <LetterTile key={i} letter={l} className="min-h-12 bg-transparent" />)}</span>
       : <span className="text-body-lg"><Tx>{o.labelAr}</Tx></span>
   return null
 }
@@ -48,7 +48,7 @@ function OptionTile({ ar, en, state, children, ...rest }: { ar?: string; en?: st
   const glyph = state === 'wrong' ? 'undo' : state === 'correct' || state === 'revealed' ? 'check_circle' : null
   return (
     <button type="button" {...rest}
-      className={cn('relative flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-card border-2 p-space-sm text-center text-on-surface transition-colors disabled:cursor-default', OPT[state])}>
+      className={cn('relative flex min-h-20 cursor-pointer flex-col items-center justify-center gap-space-xs rounded-card border-2 p-space-sm text-center text-on-surface transition-colors disabled:cursor-default', OPT[state])}>
       {glyph && <Icon name={glyph} size={20} fill={state === 'correct'} className="absolute top-2 end-2" />}
       {ar && <b lang="ar" className="text-arabic-headline font-semibold">{ar}</b>}
       {children}

@@ -30,14 +30,14 @@ export function Summary({ results, items, corrections, today, onMore }: {
     .filter((i): i is ReviewItem => !!i && i.state !== 'closed')
     .sort((a, b) => (a.dueOn < b.dueOn ? -1 : a.dueOn > b.dueOn ? 1 : 0))
   const row = (i: ReviewItem) => (
-    <li key={i.id} className="flex min-h-12 items-center justify-between gap-space-sm border-b border-surface-container py-2 last:border-b-0">
+    <li key={i.id} className="flex min-h-12 items-center justify-between gap-space-sm border-b border-surface-container py-space-sm last:border-b-0">
       <span className="min-w-0"><Tx>{itemName(i.kind, i.refId, corrections)}</Tx></span>
       <Chip icon="event">{dueLabel(i.dueOn, today)}</Chip>
     </li>
   )
   const right = quiz.filter(r => r.correct).length
   return (
-    <section className="mx-auto flex w-full max-w-[640px] flex-col gap-space-lg py-space-lg" aria-labelledby="sum-h">
+    <section className="mx-auto flex w-full max-w-lesson flex-col gap-space-lg py-space-lg" aria-labelledby="sum-h">
       <div className="flex flex-col items-center gap-space-sm text-center">
         <span className="grid size-16 place-items-center rounded-full bg-secondary-container text-on-secondary-container"><Icon name="star" size={32} fill /></span>
         <h2 id="sum-h" className="text-headline-lg text-on-surface">{t('Review done.')}</h2>

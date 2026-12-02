@@ -120,7 +120,7 @@ export function PlayButton({ label, onClick, audio, text, className }: {
 export function PlayOptions({ audio }: { audio: StudyAudio }) {
   if (audio.offline) return null
   return (
-    <span className="flex flex-wrap items-center gap-2">
+    <span className="flex flex-wrap items-center gap-space-sm">
       <Chip icon="speed" pressed={audio.slow} onClick={() => audio.setSlow(!audio.slow)}>{t('Slower')}</Chip>
       <Chip icon="repeat" pressed={audio.loop} onClick={() => audio.setLoop(!audio.loop)}>{t('Loop')}</Chip>
     </span>
