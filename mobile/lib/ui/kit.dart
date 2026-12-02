@@ -1087,7 +1087,7 @@ class _DashedBox extends CustomPainter {
   bool shouldRepaint(_DashedBox old) => old.color != color;
 }
 
-/// The web's Progress: a 8px rounded bar, primary fill.
+/// The web's Progress: a 4px rounded bar, the teal fill on the highest sand track.
 class Progress extends StatelessWidget {
   const Progress({super.key, required this.value, this.label});
   final double value; // 0..1
@@ -1099,8 +1099,8 @@ class Progress extends StatelessWidget {
       label: label,
       value: '${(value * 100).round()}%',
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(Radii.fine),
-        child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: 8, color: c.primaryFill, backgroundColor: c.surfaceContainerHigh),
+        borderRadius: BorderRadius.circular(Radii.full),
+        child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: Space.xs, color: c.primary, backgroundColor: c.surfaceContainerHighest),
       ),
     );
   }
