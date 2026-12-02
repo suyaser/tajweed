@@ -88,7 +88,7 @@ function AlsoRow({ to, icon, title, children }: { to: string; icon: string; titl
 /** The lesson's anchor ayah on Today, its focus marked (docs/ux/refresh.md 9). */
 function TodayVerse({ ex }: { ex: Example }) {
   const vs = useVerse(ex.verseKey)
-  return <div className="-my-space-sm"><ExampleVerse ex={ex} vs={vs} brackets={false} /></div>
+  return <div className="-my-space-sm"><ExampleVerse ex={ex} vs={vs} brackets={false} opening={false} /></div>
 }
 
 export default function Today() {

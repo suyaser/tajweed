@@ -133,8 +133,10 @@ export const flat = (words: TajweedSegment[][]) => words.flatMap((w, i) => (i ? 
  * The example's ayah from the real text, the focus letters highlighted (docs/10 §2). Never tajweed colours.
  * `spanOnly` shows just the example words. Until the ayah loads, or offline, it shows the example's own words.
  */
-export function ExampleVerse({ ex, vs, spanOnly = false, size = 'inline', actions, reference = !spanOnly, brackets }: {
+export function ExampleVerse({ ex, vs, spanOnly = false, size = 'inline', actions, reference = !spanOnly, brackets, opening = true }: {
   ex: Example; vs: VerseState; spanOnly?: boolean; size?: 'inline' | 'read' | 'focus'; actions?: ReactNode; reference?: boolean; brackets?: boolean
+  /** Ayah 1: the surah title and basmala above it (off where only the ayah is wanted, Today). */
+  opening?: boolean
 }) {
   const v = vs.verse
   const ref = reference ? verseRef(ex.verseKey) : undefined
@@ -152,7 +154,7 @@ export function ExampleVerse({ ex, vs, spanOnly = false, size = 'inline', action
   }
   return (
     <VerseBlock
-      segments={flat(words)} focus={[ex.wordFrom, ex.wordTo]} focusText={ex.focus} pauses={v.marks} verseKey={v.verseKey}
+      segments={flat(words)} focus={[ex.wordFrom, ex.wordTo]} focusText={ex.focus} pauses={v.marks} verseKey={opening ? v.verseKey : undefined}
       tajweed={false} size={size} reference={ref} stopping={ex.stopping} actions={actions} brackets={brackets}
     />
   )
