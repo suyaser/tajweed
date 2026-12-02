@@ -101,7 +101,11 @@ class _TodayState extends State<Today> {
         if (anchor != null)
           VersesOf(
             from: anchor.verseKey,
-            builder: (context, vs, _) => ExampleVerse(ex: anchor, verse: vs?.firstOrNull, spanOnly: true, reference: true),
+            // the verse and its reference share the Quran's direction (in English too)
+            builder: (context, vs, _) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: ExampleVerse(ex: anchor, verse: vs?.firstOrNull, spanOnly: true, reference: true),
+            ),
           ),
         Text(started ? t('Step {n} of {m}', {'n': stepIds.indexOf(steps['current'] as String) + 1, 'm': stepIds.length}) : t('{n} steps', {'n': stepIds.length}), style: body),
         fwd(started ? t('Continue lesson') : t('Start lesson'), href('learn', nextLesson.id)),
