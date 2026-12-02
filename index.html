@@ -9,6 +9,7 @@
          onboarded on 2026-11-01, in that theme and language, matching the Figma frames. Options:
          &seed=mid  16 lessons done and unit 1's finale recited, Hidden noon (ikhfa) next, as the refresh frames draw it
          &step=<hear|…|recite>  that lesson step open; &fresh=1  no saved data (the welcome)
+         &nosabaq=1  Review skips today's new-lesson offer and opens on its due list
          The clock is pinned to Wednesday 2 December 2026, 09:00, the frames' date. -->
     <script>
       (function () {
@@ -29,6 +30,7 @@
           items: [], attempts: [], sessions: [], corrections: [], days: [],
           finales: done.length ? [{ unitId: 'u1', on: day(5) }] : [] }))
         var steps = ['hear', 'notice', 'learn', 'say', 'find', 'check', 'recite'], s = steps.indexOf(q.get('step') || '')
+        if (q.get('nosabaq')) localStorage.setItem('tajweed-path:study', JSON.stringify({ skipSabaq: '2026-12-02' }))
         if (s >= 0) localStorage.setItem('tajweed-path:lesson-steps', JSON.stringify({ ikhfa: { done: steps.slice(0, s),
           visited: steps.slice(0, s + 1), current: steps[s], on: '2026-12-02' } }))
       })()

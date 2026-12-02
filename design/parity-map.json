@@ -1363,7 +1363,7 @@
    "lang": "ar",
    "node": "50:6660",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
@@ -1374,7 +1374,7 @@
    "lang": "ar",
    "node": "50:6660",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "mobile"
   },
   {
@@ -1427,7 +1427,7 @@
    "lang": "ar",
    "node": "50:6961",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
@@ -1438,7 +1438,7 @@
    "lang": "ar",
    "node": "50:6961",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "mobile"
   },
   {
@@ -1480,7 +1480,7 @@
    "lang": "ar",
    "node": "50:7228",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
@@ -1523,7 +1523,7 @@
    "lang": "en",
    "node": "50:7544",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
@@ -1534,7 +1534,7 @@
    "lang": "en",
    "node": "50:7544",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "mobile"
   },
   {
@@ -1587,7 +1587,7 @@
    "lang": "en",
    "node": "50:7844",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
@@ -1598,7 +1598,7 @@
    "lang": "en",
    "node": "50:7844",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "mobile"
   },
   {
@@ -1640,7 +1640,7 @@
    "lang": "en",
    "node": "50:8117",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
@@ -2979,7 +2979,7 @@
    "lang": "ar",
    "node": "51:34217",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
@@ -2990,7 +2990,7 @@
    "lang": "ar",
    "node": "51:34217",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "mobile"
   },
   {
@@ -3043,7 +3043,7 @@
    "lang": "ar",
    "node": "51:34272",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
@@ -3054,7 +3054,7 @@
    "lang": "ar",
    "node": "51:34272",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "mobile"
   },
   {
@@ -3096,7 +3096,7 @@
    "lang": "ar",
    "node": "51:34329",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
@@ -3139,7 +3139,7 @@
    "lang": "en",
    "node": "51:34384",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
@@ -3150,7 +3150,7 @@
    "lang": "en",
    "node": "51:34384",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "mobile"
   },
   {
@@ -3203,7 +3203,7 @@
    "lang": "en",
    "node": "51:34440",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
@@ -3214,7 +3214,7 @@
    "lang": "en",
    "node": "51:34440",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "mobile"
   },
   {
@@ -3256,7 +3256,7 @@
    "lang": "en",
    "node": "51:34498",
    "route": "review",
-   "query": "seed=mid",
+   "query": "seed=mid&nosabaq=1",
    "platform": "web"
   },
   {
