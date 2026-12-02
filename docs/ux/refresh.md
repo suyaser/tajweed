@@ -1,7 +1,7 @@
 # Refresh — UX brief
 
-Status: draft, scope approved by the owner 2026-12-02 ("do the refresh and 1 to 9"); frames await approval   ·
-Figma: page **Refresh** in "Tajweed Path"   ·   Source: the design review (Stitch vs shipped, ux-critic), 2026-12-02
+Status: approved 2026-12-02 (scope "do the refresh and 1 to 9", frames "approved, build the full matrix and code"); built   ·
+Figma: page **Refresh** (approval drafts), page **Refreshed screens** (the 180-frame matrix) in "Tajweed Path"   ·   Source: the design review (Stitch vs shipped, ux-critic), 2026-12-02
 
 ## Goal
 Keep Sand & Ink (palette, type, ornament, copy) and fix how the screens are composed: each screen leads to one thing,
@@ -67,6 +67,23 @@ labels named here; the lesson's step logic (what a step asks before Next opens) 
 - **New Arabic strings** (await the owner's proofread): «أيضًا اليوم»، «تُفتح بعد الوحدة {n}»، «التالي: الدرس {n}»،
   «الدروس السابقة ({n})»، «مستحقة اليوم»، «ابدأ المراجعة»، «درس اليوم»، «لم تُحفظ نسخة بعد. احفظ ملفًا من «بياناتك».»،
   «سُجّلت تلاوتك. اضغط لتسمعها.»، «التالي: ردّد», and the Learn card headings «الغنة تتبع الحرف الذي بعدها».
+
+## Parity at hand-off (2026-12-02)
+Web: **156/156** scored frames ≥ 95. Flutter: **55/96** ≥ 95; the owner accepted the Flutter gap for now (below).
+36 web and 24 Flutter frames are states reached only by tapping (Hear after playing, Say after a take, Find with words
+picked): `parity.mjs` skips them and they were checked by eye.
+
+### TODO (future work): Flutter parity to ≥ 95
+Flutter drifted from the frames (which match the shipped web) in small ways; each page below needs Flutter brought to the
+web, then `PARITY=1 flutter test tool/screens_test.dart` and `PARITY_PLATFORM=mobile node --env-file=.env.local
+scripts/parity.mjs <page>`. Scores at hand-off (page: frames below 95 of 8, lowest):
+- path 6 (86.4, dark en 768): done rows' disc, subtitles and labels as the web, unit eyebrow and "Next: lesson 17" case,
+  the Hidden noon gloss, the full-width Plan/Progress control.
+- welcome 6 (90.8, 768): the column and spacing at 768.
+- today 5 (90.9, 375 dark en), rules 5 (92.7; frames from before the refresh), settings 4 (87.4, dark 768),
+  lesson-learn 4 (90.7, 768), lesson-say 4 (94.6, dark), review empty 7 of 8 (92.4).
+- By design, not to fix: Flutter has no Teacher tab and no account section. Where that is the last gap, draw
+  Flutter-specific frames (a three-tab TabBar variant) rather than change the app.
 
 ## States
 Per page as already shipped (docs/DESIGN.md States). New frames in this refresh: Review empty; lesson step before
