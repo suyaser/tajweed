@@ -114,7 +114,8 @@ class AppButton extends StatelessWidget {
       excludeSemantics: semanticLabel != null,
       onTap: semanticLabel != null ? onPressed : null,
       child: Opacity(
-        opacity: onPressed == null && !filledOff ? 0.5 : 1,
+        // a secondary waiting for its step stays legible (the lesson's bottom bar, with its hint above it)
+        opacity: onPressed == null && !filledOff && variant != ButtonVariant.secondary ? 0.5 : 1,
         child: Material(
           color: bg,
           shape: shape,
@@ -447,7 +448,8 @@ class SectionCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   isAr ? ar ?? en : en.toUpperCase(),
-                  style: ty.label.weight(600).copyWith(color: c.onSurfaceVariant, letterSpacing: isAr ? 0 : 0.6),
+                  // an eyebrow: gold, as the refresh's cards (DESIGN: eyebrows are gold)
+                  style: ty.label.weight(isAr ? 700 : 600).copyWith(color: c.secondary, letterSpacing: isAr ? 0 : 0.6),
                 ),
               ),
               if (!isAr && ar != null)
@@ -652,7 +654,7 @@ class LessonHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: isAr ? ty.arabicLabel.copyWith(color: c.secondary) : ty.label.weight(600).copyWith(color: c.secondary, letterSpacing: 0.6),
                   ),
-                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: ty.naskh(22).weight(700).copyWith(color: c.onSurface)),
+                  Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: ty.naskh(22).weight(700).copyWith(color: c.onSurface)),
                 ]),
               ),
             ),
@@ -1374,9 +1376,12 @@ class LetterTile extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: Space.control, minHeight: Space.control),
       padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-      alignment: Alignment.center,
       decoration: BoxDecoration(color: focus ? c.focusBg : c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
-      child: Text(letter, textDirection: TextDirection.rtl, style: context.type.naskh(28).copyWith(height: 1.3, color: focus ? c.focusInk : c.onSurface)),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Text(letter, textDirection: TextDirection.rtl, style: context.type.naskh(28).copyWith(height: 1.3, color: focus ? c.focusInk : c.onSurface)),
+      ),
     );
   }
 }

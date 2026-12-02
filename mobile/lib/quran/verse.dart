@@ -11,6 +11,7 @@ import 'package:flutter/rendering.dart';
 import '../content/content.dart';
 import '../core/types.dart';
 import '../i18n/i18n.dart';
+import '../ui/kit.dart' show WordTile;
 import '../ui/theme.dart';
 import 'quran.dart';
 
@@ -438,7 +439,7 @@ class WordToken extends StatelessWidget {
             TextSpan(text: word),
         ],
       ),
-      style: quranStyle(context, px),
+      style: quranStyle(context, px, color: mark == WordMark.ring ? c.onPrimaryContainer : null),
       textDirection: TextDirection.rtl,
       strutStyle: StrutStyle(fontFamily: Fonts.quran, fontSize: px, height: 1.9, forceStrutHeight: true),
     );
@@ -448,9 +449,20 @@ class WordToken extends StatelessWidget {
       WordMark.wrong => (Icons.close, 'Not this one', c.surfaceContainerHigh, c.onSurfaceVariant),
       _ => null,
     };
+    final label = mark == null ? word : '$word${t(', ')}${t(_markLabel[mark]!)}';
+    // before Check: the library's WordTile (card tile, teal ring when picked)
+    if (mark == null || mark == WordMark.ring) {
+      return Semantics(
+        button: onTap != null,
+        selected: mark == WordMark.ring,
+        label: label,
+        excludeSemantics: true,
+        child: WordTile(picked: mark == WordMark.ring, onTap: onTap, child: text),
+      );
+    }
     return Semantics(
       button: onTap != null,
-      label: mark == null ? word : '$word${t(', ')}${t(_markLabel[mark]!)}',
+      label: label,
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -577,8 +589,8 @@ class VerseBlock extends StatelessWidget {
         ? Directionality(
             textDirection: TextDirection.rtl,
             child: Wrap(
-              spacing: 4,
-              runSpacing: 4,
+              spacing: Space.sm,
+              runSpacing: Space.sm,
               children: [
                 for (var n = 1; n <= ayah.words.length; n++)
                   WordToken(

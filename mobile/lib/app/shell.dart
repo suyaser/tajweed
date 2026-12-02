@@ -99,7 +99,9 @@ class _ShellPageState extends State<ShellPage> {
     final c = context.c;
     final body = NotificationListener<Notification>(onNotification: _onScroll, child: _screen(r));
     final hasNav = m.kind == ShellKind.tab || m.kind == ShellKind.pushed;
-    final top = switch (m.kind) {
+    // the lesson draws its own header row (LessonHeader: Close, its name, the Rule book), so no bar above it
+    final ownBar = r.name == 'learn';
+    final top = ownBar ? null : switch (m.kind) {
       ShellKind.tab => const _TabBarTop(),
       ShellKind.pushed => _Bar(children: [
         AppIconButton(icon: Icons.arrow_back, label: t('Back'), onPressed: () => leave(context, r)),
@@ -117,7 +119,7 @@ class _ShellPageState extends State<ShellPage> {
       body: Column(children: [
         ?top,
         Expanded(
-          child: m.kind == ShellKind.bare
+          child: m.kind == ShellKind.bare || ownBar
               ? SafeArea(bottom: false, child: body)
               : MediaQuery.removePadding(context: context, removeTop: true, child: body),
         ),
