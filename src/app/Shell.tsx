@@ -104,7 +104,9 @@ export function Shell({ route, theme, textSize = 'm', tajweedPatterns = false, m
   const hasNav = kind === 'tab' || kind === 'pushed'
   // A lesson draws its own header row (Close, its name, the Rule book) at every width, in its 640 column, no rail.
   const ownChrome = route.name === 'learn'
-  const rail = hasNav
+  // Review keeps the phone's tab bar away (focus) but reads as a page: a Back bar, and the rail from lg
+  const pageLike = route.name === 'review'
+  const rail = hasNav || pageLike
 
   return (
     <div data-kind={kind} className="min-h-[calc(100dvh/var(--zoom))] bg-background text-on-surface">
@@ -114,7 +116,7 @@ export function Shell({ route, theme, textSize = 'm', tajweedPatterns = false, m
       </a>
       {rail && <Rail active={meta.tab} current={route.name} />}
       <div className={cn('flex min-h-[calc(100dvh/var(--zoom))] min-w-0 flex-col', rail && 'lg:ps-rail')}>
-        {kind === 'focus' && !ownChrome && (
+        {kind === 'focus' && !ownChrome && !pageLike && (
           <header className={bar}>
             <button type="button" className={cn(iconBtn, 'w-auto gap-space-xs px-space-sm')} onClick={() => navigate(parent)}>
               <Icon name="close" /><span className="text-label font-semibold">{t('Close')}</span>
@@ -124,8 +126,8 @@ export function Shell({ route, theme, textSize = 'm', tajweedPatterns = false, m
           </header>
         )}
         {kind === 'tab' && <TabBarTop />}
-        {kind === 'pushed' && (
-          <header className={cn(bar, 'lg:ps-space-lg')}>
+        {(kind === 'pushed' || pageLike) && (
+          <header className={cn(bar, 'lg:ps-space-lg', pageLike && 'lg:hidden')}>
             <a className={iconBtn} href={href(parent)} aria-label={t('Back')}>
               <Icon name="arrow_back" rtlFlip />
             </a>

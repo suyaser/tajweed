@@ -146,7 +146,7 @@ function Frame() {
         </Sec>
 
         <Sec title="kit · EmptyState">
-          <EmptyState icon="event_available" title="Nothing due today." action={<Button variant="secondary">Back to today</Button>}>
+          <EmptyState icon="event_available" title="Nothing due today." action={<Button>Back to today</Button>}>
             Your next review is on Saturday.
           </EmptyState>
         </Sec>

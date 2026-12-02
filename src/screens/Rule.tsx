@@ -45,7 +45,7 @@ export default function Rule({ params }: ScreenProps) {
   if (!lesson) {
     return (
       <Page>
-        <EmptyState icon="search_off" title={t("This rule isn't in the library.")} action={<Button asChild variant="secondary"><a href={href('rules')}>{t('All rules')}</a></Button>}>{t('Check the link, or browse the library.')}</EmptyState>
+        <EmptyState icon="search_off" title={t("This rule isn't in the library.")} action={<Button asChild><a href={href('rules')}>{t('All rules')}</a></Button>}>{t('Check the link, or browse the library.')}</EmptyState>
       </Page>
     )
   }

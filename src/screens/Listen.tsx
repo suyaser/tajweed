@@ -228,7 +228,7 @@ export default function Listen({ params }: ScreenProps) {
 
       <div className="flex min-w-0 flex-col gap-space-md rounded-card border border-outline-variant bg-surface-container-lowest p-space-md sm:p-space-lg [&_.w]:scroll-mt-20 [&_.w]:scroll-mb-clear-player">
         {textError ? (
-          <EmptyState icon="cloud_off" title={t("Couldn't load the text.")} action={<Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>{t('Try again')}</Button>}>
+          <EmptyState icon="cloud_off" title={t("Couldn't load the text.")} action={<Button onClick={() => setAttempt((n) => n + 1)}>{t('Try again')}</Button>}>
             {t('Check your connection. Text you have opened before works offline.')}
           </EmptyState>
         ) : !verses ? (

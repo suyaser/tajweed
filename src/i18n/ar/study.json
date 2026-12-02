@@ -596,5 +596,15 @@
   "Next: lesson {n}": "التالي: الدرس {n}",
   "Earlier lessons ({n})": "الدروس السابقة ({n})",
   "Opens after unit {n}": "تُفتح بعد الوحدة {n}",
-  "{n} of {m} lessons": "{n} من {m} دروس"
+  "{n} of {m} lessons": "{n} من {m} دروس",
+  "Due today": "مستحقة اليوم",
+  "Start review": "ابدأ المراجعة",
+  "Today's lesson": "درس اليوم",
+  "It starts with your first lesson.": "تبدأ مع درسك الأول.",
+  "{n} question": "سؤال واحد",
+  "{n} questions": "سؤال واحد|سؤالان|{n} أسئلة|{n} سؤالًا|{n} سؤال",
+  "And {n} more rule": "وحكم آخر",
+  "And {n} more rules": "و{n} حكم آخر|وحكمان آخران|و{n} أحكام أخرى|و{n} حكمًا آخر|و{n} حكم آخر",
+  "learned yesterday": "تعلّمته أمس",
+  "Corrections": "التصحيحات"
 }
