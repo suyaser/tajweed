@@ -10,7 +10,6 @@ import { Callout, Panel, RecordButton } from '@/components/kit'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
 import { digits, t } from '../../i18n'
 import { useVerses } from '../path/ui'
 import { listenHref } from '../path/helpers'
@@ -76,22 +75,16 @@ export function RecordControl({ r, offReason = t("Recording isn't available here
   )
 }
 
-/** [▶ Reciter] [▶ Me] [▶ Both], Both the filled one (review plan "Now" 2). Needs a take. */
+/** [▶ Reciter] [▶ Me] [▶ Both], all secondary: the screen's one primary is elsewhere (the rating). Needs a take. */
 export function CompareControl({ r, reciter, model }: { r: Takes; reciter?: () => void; model?: (rec: Recording) => void }) {
   const { audio, last } = r
   if (!last || r.recording) return <p className="text-body-md text-on-surface-variant">{t('Record first, then compare.')}</p>
-  const btn = 'h-auto min-h-14 flex-1 flex-col gap-space-2xs px-space-sm py-space-sm'
+  const play = <Icon name="play_arrow" size={20} fill />
   return (
-    <div className="flex gap-space-sm" role="group" aria-label={t('Compare')}>
-      {reciter && !audio.offline && (
-        <Button variant="secondary" className={btn} onClick={() => { audio.stop(); reciter() }}><Icon name="play_circle" size={20} />{t('Reciter')}</Button>
-      )}
-      <Button variant="secondary" className={btn} onClick={() => { audio.stop(); playMe(audio.player, last) }}><Icon name="play_circle" size={20} />{t('Me')}</Button>
-      {model && !audio.offline && (
-        <Button className={cn(btn, 'bg-primary-container text-on-primary-container hover:bg-primary-container/80')} onClick={() => { audio.stop(); model(last) }}>
-          <Icon name="compare_arrows" size={20} />{t('Both')}
-        </Button>
-      )}
+    <div className="flex flex-wrap justify-center gap-space-sm" role="group" aria-label={t('Compare')}>
+      {reciter && !audio.offline && <Button variant="secondary" onClick={() => { audio.stop(); reciter() }}>{play}{t('Reciter')}</Button>}
+      <Button variant="secondary" onClick={() => { audio.stop(); playMe(audio.player, last) }}>{play}{t('Me')}</Button>
+      {model && !audio.offline && <Button variant="secondary" onClick={() => { audio.stop(); model(last) }}>{play}{t('Both')}</Button>}
     </div>
   )
 }
