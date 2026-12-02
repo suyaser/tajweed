@@ -43,8 +43,11 @@ Directory openTemp({String? userdata, Lang language = Lang.ar}) {
   return dir;
 }
 
+/// The test viewport; tool/screens_test.dart's parity run sets the Figma frame sizes.
+Size viewSize = const Size(390, 844);
+
 Future<void> pumpApp(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = viewSize;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   // the record plugin: no microphone in tests

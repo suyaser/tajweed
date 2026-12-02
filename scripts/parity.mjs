@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Figma ↔ implementation parity for every frame in design/parity-map.json (CLAUDE.md "Design").
 //   web:    uiMatch (Figma frame vs the running dev server, `route` at the frame's width); score = its DFS (0–100)
-//   mobile: the Figma frame's PNG (REST, 2×) vs tool/screens_test.dart's shot; score = 100 × (1 − differing pixels)
+//   mobile: the Figma frame's PNG (REST, 2×), cut to the screen's height, vs the shot from
+//           `cd mobile && PARITY=1 flutter test tool/screens_test.dart` (build/parity-shots/); score = 100 × (1 − differing pixels)
+// A frame entry: { page, platform: web|mobile, breakpoint, state, theme, lang, node, route }. The web page opens with
+// ?parity=<theme>-<lang> (index.html seeds a fresh onboarded learner in that theme and language).
 // Needs FIGMA_ACCESS_TOKEN (.env.local) and, for web, the dev server (preview "web", port 5173).
 //   node --env-file=.env.local scripts/parity.mjs [page]     results table; diffs in build/parity/; exit 1 below threshold
 //   PARITY_PLATFORM=web …   only that platform (CI has no Flutter)
@@ -29,8 +32,16 @@ async function figmaPng(node) {
   return PNG.sync.read(Buffer.from(await (await fetch(url)).arrayBuffer()))
 }
 
+function crop(png, height) {
+  if (png.height <= height) return png
+  const out = new PNG({ width: png.width, height })
+  png.data.copy(out.data, 0, 0, png.width * height * 4)
+  return out
+}
+
 async function mobile(f) {
-  const want = await figmaPng(f.node), got = PNG.sync.read(readFileSync(f.shot))
+  const got = PNG.sync.read(readFileSync(f.shot ?? `mobile/build/parity-shots/${f.page}-${f.breakpoint}-${f.theme}-${f.lang}.png`))
+  const want = crop(await figmaPng(f.node), got.height)
   if (want.width !== got.width || want.height !== got.height)
     return { score: 0, note: `size ${got.width}×${got.height}, Figma ${want.width}×${want.height}` }
   const diff = new PNG({ width: want.width, height: want.height })
@@ -42,7 +53,7 @@ async function mobile(f) {
 async function web(f) {
   const { uiMatchCompare } = await import('@uimatch/cli')
   const r = await uiMatchCompare({
-    figma: `${map.file}:${f.node}`, story: new URL(f.route, map.webBase).href, selector: f.selector ?? 'body',
+    figma: `${map.file}:${f.node}`, story: `${map.webBase}?parity=${f.theme}-${f.lang}#/${f.route}`, selector: f.selector ?? 'body',
     viewport: { width: f.breakpoint, height: f.height ?? 900 }, size: 'pad', emitArtifacts: true, reuseBrowser: true,
   })
   const a = r.report.artifacts, base = `${out}/${id(f)}`

@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f8f3eb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#16130d" media="(prefers-color-scheme: dark)" />
+    <!-- parity runs only (scripts/parity.mjs, localhost): ?parity=<light|dark>-<ar|en> starts the app as a fresh learner
+         onboarded on 2026-11-01, in that theme and language, matching the Figma frames -->
+    <script>
+      (function () {
+        var m = /^(light|dark)-(ar|en)$/.exec(new URLSearchParams(location.search).get('parity') || '')
+        if (!m || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return
+        localStorage.setItem('tajweed-path:lang', m[2])
+        localStorage.setItem('tajweed-path:v1', JSON.stringify({ schemaVersion: 2, updatedAt: '2026-11-01T00:00:00.000Z',
+          settings: { onboardedOn: '2026-11-01', theme: m[1] }, introductions: [], items: [], attempts: [], sessions: [],
+          corrections: [], days: [], finales: [] }))
+      })()
+    </script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

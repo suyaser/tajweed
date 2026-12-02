@@ -2,6 +2,8 @@
 // real fonts, at 390×844 (2×), top and scrolled to its end, into build/screens/. Not part of the suite (it lives in
 // tool/), as Muqim's tool/screens_test.dart.
 //   cd mobile && flutter test tool/screens_test.dart [--plain-name today]
+// Parity run (scripts/parity.mjs): PARITY=1 in the environment shoots the Figma frame sizes (375×812, 768×1024) as a fresh
+// learner onboarded with no lessons, into build/parity-shots/<screen>-<width>-<theme>-<lang>.png.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -66,6 +68,36 @@ void main() {
         ..createSync(recursive: true)
         ..writeAsBytesSync(png!.buffer.asUint8List());
     });
+  }
+
+  final parity = Platform.environment['PARITY'] == '1';
+  if (parity) {
+    for (final l in Lang.values) {
+      for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+        for (final size in const [Size(375, 812), Size(768, 1024)]) {
+          for (final MapEntry(key: screen, value: route) in routes.entries) {
+            final name = '$screen-${size.width.toInt()}-${mode.name}-${l.name}';
+            testWidgets(name, (tester) async {
+              viewSize = size;
+              addTearDown(() => viewSize = const Size(390, 844));
+              openTemp(language: l);
+              if (screen != 'onboarding') seedLearner(0);
+              themeMode.value = mode;
+              await open(tester, route());
+              await tester.runAsync(() async {
+                final view = tester.binding.renderViews.first;
+                final image = await (view.debugLayer! as OffsetLayer).toImage(Offset.zero & view.size, pixelRatio: 2);
+                final png = await image.toByteData(format: ui.ImageByteFormat.png);
+                File('build/parity-shots/$name.png')
+                  ..createSync(recursive: true)
+                  ..writeAsBytesSync(png!.buffer.asUint8List());
+              });
+            });
+          }
+        }
+      }
+    }
+    return;
   }
 
   for (final l in Lang.values) {
