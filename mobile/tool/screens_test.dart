@@ -77,7 +77,7 @@ void main() {
   if (parity) {
     // every mobile frame of design/parity-map.json that a screen opens in (not `interactive`), seeded as the web's
     // index.html parity seed does: ?seed=mid (16 lessons, unit 1's finale, ikhfa next), &step=<id> (that step of
-    // ikhfa open), &fresh=1 (no saved data); without a query a learner onboarded on 2026-11-01. The clock is pinned to
+    // ikhfa open), &nosabaq=1 (Review skips the new-lesson offer), &fresh=1 (no saved data); without a query a learner onboarded on 2026-11-01. The clock is pinned to
     // Wednesday 2 December 2026, 09:00, the frames' date.
     final map = jsonDecode(File('../design/parity-map.json').readAsStringSync()) as Map<String, dynamic>;
     const mid = ['basics', 'istiadha', 'tabii', 'arid', 'iwad', 'tafkhim', 'ibtida', 'lam-q', 'lam-s', 'lam-jh', 'lam-jl', 'ghunnah', 'izhar', 'idgh-g', 'idgh-n', 'iqlab'];
@@ -108,6 +108,8 @@ void main() {
           d['finales'] = [if (done.isNotEmpty) {'unitId': 'u1', 'on': day(5)}];
           store.importJson(jsonEncode(d));
           final s = steps.indexOf(q['step'] ?? '');
+          // nosabaq=1: today's new-lesson offer already passed, so Review opens on its due list
+          if (q['nosabaq'] != null) local.setMem({'skipSabaq': '2026-12-02'});
           if (s >= 0) {
             local.saveSteps('ikhfa', {'done': steps.sublist(0, s), 'visited': steps.sublist(0, s + 1), 'current': steps[s], 'on': '2026-12-02'});
           }

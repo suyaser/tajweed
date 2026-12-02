@@ -34,6 +34,13 @@ void main() {
     expect(whole.text.substring(whole.focus.single.$1, whole.focus.single.$2), 'b c');
   });
 
+  test('layoutQuran: a focus run across two words is one range, the space between them included', () {
+    final l = layoutQuran([const QAyah(key: '86:10', words: ['ab', 'cd', 'ef'])], focus: (1, 2), focusText: 'b c');
+    expect(l.focus, [(1, 4)]); // 'b', the space, 'c'
+    final pause = layoutQuran([const QAyah(key: '1:1', words: ['ab', 'cd'], pauses: [(after: 1, mark: 'x')])], focus: (1, 2), focusText: 'b c');
+    expect(pause.focus.length, 1); // focusText isn't found across the pause mark: the whole words, one range
+  });
+
   test('layoutQuran: passage with ayah-end markers joined to the last word; tajweed colour runs', () async {
     final vs = await getRange('112:1', '112:2');
     final l = layoutQuran([for (final v in vs) QAyah.of(v, tajweed: true)], ayahEnds: true);
