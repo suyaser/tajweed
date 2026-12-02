@@ -8,13 +8,15 @@
 // Needs FIGMA_ACCESS_TOKEN (.env.local) and, for web, the dev server (preview "web", port 5173).
 //   node --env-file=.env.local scripts/parity.mjs [page]     results table; diffs in build/parity/; exit 1 below threshold
 //   PARITY_PLATFORM=web …   only that platform (CI has no Flutter)
+// Entries marked `interactive` (a state reached only by tapping: a word played, a take recorded, words picked) are
+// skipped here; they are checked by eye against the build, and listed as such in the run summary.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 
 const map = JSON.parse(readFileSync('design/parity-map.json', 'utf8'))
 const only = process.argv[2]
-const frames = map.frames.filter((f) => (!only || f.page === only) && (!process.env.PARITY_PLATFORM || f.platform === process.env.PARITY_PLATFORM))
+const frames = map.frames.filter((f) => !f.interactive && (!only || f.page === only) && (!process.env.PARITY_PLATFORM || f.platform === process.env.PARITY_PLATFORM))
 const token = process.env.FIGMA_ACCESS_TOKEN
 if (!frames.length) { console.log(`parity: no frames${only ? ` for "${only}"` : ''} in design/parity-map.json`); process.exit(0) }
 if (!token) { console.error('parity: FIGMA_ACCESS_TOKEN is not set (node --env-file=.env.local …)'); process.exit(1) }
@@ -97,4 +99,6 @@ console.log(`| frame | score | diff |\n|---|---|---|`)
 for (const r of rows) console.log(`| ${id(r.f)} | ${r.score.toFixed(1)}${r.score < map.threshold ? ' ✗' : ''} | ${r.note ?? r.diff} |`)
 const bad = rows.filter((r) => r.score < map.threshold).length
 console.log(`\n${rows.length - bad}/${rows.length} at or above ${map.threshold}`)
+const byEye = map.frames.filter((f) => f.interactive && (!only || f.page === only) && (!process.env.PARITY_PLATFORM || f.platform === process.env.PARITY_PLATFORM))
+if (byEye.length) console.log(`${byEye.length} interactive frames not scored (checked by eye): ${[...new Set(byEye.map((f) => f.page + "/" + f.state))].join(", ")}`)
 process.exit(bad ? 1 : 0)
