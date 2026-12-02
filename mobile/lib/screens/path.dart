@@ -344,3 +344,50 @@ class LinkRow extends StatelessWidget {
     ),
   );
 }
+
+/// A row that opens something (Plan.tsx Row, Today.tsx AlsoRow): icon disc (round with a teal check when done), title,
+/// one line, chevron. [inset]: its side padding.
+class NavRow extends StatelessWidget {
+  const NavRow({super.key, required this.icon, required this.title, this.sub, required this.onTap, this.done = false, this.inset = Space.sm});
+  final IconData icon;
+  final String title;
+  final String? sub;
+  final VoidCallback onTap;
+  final bool done;
+  final double inset;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, ty = context.type;
+    return Semantics(
+      button: true,
+      container: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(Radii.control),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Space.clearClose),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: inset, vertical: Space.sm),
+            child: Row(spacing: Space.smPlus, children: [
+              Container(
+                width: done ? Space.target : Space.xl,
+                height: done ? Space.target : Space.xl,
+                decoration: done
+                    ? BoxDecoration(color: c.surfaceContainer, shape: BoxShape.circle)
+                    : BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
+                child: Icon(icon, size: 20, color: done ? c.primary : c.onSurfaceVariant),
+              ),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xxs, children: [
+                  Tx(title, style: ty.bodyLg.weight(600).copyWith(color: c.onSurface)),
+                  if (sub != null) Tx(sub!, style: ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
+                ]),
+              ),
+              Icon(Icons.chevron_right, size: 20, color: c.onSurfaceVariant),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}

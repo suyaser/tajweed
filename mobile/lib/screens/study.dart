@@ -242,13 +242,26 @@ class PlayOptions extends StatelessWidget {
 /// The example's ayah from the real text, the focus highlighted, never tajweed colours. [spanOnly]: just the
 /// example's words. Until the ayah loads (or offline) the example's own words.
 class ExampleVerse extends StatelessWidget {
-  const ExampleVerse({super.key, required this.ex, this.verse, this.spanOnly = false, this.size = VerseSize.inline, this.reference, this.actions = const []});
+  const ExampleVerse({
+    super.key,
+    required this.ex,
+    this.verse,
+    this.spanOnly = false,
+    this.size = VerseSize.inline,
+    this.reference,
+    this.actions = const [],
+    this.brackets = true,
+    this.opening = true,
+  });
   final Example ex;
   final Verse? verse;
   final bool spanOnly;
   final VerseSize size;
   final bool? reference;
   final List<Widget> actions;
+
+  /// ﴿ ﴾ around it; [opening]: ayah 1 gets the surah title and basmala (off where only the ayah is wanted, Today).
+  final bool brackets, opening;
 
   @override
   Widget build(BuildContext context) {
@@ -265,6 +278,7 @@ class ExampleVerse extends StatelessWidget {
         stopping: ex.stopping,
         tajweed: false,
         actions: actions,
+        brackets: brackets,
       );
     }
     if (spanOnly) {
@@ -282,11 +296,13 @@ class ExampleVerse extends StatelessWidget {
         reference: ref,
         stopping: ex.stopping,
         actions: actions,
+        brackets: brackets,
       );
     }
     return VerseBlock(
       ayah: QAyah.of(v),
-      wholeAyah: true,
+      wholeAyah: opening,
+      brackets: brackets,
       focus: (ex.wordFrom, ex.wordTo),
       focusText: ex.focus,
       tajweed: false,

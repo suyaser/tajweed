@@ -51,7 +51,8 @@ class _PlanState extends State<Plan> {
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.sm, children: [
         for (final u in units)
           switch (statusOf(u, p)) {
-            UnitStatus.passed => _Row(
+            UnitStatus.passed => NavRow(
+              inset: Space.md,
               done: true,
               icon: Icons.check,
               title: unitName(u),
@@ -79,7 +80,8 @@ class _PlanState extends State<Plan> {
     final fin = u.finale;
     final finaleNext = next?.kind == 'finale';
     String name(String id) => content.getLesson(id)?.nameAr ?? '';
-    _Row lessonRow(String id, {bool isDone = false}) => _Row(
+    NavRow lessonRow(String id, {bool isDone = false}) => NavRow(
+      inset: Space.md,
       done: isDone,
       icon: isDone ? Icons.check : Icons.menu_book_outlined,
       title: name(id),
@@ -127,7 +129,7 @@ class _PlanState extends State<Plan> {
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (final id in ahead) lessonRow(id),
           if (fin != null && !finaleNext && !p.finaleDone(u))
-            _Row(icon: Icons.star_outline, title: fin.label, sub: t('Unit finale: recite the passage'), onTap: () => go(context, '${href('unit', u.id)}?finale=1')),
+            NavRow(inset: Space.md, icon: Icons.star_outline, title: fin.label, sub: t('Unit finale: recite the passage'), onTap: () => go(context, '${href('unit', u.id)}?finale=1')),
           if (done.isNotEmpty) ...[
             Semantics(
               button: true,
@@ -162,51 +164,6 @@ class _PlanState extends State<Plan> {
           ),
         ),
       ]),
-    );
-  }
-}
-
-/// A row that opens something (Plan.tsx Row): icon disc (round with a teal check when done), title, one line, chevron.
-class _Row extends StatelessWidget {
-  const _Row({required this.icon, required this.title, this.sub, required this.onTap, this.done = false});
-  final IconData icon;
-  final String title;
-  final String? sub;
-  final VoidCallback onTap;
-  final bool done;
-  @override
-  Widget build(BuildContext context) {
-    final c = context.c, ty = context.type;
-    return Semantics(
-      button: true,
-      container: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.control),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: Space.clearClose),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
-            child: Row(spacing: Space.smPlus, children: [
-              Container(
-                width: done ? Space.target : Space.xl,
-                height: done ? Space.target : Space.xl,
-                decoration: done
-                    ? BoxDecoration(color: c.surfaceContainer, shape: BoxShape.circle)
-                    : BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
-                child: Icon(icon, size: 20, color: done ? c.primary : c.onSurfaceVariant),
-              ),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xxs, children: [
-                  Tx(title, style: ty.bodyLg.weight(600).copyWith(color: c.onSurface)),
-                  if (sub != null) Tx(sub!, style: ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
-                ]),
-              ),
-              Icon(Icons.chevron_right, size: 20, color: c.onSurfaceVariant),
-            ]),
-          ),
-        ),
-      ),
     );
   }
 }

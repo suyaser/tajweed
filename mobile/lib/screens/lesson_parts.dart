@@ -676,7 +676,7 @@ class Drill extends StatelessWidget {
     return Panel(children: [
       Text(t('Say each one slowly, from its place. Record yourself, then listen back.'), style: context.type.bodyLg.copyWith(color: c.onSurface)),
       Text(syllables.join('\u060c '), textAlign: TextAlign.center, textDirection: TextDirection.rtl,
-          style: TextStyle(fontFamily: Fonts.quran, fontFamilyFallback: Fonts.quranFallback, fontSize: VerseSize.read.px, height: 2, color: c.onSurface)),
+          style: TextStyle(fontFamily: Fonts.quran, fontFamilyFallback: Fonts.quranFallback, fontSize: VerseSize.read.at(context), height: 2, color: c.onSurface)),
       recorderCards(from: 'drill:${lesson.id}', audio: audio, recordN: 1),
     ]);
   }

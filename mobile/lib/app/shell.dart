@@ -324,8 +324,10 @@ class PageBody extends StatelessWidget {
   final double gap, top;
   @override
   Widget build(BuildContext context) {
+    // the gutter steps to gutter-md from 768 (the web Page's md:px-gutter-md)
+    final g = MediaQuery.sizeOf(context).width >= 768 ? Space.gutterMd : Space.gutter;
     final list = SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(Space.gutter, top, Space.gutter, Space.xl),
+      padding: EdgeInsets.fromLTRB(g, top, g, Space.xl),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: items),
     );
     if (bottom == null) return list;
