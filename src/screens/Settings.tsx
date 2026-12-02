@@ -13,7 +13,7 @@ import { WEEKDAYS, daysAgo, formatBytes } from './path/helpers'
 import { download } from './path/ui'
 import { getSupabase, hasBackend } from '../sync/supabase'
 import { resetThisDevice, restoreBackup, useSync } from '../sync/sync'
-import { BackupBadge, syncLabel } from '../sync/SignInNudge'
+import { syncLabel } from '../sync/SignInNudge'
 import { CopyField } from '../sync/CopyField'
 import { digits, isAr, lang, RIWAYAH, setLang, t } from '../i18n'
 import { cn } from '@/lib/utils'
@@ -39,24 +39,13 @@ export default function Settings({ params }: ScreenProps) {
   const [munfasilChanged, setMunfasilChanged] = useState(false)
 
   const reciter = RECITERS.find((r) => r.id === s.reciterId) ?? RECITERS[0]
+  const backedUp = !!sync.user && sync.status !== 'error' && sync.status !== 'choose' // as the account page reports it
   return (
     <Page className="gap-space-md">
       <PageHeader en="Settings" ar="الإعدادات" className="mb-space-xs" detail={[
         <bdi lang="ar">{reciter.nameAr}</bdi>,
         t('Wird at {time}', { time: digits(s.wirdTime) }),
       ]} place={RIWAYAH} />
-      {hasBackend && (
-        <Group en="Account and backup" ar="الحساب والنسخ الاحتياطي">
-          <div className="px-space-md py-space-sm"><BackupBadge /></div>
-          <ListRow icon={!sync.user ? 'cloud_off' : sync.status === 'error' || sync.status === 'choose' ? 'sync_problem' : sync.status === 'offline' ? 'cloud_off' : sync.status === 'syncing' ? 'sync' : 'cloud_done'} href="#/account"
-            label={sync.user ? t('Account') : t('Sign in')}
-            hint={sync.user
-              ? t('{status}. Signed in as {email}.', { status: syncLabel(sync), email: sync.user.email ?? t('your account') })
-              : t('Your progress is saved only on this device. Sign in to keep it safe and use it on any device.')}
-          />
-        </Group>
-      )}
-
       <Group en="Language and display" ar="اللغة والعرض">
         <ListRow icon="translate" label={t('App language')} hint={t('The app reloads in the language you pick.')}>
           <SegmentedControl size="sm" label={t('Language · اللغة')} value={lang} onChange={(v) => v !== lang && setLang(v)}
@@ -139,6 +128,19 @@ export default function Settings({ params }: ScreenProps) {
         {sync.user && <TeacherLink userId={sync.user.id} />}
         {hasBackend && <ListRow icon="groups" href="#/circle" label={t('Circles')} hint={t('Study with friends: see who studied each day this week')} />}
       </Group>
+
+      {hasBackend && (
+        <Group en="Account and backup" ar="الحساب والنسخ الاحتياطي">
+          <ListRow icon={!sync.user ? 'cloud_off' : sync.status === 'error' || sync.status === 'choose' ? 'sync_problem' : sync.status === 'offline' ? 'cloud_off' : sync.status === 'syncing' ? 'sync' : 'cloud_done'} href="#/account"
+            label={sync.user ? t('Account') : t('Sign in')}
+            hint={sync.user
+              ? t('{status}. Signed in as {email}.', { status: syncLabel(sync), email: sync.user.email ?? t('your account') })
+              : t('Your progress is saved only on this device. Sign in to keep it safe and use it on any device.')}
+          />
+          <ListRow icon={backedUp ? 'cloud_done' : 'cloud_off'} href="#/account" label={t('Backup')}
+            hint={backedUp ? t('Backed up') : t('Not backed up yet. Save a file from Your data.')} />
+        </Group>
+      )}
 
       <Group en="Your data" ar="بياناتك">
         <Data lastExportOn={s.lastExportOn} />
