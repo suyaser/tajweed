@@ -167,17 +167,17 @@ class StudyAudio extends ChangeNotifier {
 }
 
 /// ▶ with a word ([text]) or the round icon named by [label]; Stop while its own playback runs. Offline it says so.
-class PlayButton extends StatefulWidget {
-  const PlayButton({super.key, required this.audio, required this.label, this.onTap, this.text});
+class PlayClip extends StatefulWidget {
+  const PlayClip({super.key, required this.audio, required this.label, this.onTap, this.text});
   final StudyAudio audio;
   final String label;
   final VoidCallback? onTap;
   final String? text;
   @override
-  State<PlayButton> createState() => _PlayButtonState();
+  State<PlayClip> createState() => _PlayClipState();
 }
 
-class _PlayButtonState extends State<PlayButton> {
+class _PlayClipState extends State<PlayClip> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.audio,
@@ -386,7 +386,6 @@ class _ExampleCardState extends State<ExampleCard> {
         else
           AudioControls(
             playing: playing,
-            played: widget.played,
             onPlay: v == null
                 ? null
                 : () {

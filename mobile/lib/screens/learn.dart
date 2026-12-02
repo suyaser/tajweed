@@ -793,7 +793,7 @@ class _FindState extends State<_Find> {
         Panel(children: [
           Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: Space.sm, runSpacing: Space.sm, children: [
             AppChip(icon: Icons.bookmark_outline, label: verseRef(v.verseKey)),
-            PlayButton(audio: p.audio, label: verseRef(v.verseKey), text: t('Play the ayah'), onTap: () => p.audio.ayah(v)),
+            PlayClip(audio: p.audio, label: verseRef(v.verseKey), text: t('Play the ayah'), onTap: () => p.audio.ayah(v)),
           ]),
           VerseBlock(
             ayah: QAyah.of(v),

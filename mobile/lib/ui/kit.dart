@@ -145,21 +145,34 @@ class AppButton extends StatelessWidget {
   }
 }
 
-/// A 48px round icon button (top bars, dismiss). [label] is its accessible name.
+/// A 48px round icon button (top bars, dismiss). [label] is its accessible name. [outlined]: the hairline-ringed
+/// secondary icon button (the lesson's Rule book, Loop), with the Figma's 20px icon.
 class AppIconButton extends StatelessWidget {
-  const AppIconButton({super.key, required this.icon, required this.label, required this.onPressed, this.color});
+  const AppIconButton({super.key, required this.icon, required this.label, required this.onPressed, this.color, this.outlined = false, this.selected = false});
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
   final Color? color;
+  final bool outlined;
+
+  /// A toggle that is on (Loop): the teal container, as a pressed chip.
+  final bool selected;
   @override
-  Widget build(BuildContext context) => IconButton(
-    onPressed: onPressed,
-    tooltip: label,
-    icon: Icon(icon, size: 22),
-    color: color ?? context.c.onSurfaceVariant,
-    style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-  );
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: label,
+      isSelected: outlined ? selected : null,
+      icon: Icon(icon, size: outlined ? 20 : 22),
+      color: color ?? (selected ? c.onPrimaryContainer : c.onSurfaceVariant),
+      style: IconButton.styleFrom(
+        minimumSize: const Size(Space.target, Space.target),
+        backgroundColor: selected ? c.primaryContainer : null,
+        side: outlined ? BorderSide(color: selected ? c.primary.withValues(alpha: 0.25) : c.outlineVariant) : null,
+      ),
+    );
+  }
 }
 
 /* ---------------- chips ---------------- */
@@ -475,8 +488,13 @@ class PageHeader extends StatelessWidget {
     this.ornament = true,
     this.secondaryDetail = const {},
     this.place,
+    this.start = false,
   });
   final String en;
+
+  /// The start-aligned header (refresh; what desktop uses): the title in the UI's language only, the detail line under
+  /// it, no ۞ and no divider (Today, Path, Review).
+  final bool start;
 
   /// A gold line under the facts (the riwayah): not one more fact, and a wrap put a bullet before it.
   final String? place;
@@ -499,6 +517,20 @@ class PageHeader extends StatelessWidget {
         if (x.isNotEmpty) (x, secondaryDetail.contains(i)),
     ];
     final arTitle = ty.arabicHeadline.copyWith(color: c.onSurface);
+    if (start) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
+        Semantics(header: true, child: Text(isAr ? ar ?? en : en, style: isAr ? arTitle : ty.headlineLg.copyWith(color: c.onSurface))),
+        if (items.isNotEmpty)
+          Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+            for (final (i, (x, gold)) in items.indexed)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                if (i > 0) const Sep(),
+                Flexible(child: Text(x, style: ty.bodyMd.copyWith(color: gold ? c.secondary : c.onSurfaceVariant))),
+              ]),
+          ]),
+        if (place != null) Text(place!, style: ty.bodyMd.copyWith(color: c.secondary)),
+      ]);
+    }
     return Column(
       children: [
         if (eyebrow != null || actions.isNotEmpty)
@@ -587,6 +619,107 @@ class PageHeader extends StatelessWidget {
   }
 }
 
+/* ---------------- LessonHeader, StepNode, StepBar (the lesson's shell) ---------------- */
+
+// DESIGN.md line widths (no Dart token yet): border-ring 1.5 (step ring, picked word), border-current 2 (current step)
+const _borderRing = 1.5, _borderCurrent = 2.0;
+
+/// The lesson's one header row (Figma LessonHeader): Close at the start, [eyebrow] ("Lesson 17 of 58") over the Arabic
+/// [title] in the middle, the Rule book as an outlined icon button at the end ([onRule] null hides it).
+class LessonHeader extends StatelessWidget {
+  const LessonHeader({super.key, required this.eyebrow, required this.title, required this.onClose, this.onRule});
+  final String eyebrow, title;
+  final VoidCallback onClose;
+  final VoidCallback? onRule;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, ty = context.type;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.2, // a bar: fixed chrome caps text, as the shell's bars (barTextScale)
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: Space.topbar),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+          child: Row(spacing: Space.xs, children: [
+            AppIconButton(icon: Icons.close, label: t('Close'), color: c.onSurface, onPressed: onClose),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(
+                    isAr ? eyebrow : eyebrow.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: isAr ? ty.arabicLabel.copyWith(color: c.secondary) : ty.label.weight(600).copyWith(color: c.secondary, letterSpacing: 0.6),
+                  ),
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, style: ty.naskh(22).weight(700).copyWith(color: c.onSurface)),
+                ]),
+              ),
+            ),
+            if (onRule != null)
+              AppIconButton(icon: Icons.menu_book_outlined, label: t('Rule'), color: c.primary, outlined: true, onPressed: onRule)
+            else
+              const SizedBox(width: Space.target),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// One lesson step (Figma StepNode): done = teal fill and a check; current = teal fill, gold ring, bold teal label;
+/// visited = dashed gold ring; new and pending = quiet. [onTap] null: not a button (pending).
+class StepNode extends StatelessWidget {
+  const StepNode({super.key, required this.icon, required this.label, required this.state, this.semanticLabel, this.onTap});
+  final IconData icon;
+  final String label;
+  final StepMark state;
+  final String? semanticLabel;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, ty = context.type;
+    final s = state;
+    final (Color bg, Color fg) = switch (s) {
+      StepMark.current || StepMark.done => (c.primaryFill, c.onPrimary),
+      StepMark.visited => (c.surfaceContainerLowest, c.secondary),
+      _ => (c.surfaceContainerHigh, c.outline),
+    };
+    Widget node = Container(
+      width: Space.step,
+      height: Space.step,
+      decoration: BoxDecoration(
+        color: bg,
+        shape: BoxShape.circle,
+        border: s == StepMark.current ? Border.all(color: c.gold, width: _borderCurrent) : null,
+      ),
+      child: Icon(s == StepMark.done ? Icons.check : _filled(icon, s == StepMark.current), size: s == StepMark.current ? 18 : 16, color: fg),
+    );
+    if (s == StepMark.visited) node = CustomPaint(foregroundPainter: _DashedRing(c.gold, _borderRing), child: node);
+    final text = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: ty.caption
+          .weight(s == StepMark.current ? 700 : 400)
+          .copyWith(color: switch (s) { StepMark.current => c.primary, StepMark.done || StepMark.visited => c.onSurfaceVariant, _ => c.outline }),
+    );
+    final body = ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: Space.target, minHeight: Space.target),
+      child: Padding(
+        padding: const EdgeInsets.only(top: Space.sm),
+        child: Column(mainAxisSize: MainAxisSize.min, spacing: Space.xs, children: [node, ExcludeSemantics(child: text)]),
+      ),
+    );
+    return Semantics(
+      button: onTap != null,
+      label: semanticLabel ?? label,
+      excludeSemantics: true,
+      child: onTap == null ? body : InkWell(borderRadius: BorderRadius.circular(Radii.control), onTap: onTap, child: body),
+    );
+  }
+}
+
 /* ---------------- StepBar (the lesson's StepNav) ---------------- */
 
 /// The lesson steps and their icons (kit/lesson.tsx STEP_ICONS, docs/13).
@@ -625,113 +758,55 @@ class StepBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c;
     final ids = stepIcons.keys.where((id) => stateOf(id) != StepMark.skipped).toList();
+    // on the page, no card (refresh): the rail runs through the nodes' centres (top padding + half a node)
     return Semantics(
       label: t('Lesson steps'),
       container: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.sm),
-        decoration: BoxDecoration(color: c.surfaceContainerLowest, borderRadius: BorderRadius.circular(Radii.card), boxShadow: c.shadowCard),
-        child: Stack(
-          children: [
-            PositionedDirectional(start: 24, end: 24, top: 23, child: Container(height: 1.5, color: c.surfaceContainerHighest)),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [for (final (k, id) in ids.indexed) Expanded(child: _step(context, id, k, ids.length))],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _step(BuildContext context, String id, int k, int count) {
-    final c = context.c, ty = context.type;
-    final s = stateOf(id);
-    final (Color bg, Color fg) = switch (s) {
-      StepMark.current || StepMark.done => (c.primaryFill, c.onPrimary),
-      StepMark.visited => (c.surfaceContainerLowest, c.secondary),
-      _ => (c.surfaceContainerHigh, c.outline),
-    };
-    final icon = s == StepMark.done ? Icons.check : _filled(stepIcons[id]!, s == StepMark.current);
-    Widget node = Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      child: Icon(icon, size: s == StepMark.current ? 18 : 16, color: fg),
-    );
-    if (s == StepMark.visited) node = CustomPaint(foregroundPainter: _DashedRing(c.gold), child: node);
-    if (s == StepMark.current) {
-      // ring-2 ring-primary ring-offset-2
-      node = Container(
-        padding: const EdgeInsets.all(Space.xxs),
-        decoration: BoxDecoration(
-          color: c.surfaceContainerLowest,
-          shape: BoxShape.circle,
-          border: Border.all(color: c.primary, width: 2),
-        ),
-        child: node,
-      );
-    }
-    final name = stepName(id);
-    final label = switch (s) {
-      StepMark.current => t('{x}, step {n} of {m}, current', {'x': name, 'n': k + 1, 'm': count}),
-      StepMark.done => t('{x}, done', {'x': name}),
-      StepMark.visited => t('{x}, visited, not finished', {'x': name}),
-      _ => t('{x}, not started', {'x': name}),
-    };
-    final text = Text(
-      name,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: ty.caption
-          .weight(s == StepMark.current ? 700 : 400)
-          .copyWith(
-            color: s == StepMark.current
-                ? c.primary
-                : s == StepMark.done || s == StepMark.visited
-                ? c.onSurfaceVariant
-                : c.outline,
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            start: Space.lg,
+            end: Space.lg,
+            top: Space.sm + Space.step / 2 - _borderRing / 2,
+            child: Container(height: _borderRing, color: c.surfaceContainerHighest),
           ),
-    );
-    final body = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: Padding(
-        padding: EdgeInsets.only(top: s == StepMark.current ? Space.xs : Space.sm),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            node,
-            SizedBox(height: s == StepMark.visited ? Space.xxs : Space.xs),
-            if (s == StepMark.visited)
-              Container(
-                width: 4,
-                height: 4,
-                decoration: BoxDecoration(color: c.gold, shape: BoxShape.circle),
-              ),
-            ExcludeSemantics(child: text),
-          ],
-        ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (k, id) in ids.indexed)
+                Expanded(
+                  child: StepNode(
+                    icon: stepIcons[id]!,
+                    label: stepName(id),
+                    state: stateOf(id),
+                    semanticLabel: switch (stateOf(id)) {
+                      StepMark.current => t('{x}, step {n} of {m}, current', {'x': stepName(id), 'n': k + 1, 'm': ids.length}),
+                      StepMark.done => t('{x}, done', {'x': stepName(id)}),
+                      StepMark.visited => t('{x}, visited, not finished', {'x': stepName(id)}),
+                      _ => t('{x}, not started', {'x': stepName(id)}),
+                    },
+                    onTap: stateOf(id) == StepMark.pending ? null : () => onGo(id),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
-    );
-    return Semantics(
-      button: s != StepMark.pending,
-      label: label,
-      excludeSemantics: true,
-      child: s == StepMark.pending ? body : InkWell(borderRadius: BorderRadius.circular(Radii.control), onTap: () => onGo(id), child: body),
     );
   }
 }
 
 class _DashedRing extends CustomPainter {
-  _DashedRing(this.color);
+  _DashedRing(this.color, [this.width = 1]);
   final Color color;
+  final double width;
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final r = Rect.fromLTWH(0.5, 0.5, size.width - 1, size.height - 1);
+      ..strokeWidth = width;
+    final r = Rect.fromLTWH(width / 2, width / 2, size.width - width, size.height - width);
     const n = 16;
     for (var i = 0; i < n; i++) {
       canvas.drawArc(r, i * 2 * math.pi / n, math.pi / n, false, p);
@@ -892,7 +967,8 @@ class Callout extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c, ty = context.type;
     final (Color box, Color badge, Color badgeFg, IconData i) = switch (kind) {
-      CalloutKind.listenFor => (c.secondaryContainer.withValues(alpha: 0.6), c.secondaryContainer, c.onSecondaryContainer, Icons.hearing),
+      // the DESIGN callout: sand with the gold edge, never a gold fill (refresh: gold is ornament)
+      CalloutKind.listenFor => (c.surfaceContainer, c.surfaceContainerHigh, c.onSurfaceVariant, Icons.hearing),
       CalloutKind.tip => (c.primaryContainer.withValues(alpha: 0.6), c.primaryContainer, c.onPrimaryContainer, Icons.lightbulb_outline),
       CalloutKind.note => (c.surfaceContainer, c.surfaceContainerHigh, c.onSurfaceVariant, Icons.info_outline),
     };
@@ -1154,41 +1230,26 @@ class ExampleCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.md,
+        spacing: Space.sm,
         children: [
           if (eb.isNotEmpty || reference != null)
             Row(
               children: [
                 if (eb.isNotEmpty)
                   Expanded(
-                    child: Row(
-                      spacing: 6,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(color: c.gold, shape: BoxShape.circle),
-                        ),
-                        Flexible(
-                          child: Text(
-                            isAr ? eb : eb.toUpperCase(),
-                            style: ty.label.weight(600).copyWith(color: c.secondary, letterSpacing: isAr ? 0 : 0.6),
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      isAr ? eb : eb.toUpperCase(),
+                      style: ty.label.weight(isAr ? 700 : 600).copyWith(color: c.secondary, letterSpacing: isAr ? 0 : 0.6),
                     ),
                   )
                 else
                   const Spacer(),
-                if (reference != null) AppChip(icon: Icons.bookmark_outline, label: reference),
+                if (reference != null) AppChip(icon: Icons.bookmark_outline, tone: ChipTone.outline, label: reference),
               ],
             ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 96),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: Space.sm),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [child]),
-            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.sm),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [child]),
           ),
           ...controls,
           if (total > 1)
@@ -1212,135 +1273,213 @@ class ExampleCard extends StatelessWidget {
   }
 }
 
-/// Big round play (56px) between a "Played" status and Slower / Loop toggles.
+/// The round teal play (Figma PlayButton): 56 in a lesson, 64 in Listen ([large]), with the token shadow (Material
+/// elevation's black shadow drew a dark ring in dark mode). [label] is its accessible name.
+class PlayButton extends StatelessWidget {
+  const PlayButton({super.key, required this.playing, required this.onTap, this.large = false, this.label});
+  final bool playing, large;
+  final VoidCallback? onTap;
+  final String? label;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final d = large ? Space.playLg : Space.play;
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: label ?? (playing ? t('Pause') : t('Play')),
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: onTap == null ? 0.5 : 1,
+        child: DecoratedBox(
+          decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: c.shadowCard),
+          child: Material(
+            color: c.primaryFill,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onTap,
+              child: SizedBox(width: d, height: d, child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 28, color: c.onPrimary)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The lesson's audio row: Slower at the start, the round play in the middle, Loop at the end.
 class AudioControls extends StatelessWidget {
-  const AudioControls({super.key, required this.playing, required this.onPlay, this.played = false, this.slow, this.onSlow, this.loop, this.onLoop});
-  final bool playing, played;
+  const AudioControls({super.key, required this.playing, required this.onPlay, this.slow, this.onSlow, this.loop, this.onLoop});
+  final bool playing;
   final VoidCallback? onPlay;
   final bool? slow, loop;
   final VoidCallback? onSlow, onLoop;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.c;
-    return Row(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: played
-                ? FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: AppChip(tone: ChipTone.primary, icon: Icons.check_circle_outline, label: t('Played')),
-                  )
-                : null,
-          ),
-        ),
-        Semantics(
-          button: true,
-          label: playing ? t('Pause') : t('Play'),
-          excludeSemantics: true,
-          child: Opacity(
-            opacity: onPlay == null ? 0.5 : 1,
-            // the token shadow, as the web: Material elevation's black shadow drew a dark ring in dark mode
-            child: DecoratedBox(
-              decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: c.shadowCard),
-              child: Material(
-                color: c.primaryFill,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: onPlay,
-                  child: SizedBox(width: Space.play, height: Space.play, child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 28, color: c.onPrimary)),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 6,
-                children: [
-                  if (onSlow != null) AppChip(icon: Icons.speed_outlined, label: t('Slower'), pressed: slow ?? false, onTap: onSlow),
-                  if (onLoop != null) AppChip(icon: Icons.repeat, semanticLabel: t('Loop'), pressed: loop ?? false, onTap: onLoop),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: Space.md,
+    runSpacing: Space.sm,
+    children: [
+      if (onSlow != null) AppChip(icon: Icons.speed_outlined, label: t('Slower'), pressed: slow ?? false, onTap: onSlow),
+      PlayButton(playing: playing, onTap: onPlay),
+      if (onLoop != null) AppIconButton(icon: Icons.repeat, label: t('Loop'), outlined: true, selected: loop ?? false, onPressed: onLoop),
+    ],
+  );
 }
 
-/// Numbered beats for a length in counts: 1…min solid, up to max dashed.
+/// How long a sound holds (Figma CountBeats): one teal bar per count, then [label] (default "{n} counts"). A range
+/// (2 to 6) draws its optional counts as the track.
 class CountBeats extends StatelessWidget {
-  const CountBeats({super.key, required this.min, int? max, this.size = 32}) : max = max ?? min;
+  const CountBeats({super.key, required this.min, int? max, this.label}) : max = max ?? min;
   final int min, max;
-  final double size;
+  final String? label;
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    final text = label ?? (min == max ? t('{n} counts', {'n': min}) : t('{min} to {max} counts', {'min': min, 'max': max}));
     return Semantics(
-      label: min == max ? t('{n} counts', {'n': min}) : t('{min} to {max} counts', {'min': min, 'max': max}),
+      label: text,
       excludeSemantics: true,
       child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        alignment: WrapAlignment.center,
+        spacing: Space.sm,
+        runSpacing: Space.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          for (var n = 1; n <= max; n++)
-            CustomPaint(
-              foregroundPainter: n > min ? _DashedBox(c.outline, size / 2) : null,
-              child: Container(
-                width: size,
-                height: size,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: n <= min ? c.primaryContainer : null, shape: BoxShape.circle),
-                child: Text(digits(n), style: context.type.label.weight(600).copyWith(color: n <= min ? c.onPrimaryContainer : c.onSurfaceVariant)),
+          Row(mainAxisSize: MainAxisSize.min, spacing: Space.xs, children: [
+            for (var n = 1; n <= max; n++)
+              Container(
+                width: Space.lg,
+                height: Space.sm,
+                decoration: BoxDecoration(color: n <= min ? c.primary : c.surfaceContainerHighest, borderRadius: BorderRadius.circular(Radii.full)),
               ),
-            ),
+          ]),
+          Text(text, style: context.type.label.copyWith(color: c.onSurfaceVariant)),
         ],
       ),
     );
   }
 }
 
-/// One Arabic letter (with an optional name under it).
+/// One letter of a rule on a 48 tile (Figma LetterTile); [focus]: the example's letter, in the focus colours.
 class LetterTile extends StatelessWidget {
-  const LetterTile({super.key, required this.letter, this.name, this.bare = false});
+  const LetterTile({super.key, required this.letter, this.focus = false});
   final String letter;
-  final String? name;
-  final bool bare; // inside an answer tile: no box
+  final bool focus;
   @override
   Widget build(BuildContext context) {
     final c = context.c;
     return Container(
-      constraints: const BoxConstraints(minWidth: 56, minHeight: 64),
-      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xsPlus),
-      decoration: bare
-          ? null
-          : BoxDecoration(
-              color: c.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(Radii.control),
-              border: Border.all(color: c.outlineVariant),
+      constraints: const BoxConstraints(minWidth: Space.control, minHeight: Space.control),
+      padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: focus ? c.focusBg : c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
+      child: Text(letter, textDirection: TextDirection.rtl, style: context.type.naskh(28).copyWith(height: 1.3, color: focus ? c.focusInk : c.onSurface)),
+    );
+  }
+}
+
+/// A word of the ayah to tap on Find (Figma WordTile): a card tile with a hairline, or [picked] (teal container,
+/// teal ring). [child] is the word.
+class WordTile extends StatelessWidget {
+  const WordTile({super.key, required this.child, this.picked = false, this.onTap});
+  final Widget child;
+  final bool picked;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(Radii.control),
+      side: picked ? BorderSide(color: c.primary, width: _borderRing) : BorderSide(color: c.outlineVariant),
+    );
+    return Material(
+      color: picked ? c.primaryContainer : c.surfaceContainerLowest,
+      shape: shape,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: shape,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: Space.target, minHeight: Space.target),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+            child: Center(
+              widthFactor: 1,
+              child: DefaultTextStyle.merge(style: TextStyle(color: picked ? c.onPrimaryContainer : c.onSurface), child: child),
             ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            letter,
-            textDirection: TextDirection.rtl,
-            style: context.type.naskh(28).copyWith(height: 1.3, color: c.onSurface).weight(600),
           ),
-          if (name != null) Text(name!, style: context.type.caption.copyWith(color: c.onSurfaceVariant)),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+enum RecordState { idle, recording, recorded }
+
+/// Record yourself (Figma RecordButton): the 64 round error-red button (DESIGN: error is the record button) with its
+/// state in words under it. idle = mic, recording = stop, recorded = play the take.
+class RecordButton extends StatelessWidget {
+  const RecordButton({super.key, required this.state, required this.label, required this.semanticLabel, required this.onTap});
+  final RecordState state;
+  final String label, semanticLabel;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Column(mainAxisSize: MainAxisSize.min, spacing: Space.sm, children: [
+      Semantics(
+        button: true,
+        label: semanticLabel,
+        excludeSemantics: true,
+        child: Material(
+          color: c.error,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox.square(
+              dimension: Space.playLg,
+              child: Icon(switch (state) { RecordState.idle => Icons.mic, RecordState.recording => Icons.stop, RecordState.recorded => Icons.play_arrow }, size: 28, color: c.onError),
+            ),
+          ),
+        ),
+      ),
+      Semantics(
+        liveRegion: true,
+        child: Text(label, textAlign: TextAlign.center, style: context.type.bodyMd.copyWith(color: c.onSurfaceVariant)),
+      ),
+    ]);
+  }
+}
+
+/// A unit not open yet (Figma LockedUnit): one dashed row with a lock, its [name] and [when] it opens; no chevron.
+class LockedUnit extends StatelessWidget {
+  const LockedUnit({super.key, required this.name, required this.when});
+  final String name, when;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, ty = context.type;
+    return Semantics(
+      container: true,
+      child: CustomPaint(
+        foregroundPainter: _DashedBox(c.outline, Radii.card),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Space.target, minWidth: double.infinity),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+            child: Row(spacing: Space.sm, children: [
+              Icon(Icons.lock_outline, size: 18, color: c.outline),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xxs, children: [
+                  Tx(name, style: ty.bodyMd.weight(500).copyWith(color: c.onSurfaceVariant)),
+                  Text(when, style: ty.label.copyWith(color: c.outline)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
       ),
     );
   }

@@ -128,7 +128,7 @@ class _QuestionViewState extends State<QuestionView> {
               ex: ex,
               verse: v,
               size: VerseSize.focus,
-              actions: [PlayButton(audio: widget.audio, label: t('the ayah'), onTap: v == null ? null : () => widget.audio.ayah(v))],
+              actions: [PlayClip(audio: widget.audio, label: t('the ayah'), onTap: v == null ? null : () => widget.audio.ayah(v))],
             ),
         ]),
         if (ex != null) Text(t('Read it aloud, then choose.'), textAlign: TextAlign.center, style: ty.bodyMd.copyWith(color: c.onSurfaceVariant)),
@@ -169,13 +169,12 @@ class _QuestionViewState extends State<QuestionView> {
     if (q.kind == 'length') {
       final (min, max) = _beatsOf(o);
       content = Column(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
-        CountBeats(min: min, max: max, size: 24),
-        Text(countsText(pick(o.labelEn, o.labelAr)), style: ty.label.copyWith(color: fg)),
+        CountBeats(min: min, max: max, label: countsText(pick(o.labelEn, o.labelAr))),
       ]);
     } else if (q.kind == 'fact') {
       content = _isLetters.hasMatch(o.labelAr.trim())
           ? Wrap(alignment: WrapAlignment.center, textDirection: TextDirection.rtl, spacing: 6, children: [
-              for (final l in o.labelAr.trim().split(RegExp(r'\s'))) LetterTile(letter: l, bare: true),
+              for (final l in o.labelAr.trim().split(RegExp(r'\s'))) Text(l, textDirection: TextDirection.rtl, style: context.type.naskh(28).copyWith(height: 1.3, color: fg)),
             ])
           : Tx(o.labelAr, textAlign: TextAlign.center, style: ty.bodyLg.copyWith(color: fg));
     } else {
@@ -250,7 +249,7 @@ class _QuestionViewState extends State<QuestionView> {
           if (ex != null) ExampleVerse(ex: ex, verse: v, spanOnly: true),
           Wrap(spacing: Space.sm, runSpacing: Space.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
             if (ex != null)
-              PlayButton(audio: widget.audio, label: t('the example'), text: t('Hear it'), onTap: v == null ? null : () => widget.audio.example(v, ex)),
+              PlayClip(audio: widget.audio, label: t('the example'), text: t('Hear it'), onTap: v == null ? null : () => widget.audio.example(v, ex)),
             AppButton(
               label: t('Open card'),
               iconEnd: Icons.chevron_right,
@@ -641,7 +640,7 @@ class _RuleBodyState extends State<RuleBody> {
                   padding: const EdgeInsets.symmetric(horizontal: Space.sm),
                   decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
                   child: Row(spacing: Space.sm, children: [
-                    PlayButton(audio: widget.audio, label: verseRef(ex.verseKey), onTap: vs == null ? null : () => widget.audio.example(vs.first, ex)),
+                    PlayClip(audio: widget.audio, label: verseRef(ex.verseKey), onTap: vs == null ? null : () => widget.audio.example(vs.first, ex)),
                     Expanded(child: ExampleVerse(ex: ex, verse: vs?.first, spanOnly: true, reference: true)),
                   ]),
                 ),
@@ -740,7 +739,7 @@ class _CorrectionStepState extends State<CorrectionStep> {
         RowCard(n: 1, title: t('Listen'), children: [
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: PlayButton(audio: widget.audio, label: verseRef(corr.verseKey), text: t('Listen'), onTap: vs == null ? null : () => widget.audio.ayah(vs.first)),
+            child: PlayClip(audio: widget.audio, label: verseRef(corr.verseKey), text: t('Listen'), onTap: vs == null ? null : () => widget.audio.ayah(vs.first)),
           ),
         ]),
         recorderCards(
