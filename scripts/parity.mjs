@@ -40,19 +40,21 @@ async function api(path) {
     console.error(`parity: Figma 429, waiting ${wait}s`); await new Promise((ok) => setTimeout(ok, wait * 1000))
   }
 }
-const heights = {}, pngs = {}
+const heights = {}, bars = {}, pngs = {}
 async function prefetch(nodes) {
   const version = (await api(`files/${map.file}/meta`)).file.version
   const reuse = process.env.PARITY_CACHE === '1' // Figma's version moves only at save checkpoints: reuse only when asked
   const want = [...new Set(nodes)].filter((n) => !reuse || !existsSync(`${cacheDir}/${version}-${n.replace(':', '_')}.json`))
   for (let i = 0; i < want.length; i += 50) {
-    const r = await api(`files/${map.file}/nodes?depth=1&ids=${encodeURIComponent(want.slice(i, i + 50).join(','))}`)
+    const r = await api(`files/${map.file}/nodes?depth=2&ids=${encodeURIComponent(want.slice(i, i + 50).join(','))}`)
     for (const n of want.slice(i, i + 50)) {
-      const h = r.nodes[n].document.absoluteBoundingBox.height
-      writeFileSync(`${cacheDir}/${version}-${n.replace(':', '_')}.json`, JSON.stringify({ height: h }))
+      const doc = r.nodes[n].document, end = doc.children?.at(-1), last = end?.name === "column" ? end.children?.at(-1) : end
+      // a pinned bottom bar (tab bar, lesson bar) drawn at the end of a tall frame sits at the bottom of a phone screen
+      const bar = last && /^(TabBar|BottomBar)/.test(last.name) ? last.absoluteBoundingBox.height : 0
+      writeFileSync(`${cacheDir}/${version}-${n.replace(':', '_')}.json`, JSON.stringify({ height: doc.absoluteBoundingBox.height, bar }))
     }
   }
-  for (const n of new Set(nodes)) heights[n] = JSON.parse(readFileSync(`${cacheDir}/${version}-${n.replace(':', '_')}.json`, 'utf8')).height
+  for (const n of new Set(nodes)) { const j = JSON.parse(readFileSync(`${cacheDir}/${version}-${n.replace(':', '_')}.json`, 'utf8')); heights[n] = j.height; bars[n] = j.bar ?? 0 }
   const file = (n) => `${cacheDir}/${version}-${n.replace(':', '_')}@${scaleFor(n)}.png`
   for (const scale of [1, 2]) {
     const todo = [...new Set(nodes)].filter((n) => scaleFor(n) === scale && (!reuse || !existsSync(file(n))))
@@ -79,6 +81,17 @@ function half(png) {
 
 const figmaPng = (node) => PNG.sync.read(pngs[node])
 
+function tail(png, height) {
+  const out = new PNG({ width: png.width, height })
+  png.data.copy(out.data, 0, png.width * (png.height - height) * 4)
+  return out
+}
+function stack(a, b) {
+  const out = new PNG({ width: a.width, height: a.height + b.height })
+  a.data.copy(out.data, 0); b.data.copy(out.data, a.data.length)
+  return out
+}
+
 function crop(png, height) {
   if (png.height <= height) return png
   const out = new PNG({ width: png.width, height })
@@ -92,7 +105,9 @@ async function mobile(f) {
   let shot = PNG.sync.read(readFileSync(f.shot ?? `mobile/build/parity-shots/${f.page}-${f.breakpoint}-${f.theme}-${f.lang}.png`))
   if (scale === 1) shot = half(shot)
   const frame = figmaPng(f.node), h = Math.min(shot.height, frame.height)
-  const want = crop(frame, h), got = crop(shot, h)
+  // a tall frame vs one screen: its top, plus its pinned bottom bar where the screen shows it
+  const b = frame.height > h ? Math.round(bars[f.node] * (frame.width / f.breakpoint)) : 0
+  const want = b ? stack(crop(frame, h - b), tail(frame, b)) : crop(frame, h), got = crop(shot, h)
   if (want.width !== got.width || want.height !== got.height)
     return { score: 0, note: `size ${got.width}×${got.height}, Figma ${want.width}×${want.height}` }
   const diff = new PNG({ width: want.width, height: want.height })
@@ -120,8 +135,10 @@ const line = (r) => `| ${id(r.f)} | ${r.score.toFixed(1)}${r.score < map.thresho
 console.log(`| frame | score | diff |\n|---|---|---|`)
 for (const f of frames) {
   let r
-  try { r = { f, ...(await (f.platform === 'mobile' ? mobile(f) : web(f))) } }
-  catch (e) { r = { f, score: 0, note: e.message } }
+  for (let i = 0; i < 2 && !r?.diff; i++) { // one retry: the first browser launch or a slow page can fail once
+    try { r = { f, ...(await (f.platform === 'mobile' ? mobile(f) : web(f))) } }
+    catch (e) { r = { f, score: 0, note: e.message } }
+  }
   rows.push(r); console.log(line(r)) // row by row, so a long run that is cut short still leaves its results
 }
 if (frames.some((f) => f.platform !== 'mobile')) await (await import('@uimatch/cli')).closeUiMatchBrowsers()
