@@ -29,7 +29,7 @@ import { QuestionView } from './study/QuestionView'
 import { RuleBody } from './study/RuleBody'
 import { Teach } from './study/Teach'
 import videos from '../../content/videos.json'
-import { PassageRecite, Recorder, useTakes } from './study/Recorder'
+import { CompareControl, PassageRecite, Recorder, useTakes } from './study/Recorder'
 import { BottomBar, DoneLine, Instruction, lessonEyebrow, stepItems, stepName, type StepState } from './study/LessonShell'
 import { checkScore, completeStep, freshSteps, getSteps, missingSteps, saveSteps, scoreCheck, STEP_IDS, visitStep, type LessonSteps, type StepId } from './study/lessonSteps'
 import { playMe } from '../audio/compare'
@@ -458,6 +458,7 @@ function SayWord({ ex, audio, nav, played, onPlayed, canGo, nextLabel, onNext, r
   canGo: boolean; nextLabel: string; onNext: () => void; rate: (same: boolean) => void
 }) {
   const r = useTakes(`say:${ex.id}`, `say:${ex.id}`, audio)
+  const vs = useVerse(ex.verseKey)
   const taken = !!r.last && !r.recording
   const ready = played && (taken || r.off)
   return (
@@ -469,6 +470,16 @@ function SayWord({ ex, audio, nav, played, onPlayed, canGo, nextLabel, onNext, r
               onClick={taken ? () => { audio.stop(); playMe(audio.player, r.last!) } : r.record} />
           )}
           {r.alert && <p className="text-body-md text-error" role="alert">{r.alert}</p>}
+          {taken && (
+            <>
+              <div className="w-full">
+                <CompareControl r={r}
+                  reciter={() => vs.verse && audio.exampleThen(vs.verse, ex, () => {})}
+                  model={take => vs.verse && audio.exampleThen(vs.verse, ex, () => playMe(audio.player, take))} />
+              </div>
+              <Button variant="secondary" size="sm" onClick={r.record}><Icon name="mic" size={20} />{t('Record again')}</Button>
+            </>
+          )}
         </div>
       </ExampleCard>
       {canGo ? (
