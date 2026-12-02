@@ -80,8 +80,10 @@ class _SettingsState extends State<SettingsScreen> {
     final c = context.c, ty = context.type;
     final s = store.data.settings;
     final reciter = learnerReciter;
-    Widget seg<V>(V value, ValueChanged<V> on, List<(V, String)> opts) =>
-        SegmentedControl<V>(small: true, value: value, onChanged: on, options: [for (final (v, l) in opts) (value: v, label: l, icon: null)]);
+    // from 640 the short choices sit beside their label, as wide as their words (the web's sm:flex-row rows)
+    final wide = MediaQuery.sizeOf(context).width >= wideFrom;
+    Widget seg<V>(V value, ValueChanged<V> on, List<(V, String)> opts, {bool hug = false}) =>
+        SegmentedControl<V>(small: true, hug: hug, value: value, onChanged: on, options: [for (final (v, l) in opts) (value: v, label: l, icon: null)]);
     return PageBody(
       gap: Space.md,
       items: [
@@ -101,11 +103,15 @@ class _SettingsState extends State<SettingsScreen> {
               icon: Icons.translate,
               label: t('App language'),
               hint: t('The app reloads in the language you pick.'),
-              stack: true,
-              child: seg<Lang>(lang.value, (v) => v != lang.value ? saveLang(v) : null, [
-                (Lang.ar, '\u0627\u0644\u0639\u0631\u0628\u064a\u0629'),
-                (Lang.en, 'English'),
-              ]),
+              stack: !wide,
+              // the web row wraps its control under the label on phones, at the end, as wide as its words
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: seg<Lang>(lang.value, (v) => v != lang.value ? saveLang(v) : null, [
+                  (Lang.ar, '\u0627\u0644\u0639\u0631\u0628\u064a\u0629'),
+                  (Lang.en, 'English'),
+                ], hug: true),
+              ),
             ),
             ListRow(
               icon: Icons.format_size,
@@ -120,11 +126,14 @@ class _SettingsState extends State<SettingsScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: Space.sm),
                     decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
-                    child: VerseBlock(
-                      ayah: const QAyah(key: '112:1', words: [..._ikhlasWords]),
-                      reference: verseRef('112:1'),
-                      size: VerseSize.read,
-                      tajweed: false,
+                    child: Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: VerseBlock(
+                        ayah: const QAyah(key: '112:1', words: [..._ikhlasWords]),
+                        reference: verseRef('112:1'),
+                        size: VerseSize.read,
+                        tajweed: false,
+                      ),
                     ),
                   ),
                 ],
@@ -133,8 +142,11 @@ class _SettingsState extends State<SettingsScreen> {
             ListRow(
               icon: Icons.contrast,
               label: t('Theme'),
-              stack: true,
-              child: seg<String>(s.theme, (v) => _set({'theme': v}), [('light', t('Light')), ('dark', t('Dark')), ('system', t('System'))]),
+              stack: !wide,
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: seg<String>(s.theme, (v) => _set({'theme': v}), [('light', t('Light')), ('dark', t('Dark')), ('system', t('System'))], hug: true),
+              ),
             ),
             ListRow(
               icon: Icons.texture,

@@ -293,22 +293,31 @@ class StatusChip extends StatelessWidget {
 
 /// Two to four mutually exclusive views (List / Map). [small]: the compact 40px control for settings rows.
 class SegmentedControl<V> extends StatelessWidget {
-  const SegmentedControl({super.key, required this.value, required this.onChanged, required this.options, this.small = false});
+  const SegmentedControl({super.key, required this.value, required this.onChanged, required this.options, this.small = false, this.hug = false});
   final V value;
   final ValueChanged<V> onChanged;
   final List<({V value, String label, IconData? icon})> options;
   final bool small;
 
+  /// As wide as its labels (a control beside a row's label), not the full width.
+  final bool hug;
+
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    // large text: the full width, so the words never run out of room
+    final hugs = hug && MediaQuery.textScalerOf(context).scale(1) < 1.5;
     return Container(
       height: small ? 40 : 48,
       padding: EdgeInsets.all(small ? Space.xxs : Space.xs),
       decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(Radii.control)),
       child: Row(
+        mainAxisSize: hugs ? MainAxisSize.min : MainAxisSize.max,
         children: [
-          for (final (i, o) in options.indexed) ...[if (i > 0) const SizedBox(width: Space.xs), Expanded(child: _segment(context, o, o.value == value))],
+          for (final (i, o) in options.indexed) ...[
+            if (i > 0) const SizedBox(width: Space.xs),
+            hugs ? _segment(context, o, o.value == value) : Expanded(child: _segment(context, o, o.value == value)),
+          ],
         ],
       ),
     );
@@ -1087,7 +1096,7 @@ class _DashedBox extends CustomPainter {
   bool shouldRepaint(_DashedBox old) => old.color != color;
 }
 
-/// The web's Progress: a 8px rounded bar, primary fill.
+/// The web's Progress: a 4px rounded bar, the teal fill on the highest sand track.
 class Progress extends StatelessWidget {
   const Progress({super.key, required this.value, this.label});
   final double value; // 0..1
@@ -1099,8 +1108,8 @@ class Progress extends StatelessWidget {
       label: label,
       value: '${(value * 100).round()}%',
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(Radii.fine),
-        child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: 8, color: c.primaryFill, backgroundColor: c.surfaceContainerHigh),
+        borderRadius: BorderRadius.circular(Radii.full),
+        child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: Space.xs, color: c.primary, backgroundColor: c.surfaceContainerHighest),
       ),
     );
   }
@@ -1510,22 +1519,21 @@ class Group extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            // the Arabic label at the end in English (under the English one when they don't fit side by side)
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: Space.sm,
               children: [
-                Expanded(
-                  child: Text(
-                    isAr ? ar ?? en : en.toUpperCase(),
-                    style: ty.label.weight(600).copyWith(color: c.onSurfaceVariant, letterSpacing: isAr ? 0 : 1.2),
-                  ),
+                Text(
+                  isAr ? ar ?? en : en.toUpperCase(),
+                  style: ty.label.weight(600).copyWith(color: c.onSurfaceVariant, letterSpacing: isAr ? 0 : 1.2),
                 ),
                 if (!isAr && ar != null)
-                  Flexible(
-                    child: Text(
-                      ar!,
-                      textDirection: TextDirection.rtl,
-                      style: ty.arabicLabel.copyWith(color: c.secondary),
-                    ),
+                  Text(
+                    ar!,
+                    textDirection: TextDirection.rtl,
+                    style: ty.arabicLabel.copyWith(color: c.secondary),
                   ),
               ],
             ),
@@ -1593,7 +1601,16 @@ class ListRow extends StatelessWidget {
     );
     final body = Padding(
       padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.smPlus),
-      child: stack && child != null ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.sm, children: [head, child!]) : head,
+      // from 640 a stacked control lines up with the label, past the icon tile (clear-icon)
+      child: stack && child != null
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.sm, children: [
+              head,
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: icon != null && MediaQuery.sizeOf(context).width >= wideFrom ? Space.clearIcon : 0),
+                child: child,
+              ),
+            ])
+          : head,
     );
     return onTap == null
         ? body

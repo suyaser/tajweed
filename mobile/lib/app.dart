@@ -40,9 +40,17 @@ class TajweedApp extends StatelessWidget {
         builder: (context, child) {
           final mq = MediaQuery.of(context);
           final scale = uiScale.value;
+          // from 640 px the type steps up (DESIGN Type: headline-lg 30, arabic-headline 28, verses), as the web's sm
+          final th = Theme.of(context);
+          final wide = mq.size.width >= wideFrom;
           return MediaQuery(
             data: mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(1) * scale)),
-            child: child!,
+            child: !wide
+                ? child!
+                : Theme(
+                    data: th.copyWith(extensions: [...th.extensions.values.where((e) => e is! AppType), AppType.of(ar: a, wide: true)]),
+                    child: child!,
+                  ),
           );
         },
       );

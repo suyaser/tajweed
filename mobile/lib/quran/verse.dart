@@ -32,14 +32,17 @@ const _pauseLabel = {
   '\u06E9': 'prostration mark',
 };
 
-/// The web's verse sizes (px, line height).
+/// The web's verse sizes (px, line height; [wide] from 640 px).
 enum VerseSize {
-  inline(24, 2.1),
-  read(30, 2.2),
-  focus(36, 2.1);
+  inline(24, 2.1, 26),
+  read(30, 2.2, 36),
+  focus(36, 2.1, 44);
 
-  const VerseSize(this.px, this.height);
-  final double px, height;
+  const VerseSize(this.px, this.height, this.wide);
+  final double px, height, wide;
+
+  /// The size at this screen's width.
+  double at(BuildContext context) => MediaQuery.sizeOf(context).width >= wideFrom ? wide : px;
 }
 
 typedef Range = (int, int);
@@ -212,7 +215,7 @@ class _QuranTextState extends State<QuranText> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.c, w = widget, l = w.layout, px = w.size.px;
+    final c = context.c, w = widget, l = w.layout, px = w.size.at(context);
     final scaler = MediaQuery.textScalerOf(context);
     // Runs: words (for taps and their names), pause marks, brackets, colours. Words are cut only at their own edges,
     // and inside a word only by colour-only runs (tajweed colours, the focus ink).
@@ -422,7 +425,7 @@ class WordToken extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c, ty = context.type;
-    final px = size.px;
+    final px = size.at(context);
     final (Color bg, Color? border) = switch (mark) {
       WordMark.lamp => (c.secondaryContainer, null),
       WordMark.lampDotted || WordMark.missed => (c.surfaceContainer, c.gold),
@@ -568,8 +571,12 @@ class VerseBlock extends StatelessWidget {
     this.stopping = false,
     this.actions = const [],
     this.chips = false,
+    this.brackets = true,
   });
   final QAyah ayah;
+
+  /// ﴿ ﴾ around it (off on Today, as the web's brackets={false}).
+  final bool brackets;
   final bool wholeAyah;
   final String? reference;
   final VerseSize size;
@@ -610,7 +617,7 @@ class VerseBlock extends StatelessWidget {
             ),
           )
         : QuranText(
-            layout: layoutQuran([ayah], brackets: true, focus: focus, focusText: focusText),
+            layout: layoutQuran([ayah], brackets: brackets, focus: focus, focusText: focusText),
             size: size,
             marks: m,
             tajweed: tajweed,

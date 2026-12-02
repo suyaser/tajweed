@@ -87,7 +87,7 @@ class ContentLine extends StatelessWidget {
         ? Text(
             x,
             textDirection: TextDirection.rtl,
-            style: TextStyle(fontFamily: Fonts.quran, fontFamilyFallback: Fonts.quranFallback, fontSize: VerseSize.inline.px, height: 2, color: context.c.onSurface),
+            style: TextStyle(fontFamily: Fonts.quran, fontFamilyFallback: Fonts.quranFallback, fontSize: VerseSize.inline.at(context), height: 2, color: context.c.onSurface),
           )
         : Tx(x);
   }

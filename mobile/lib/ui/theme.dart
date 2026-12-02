@@ -39,6 +39,9 @@ TextStyle _s(String family, double size, double line, {int w = 400, double track
   w,
 );
 
+/// The width from which the type steps up (the web's `sm`, 640 px).
+const wideFrom = 640.0;
+
 /// The type roles (docs/13 table). `ar`: the Arabic UI (`:lang(ar)` sizes, Noto Sans Arabic first).
 class AppType extends ThemeExtension<AppType> {
   const AppType({
@@ -55,7 +58,7 @@ class AppType extends ThemeExtension<AppType> {
   });
   final TextStyle caption, label, bodyMd, bodyLg, headlineMd, headlineLg, arabicLabel, arabicBody, arabicHeadline, quran;
 
-  factory AppType.of({required bool ar}) {
+  factory AppType.of({required bool ar, bool wide = false}) {
     final ui = ar ? Fonts.sansArabic : Fonts.inter;
     final fb = [ar ? Fonts.inter : Fonts.sansArabic];
     TextStyle u(double size, double line, {int w = 400, double tracking = 0}) =>
@@ -66,12 +69,13 @@ class AppType extends ThemeExtension<AppType> {
       bodyMd: ar ? u(16, 28) : u(14, 22),
       bodyLg: ar ? u(18, 30) : u(16, 26),
       headlineMd: ar ? u(20, 32, w: 600) : u(20, 28, w: 600, tracking: -0.01),
-      // ponytail: the 30/38 step from 640px is for tablets (phase 3)
-      headlineLg: ar ? u(24, 38, w: 600) : u(24, 32, w: 600, tracking: -0.02),
+      headlineLg: wide
+          ? (ar ? u(30, 38, w: 600) : u(30, 38, w: 600, tracking: -0.02))
+          : (ar ? u(24, 38, w: 600) : u(24, 32, w: 600, tracking: -0.02)),
       arabicLabel: _s(Fonts.sansArabic, 14, 22, w: 500),
       arabicBody: _s(Fonts.sansArabic, 16, 28),
-      arabicHeadline: _s(Fonts.naskh, 22, 34, w: 700, fallback: const [Fonts.amiri]),
-      quran: _s(Fonts.quran, 28, 28 * 2.05, fallback: Fonts.quranFallback),
+      arabicHeadline: wide ? _s(Fonts.naskh, 28, 42, w: 700, fallback: const [Fonts.amiri]) : _s(Fonts.naskh, 22, 34, w: 700, fallback: const [Fonts.amiri]),
+      quran: wide ? _s(Fonts.quran, 36, 36 * 2.05, fallback: Fonts.quranFallback) : _s(Fonts.quran, 28, 28 * 2.05, fallback: Fonts.quranFallback),
     );
   }
 
