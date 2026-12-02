@@ -85,8 +85,8 @@ class QuranLayout {
 
 /// Lays ayahs out as the web does: a single verse in ﴿ … ﴾ (`brackets`), a passage with ﴿n﴾ after each ayah
 /// (`ayahEnds`); pause marks after their word with NBSP (never wrap away from it); the ayah-end marker joined to the
-/// last word. `focus` (1-based words of the first ayah) with `focusText`: only that substring; not found: the whole
-/// words, spaces included.
+/// last word. `focus` (1-based words of the first ayah) with `focusText`: only that substring, one range across the
+/// words it spans; not found: the whole words, spaces included.
 QuranLayout layoutQuran(List<QAyah> ayahs, {bool brackets = false, bool ayahEnds = false, Range? focus, String? focusText}) {
   final b = StringBuffer();
   final words = <String, Range>{}, ayahR = <VerseKey, Range>{}, ends = <VerseKey, Range>{};
@@ -122,7 +122,12 @@ QuranLayout layoutQuran(List<QAyah> ayahs, {bool brackets = false, bool ayahEnds
       }
       words['${a.key}/$n'] = (at, b.length);
       final r = q?[n];
-      if (r != null) foc.add((at + r.$1, at + r.$2));
+      // a run that goes on from the word before is one box over both, the space between included (Verse.tsx joinQ)
+      if (r != null && r.$1 == 0 && n > 1 && q?[n - 1]?.$2 == a.words[n - 2].length) {
+        foc.last = (foc.last.$1, at + r.$2);
+      } else if (r != null) {
+        foc.add((at + r.$1, at + r.$2));
+      }
       if (q == null && f != null) {
         if (n == f.$1) wholeStart = at;
         if (n == f.$2 && wholeStart != null) foc.add((wholeStart, b.length));

@@ -22,7 +22,7 @@ String dayLabel(Day d) => digits(DateFormat('EEE d MMM', isAr ? 'ar' : 'en_GB').
 
 /// The study day as Today's header shows it: the Gregorian date, the Hijri date (in Arabic), and the 03:00 note.
 ({String gregorian, String hijri, String late}) dates([DateTime? now]) {
-  final n = now ?? DateTime.now();
+  final n = now ?? clock();
   final d = DateTime.parse('${today(n)}T12:00:00');
   final g = digits(DateFormat(isAr ? 'EEEE\u060c d MMMM' : 'EEEE d MMMM', isAr ? 'ar' : 'en_GB').format(d));
   final late = n.hour < 3 ? t("Still {day}'s wird until 03:00", {'day': DateFormat('EEEE', isAr ? 'ar' : 'en_GB').format(d)}) : '';
