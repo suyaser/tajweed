@@ -69,7 +69,7 @@ void leave(BuildContext context, AppRoute r) {
 }
 
 /// The page title in the bar is shown once the page's own header has scrolled away (Shell BarTitle / FocusTitle).
-final _ownHeader = {'unit', 'learn', 'review'};
+final _ownHeader = {'unit', 'learn', 'review', 'settings'};
 
 class ShellPage extends StatefulWidget {
   const ShellPage({super.key, required this.route});
