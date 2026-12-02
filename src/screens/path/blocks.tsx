@@ -45,10 +45,10 @@ export function PathTabs({ value }: { value: 'plan' | 'progress' }) {
 /** A quiet notice (tip, install, backup) with an optional action and a dismiss ✕. */
 export function Note({ children, action, onDismiss, icon = 'info' }: { children: ReactNode; action?: ReactNode; onDismiss?: () => void; icon?: string }) {
   return (
-    <div role="note" className="flex flex-wrap items-center gap-x-space-sm rounded-card border border-outline-variant bg-surface-container py-space-xs ps-space-md pe-space-xs">
-      <Icon name={icon} size={20} className="shrink-0 text-primary" />
-      <p className="min-w-0 flex-1 basis-48 py-space-sm text-body-md text-on-surface">{children}</p>
-      <span className="ms-auto flex items-center">
+    <div role="note" className="flex items-center gap-x-space-sm rounded-card border border-outline-variant bg-surface-container py-space-xs ps-space-md pe-space-xs">
+      <Icon name={icon} size={20} className="shrink-0 text-on-surface" />
+      <p className="min-w-0 flex-1 py-space-sm text-body-md text-on-surface">{children}</p>
+      <span className="ms-auto flex shrink-0 items-center">
         {action}
         {onDismiss && (
           <Button variant="ghost" size="icon" onClick={onDismiss} aria-label={t('Dismiss')}><Icon name="close" size={20} /></Button>

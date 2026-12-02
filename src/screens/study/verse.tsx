@@ -153,7 +153,7 @@ export function ExampleVerse({ ex, vs, spanOnly = false, size = 'inline', action
   return (
     <VerseBlock
       segments={flat(words)} focus={[ex.wordFrom, ex.wordTo]} focusText={ex.focus} pauses={v.marks} verseKey={v.verseKey}
-      tajweed={false} size={size} reference={ref} stopping={ex.stopping} actions={actions}
+      tajweed={false} size={size} reference={ref} stopping={ex.stopping} actions={actions} brackets={brackets}
     />
   )
 }
