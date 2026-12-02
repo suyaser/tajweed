@@ -319,7 +319,7 @@ function Hear({ exs, audio, nextLabel, onNext, onDone, wasDone, notice }: StepPr
   const ok = sp.played(sp.at) || wasDone
   return (
     <>
-      <ExampleCard key={ex.id} ex={ex} audio={audio} nav={{ index: sp.at, total: sp.n }} played={sp.played(sp.at)} onPlayed={() => sp.markPlayed(sp.at)} />
+      <ExampleCard key={ex.id} ex={ex} audio={audio} nav={stepperNav(sp, audio)} played={sp.played(sp.at)} onPlayed={() => sp.markPlayed(sp.at)} />
       {notice}
       <BottomBar hint={!ok && (sp.last ? tn('Play the word to continue.', 'Play all {n} words to continue.', exs.length) : t('Play this word to continue.'))}>
         <StepButton ready={ok} onClick={() => { if (sp.last) onNext(); else { audio.stop(); sp.go(sp.at + 1) } }}>
@@ -445,7 +445,7 @@ function Say({ lesson, exs, audio, nextLabel, onNext, onDone, wasDone }: StepPro
           {!prev && <> {t('Play the reciter again and listen for the highlighted part.')}</>}
         </DoneLine>
       )}
-      <SayWord key={ex.id} ex={ex} audio={audio} nav={{ index: sp.at, total: sp.n }} played={sp.played(sp.at)} onPlayed={() => sp.markPlayed(sp.at)}
+      <SayWord key={ex.id} ex={ex} audio={audio} nav={stepperNav(sp, audio)} played={sp.played(sp.at)} onPlayed={() => sp.markPlayed(sp.at)}
         canGo={allRated || wasDone} nextLabel={nextLabel} onNext={onNext} rate={rate} />
     </>
   )
@@ -454,7 +454,7 @@ function Say({ lesson, exs, audio, nextLabel, onNext, onDone, wasDone }: StepPro
 /** One word of Say: its card with the record button under a hairline, and the bar. Before a take (or before playing)
  *  the bar is "Sounds the same" outlined with its hint; after a take it is "Sounds the same" filled over "Not yet". */
 function SayWord({ ex, audio, nav, played, onPlayed, canGo, nextLabel, onNext, rate }: {
-  ex: Example; audio: StudyAudio; nav: { index: number; total: number }; played: boolean; onPlayed: () => void
+  ex: Example; audio: StudyAudio; nav: ReturnType<typeof stepperNav>; played: boolean; onPlayed: () => void
   canGo: boolean; nextLabel: string; onNext: () => void; rate: (same: boolean) => void
 }) {
   const r = useTakes(`say:${ex.id}`, `say:${ex.id}`, audio)

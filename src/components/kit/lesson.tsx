@@ -122,8 +122,7 @@ export function PagerDots({ index, total, onPick, reached = total - 1, played }:
 
 /**
  * One example (word or ayah) in a lesson step: eyebrow "Example 1 of 3" and the reference chip on one row, the big
- * content, then the controls. Prev / dots / next only when `onPick` is given (Recite's free list); the lesson steps
- * move on with the bottom bar.
+ * content, then the controls, and prev / dots / next centred at the bottom when `onPick` is given.
  */
 export function ExampleCard({ index, total, eyebrow, reference, children, controls, onPrev, onNext, onPick, reached, played, className }: {
   index: number; total: number; reference?: ReactNode; children: ReactNode; controls?: ReactNode
@@ -150,7 +149,7 @@ export function ExampleCard({ index, total, eyebrow, reference, children, contro
       <div className="flex min-h-24 flex-col items-center justify-center gap-space-sm text-center">{children}</div>
       {controls}
       {total > 1 && onPick && (
-        <footer className="-mx-space-sm -mb-space-sm flex items-center justify-between border-t border-outline-variant pt-space-xs">
+        <footer className="-mb-space-sm flex items-center justify-center gap-space-sm">
           <button type="button" className={cn(nav, 'text-outline')} onClick={onPrev} disabled={!onPrev || index === 0} aria-label={t('Previous example')}>
             <Icon name="chevron_left" rtlFlip />
           </button>
