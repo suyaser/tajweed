@@ -89,14 +89,16 @@ async function web(f) {
 }
 
 const rows = []
+const line = (r) => `| ${id(r.f)} | ${r.score.toFixed(1)}${r.score < map.threshold ? ' ✗' : ''} | ${r.note ?? r.diff} |`
+console.log(`| frame | score | diff |\n|---|---|---|`)
 for (const f of frames) {
-  try { rows.push({ f, ...(await (f.platform === 'mobile' ? mobile(f) : web(f))) }) }
-  catch (e) { rows.push({ f, score: 0, note: e.message }) }
+  let r
+  try { r = { f, ...(await (f.platform === 'mobile' ? mobile(f) : web(f))) } }
+  catch (e) { r = { f, score: 0, note: e.message } }
+  rows.push(r); console.log(line(r)) // row by row, so a long run that is cut short still leaves its results
 }
 if (frames.some((f) => f.platform !== 'mobile')) await (await import('@uimatch/cli')).closeUiMatchBrowsers()
 
-console.log(`| frame | score | diff |\n|---|---|---|`)
-for (const r of rows) console.log(`| ${id(r.f)} | ${r.score.toFixed(1)}${r.score < map.threshold ? ' ✗' : ''} | ${r.note ?? r.diff} |`)
 const bad = rows.filter((r) => r.score < map.threshold).length
 console.log(`\n${rows.length - bad}/${rows.length} at or above ${map.threshold}`)
 const byEye = map.frames.filter((f) => f.interactive && (!only || f.page === only) && (!process.env.PARITY_PLATFORM || f.platform === process.env.PARITY_PLATFORM))
