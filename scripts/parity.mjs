@@ -27,7 +27,8 @@ const id = (f) => [f.page, f.platform, f.breakpoint, f.state, f.theme, f.lang].j
 
 // Figma frames are fetched once per file version, in batches, and kept in build/parity-cache/ (the REST API rate-limits
 // one image call per frame: a full run of ~250 frames used to end in 429s). Figma renders at most 16384 px on a side, so a
-// frame taller than 8192 is fetched at 1×.
+// frame taller than 8192 is fetched at 1×. PARITY_CACHE=1 reuses the cache across runs (only safe when the frames are
+// unchanged: Figma's file version does not move on every edit).
 const cacheDir = 'build/parity-cache'
 mkdirSync(cacheDir, { recursive: true })
 async function api(path) {
@@ -42,7 +43,8 @@ async function api(path) {
 const heights = {}, pngs = {}
 async function prefetch(nodes) {
   const version = (await api(`files/${map.file}/meta`)).file.version
-  const want = [...new Set(nodes)].filter((n) => !existsSync(`${cacheDir}/${version}-${n.replace(':', '_')}.json`))
+  const reuse = process.env.PARITY_CACHE === '1' // Figma's version moves only at save checkpoints: reuse only when asked
+  const want = [...new Set(nodes)].filter((n) => !reuse || !existsSync(`${cacheDir}/${version}-${n.replace(':', '_')}.json`))
   for (let i = 0; i < want.length; i += 50) {
     const r = await api(`files/${map.file}/nodes?depth=1&ids=${encodeURIComponent(want.slice(i, i + 50).join(','))}`)
     for (const n of want.slice(i, i + 50)) {
@@ -53,7 +55,7 @@ async function prefetch(nodes) {
   for (const n of new Set(nodes)) heights[n] = JSON.parse(readFileSync(`${cacheDir}/${version}-${n.replace(':', '_')}.json`, 'utf8')).height
   const file = (n) => `${cacheDir}/${version}-${n.replace(':', '_')}@${scaleFor(n)}.png`
   for (const scale of [1, 2]) {
-    const todo = [...new Set(nodes)].filter((n) => scaleFor(n) === scale && !existsSync(file(n)))
+    const todo = [...new Set(nodes)].filter((n) => scaleFor(n) === scale && (!reuse || !existsSync(file(n))))
     for (let i = 0; i < todo.length; i += 20) {
       const r = await api(`images/${map.file}?format=png&scale=${scale}&ids=${encodeURIComponent(todo.slice(i, i + 20).join(','))}`)
       for (const n of todo.slice(i, i + 20)) {
