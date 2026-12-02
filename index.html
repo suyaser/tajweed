@@ -6,15 +6,30 @@
     <meta name="theme-color" content="#f8f3eb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#16130d" media="(prefers-color-scheme: dark)" />
     <!-- parity runs only (scripts/parity.mjs, localhost): ?parity=<light|dark>-<ar|en> starts the app as a fresh learner
-         onboarded on 2026-11-01, in that theme and language, matching the Figma frames -->
+         onboarded on 2026-11-01, in that theme and language, matching the Figma frames. Options:
+         &seed=mid  16 lessons done, Hidden noon (ikhfa) next, as the refresh frames draw it
+         &step=<hear|…|recite>  that lesson step open; &fresh=1  no saved data (the welcome)
+         The clock is pinned to Wednesday 2 December 2026, 09:00, the frames' date. -->
     <script>
       (function () {
-        var m = /^(light|dark)-(ar|en)$/.exec(new URLSearchParams(location.search).get('parity') || '')
+        var q = new URLSearchParams(location.search)
+        var m = /^(light|dark)-(ar|en)$/.exec(q.get('parity') || '')
         if (!m || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return
+        var Real = Date, fixed = new Real(2026, 11, 2, 9).getTime()
+        var D = function () { return arguments.length ? new (Function.prototype.bind.apply(Real, [null].concat([].slice.call(arguments))))() : new Real(fixed) }
+        D.prototype = Real.prototype; D.now = function () { return fixed }; D.parse = Real.parse; D.UTC = Real.UTC; window.Date = D
         localStorage.setItem('tajweed-path:lang', m[2])
+        if (q.get('fresh')) { localStorage.removeItem('tajweed-path:v1'); return }
+        var done = q.get('seed') === 'mid' ? ['basics', 'istiadha', 'tabii', 'arid', 'iwad', 'tafkhim', 'ibtida', 'lam-q', 'lam-s',
+          'lam-jh', 'lam-jl', 'ghunnah', 'izhar', 'idgh-g', 'idgh-n', 'iqlab'] : []
+        var day = function (n) { return new Real(Real.UTC(2026, 11, 2 - n)).toISOString().slice(0, 10) }
         localStorage.setItem('tajweed-path:v1', JSON.stringify({ schemaVersion: 2, updatedAt: '2026-11-01T00:00:00.000Z',
-          settings: { onboardedOn: '2026-11-01', theme: m[1] }, introductions: [], items: [], attempts: [], sessions: [],
-          corrections: [], days: [], finales: [] }))
+          settings: { onboardedOn: done.length ? '2026-11-10' : '2026-11-01', theme: m[1] },
+          introductions: done.map(function (id, i) { return { lessonId: id, on: day(16 - i), at: day(16 - i) + 'T08:00:00.000Z' } }),
+          items: [], attempts: [], sessions: [], corrections: [], days: [], finales: [] }))
+        var steps = ['hear', 'notice', 'learn', 'say', 'find', 'check', 'recite'], s = steps.indexOf(q.get('step') || '')
+        if (s >= 0) localStorage.setItem('tajweed-path:lesson-steps', JSON.stringify({ ikhfa: { done: steps.slice(0, s),
+          visited: steps.slice(0, s + 1), current: steps[s], on: '2026-12-02' } }))
       })()
     </script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />

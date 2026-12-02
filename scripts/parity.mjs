@@ -4,7 +4,7 @@
 //   mobile: the Figma frame's PNG (REST, 2×), cut to the screen's height, vs the shot from
 //           `cd mobile && PARITY=1 flutter test tool/screens_test.dart` (build/parity-shots/); score = 100 × (1 − differing pixels)
 // A frame entry: { page, platform: web|mobile, breakpoint, state, theme, lang, node, route }. The web page opens with
-// ?parity=<theme>-<lang> (index.html seeds a fresh onboarded learner in that theme and language).
+// ?parity=<theme>-<lang> (index.html seeds a fresh onboarded learner in that theme and language); an entry's `query` adds index.html's options (seed=mid, step=…, fresh=1).
 // Needs FIGMA_ACCESS_TOKEN (.env.local) and, for web, the dev server (preview "web", port 5173).
 //   node --env-file=.env.local scripts/parity.mjs [page]     results table; diffs in build/parity/; exit 1 below threshold
 //   PARITY_PLATFORM=web …   only that platform (CI has no Flutter)
@@ -77,7 +77,7 @@ async function mobile(f) {
 async function web(f) {
   const { uiMatchCompare } = await import('@uimatch/cli')
   const r = await uiMatchCompare({
-    figma: `${map.file}:${f.node}`, story: `${map.webBase}?parity=${f.theme}-${f.lang}#/${f.route}`, selector: f.selector ?? 'body',
+    figma: `${map.file}:${f.node}`, story: `${map.webBase}?parity=${f.theme}-${f.lang}${f.query ? "&" + f.query : ""}#/${f.route}`, selector: f.selector ?? 'body',
     viewport: { width: f.breakpoint, height: f.height ?? 900 }, sizeMode: 'pad', emitArtifacts: true, reuseBrowser: true,
     ...((await scaleFor(f.node)) === 1 && { figmaScale: 1, dpr: 1 }),
   })
