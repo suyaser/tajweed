@@ -228,7 +228,7 @@ export default function Listen({ params }: ScreenProps) {
 
       <div className="flex min-w-0 flex-col gap-space-md rounded-card border border-outline-variant bg-surface-container-lowest p-space-md sm:p-space-lg [&_.w]:scroll-mt-20 [&_.w]:scroll-mb-clear-player">
         {textError ? (
-          <EmptyState icon="cloud_off" title={t("Couldn't load the text.")} action={<Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>{t('Try again')}</Button>}>
+          <EmptyState icon="cloud_off" title={t("Couldn't load the text.")} action={<Button onClick={() => setAttempt((n) => n + 1)}>{t('Try again')}</Button>}>
             {t('Check your connection. Text you have opened before works offline.')}
           </EmptyState>
         ) : !verses ? (
@@ -294,8 +294,9 @@ export default function Listen({ params }: ScreenProps) {
 
         <Panel aria-label={t('Record yourself')}>
           <RecordButton
-            state={recOff ? 'off' : recording ? 'recording' : saved != null ? 'saved' : 'idle'}
-            seconds={recording && rec.state.startedAt ? (now - rec.state.startedAt) / 1000 : (saved ?? 0) / 1000}
+            state={recOff ? 'off' : recording ? 'recording' : 'idle'}
+            seconds={recording && rec.state.startedAt ? (now - rec.state.startedAt) / 1000 : 0}
+            label={!recording && saved != null ? t('Saved · {time}', { time: digits(`${Math.floor(saved / 60000)}:${String(Math.floor((saved / 1000) % 60)).padStart(2, '0')}`) }) : undefined}
             onClick={onRecord}
             offReason={recOff}
           />

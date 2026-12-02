@@ -10,7 +10,6 @@ import { digits, isAr, SEP, t } from '../i18n'
 import { tn, Tx } from './study/i18n'
 import { accuracy, dayLabel, live, studiedDays, weeks } from './path/helpers'
 import { LevelChip, Panel, PathHeader, PathTabs, WeekDots } from './path/blocks'
-import { BackupBadge } from '../sync/SignInNudge'
 import { Chip, Sep, Eyebrow } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 import { cn } from '@/lib/utils'
@@ -21,7 +20,6 @@ export default function Progress() {
     <div className="flex flex-col gap-space-lg">
       <PathHeader p={courseProgress(d, units)} />
       <PathTabs value="progress" />
-      <BackupBadge detail />
       <div className="grid items-start gap-space-lg lg:grid-cols-2">
         <Recitation d={d} />
         <Recognition d={d} />

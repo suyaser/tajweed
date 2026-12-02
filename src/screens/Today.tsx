@@ -1,11 +1,12 @@
 // #/today → "Continue" (v2 spec §5): the next step in the course, review, practice, and where you are in the unit.
 import { useMemo, useState, type ReactNode } from 'react'
+import type { Example } from '../core/types'
 import { storagePersisted, suggestPassages, useData } from '../core/store'
 import { buildQueue } from '../core/scheduler'
 import { courseProgress } from '../core/course'
 import { diffDays, today } from '../core/day'
 import { getLesson } from '../content'
-import { courseLesson, courseOrder, getUnit, units } from '../content/course'
+import { courseLesson, courseOrder, getUnit, unitOf, units } from '../content/course'
 import { href } from '../app/router'
 import { isAr, SEP, t } from '../i18n'
 import { tn, Tx } from './study/i18n'
@@ -15,8 +16,11 @@ import { useSync } from '../sync/sync'
 import { hasBackend } from '../sync/supabase'
 import { getSteps, LESSON_MINUTES, STEP_IDS, type LessonSteps } from './study/lessonSteps'
 import { ROUTINE_KEY } from './Onboarding'
-import { Note, Panel, SeverityChip, WeekDots } from './path/blocks'
-import { Sep } from '@/components/kit'
+import { exampleSets } from './Learn'
+import { lessonEyebrow } from './study/LessonShell'
+import { ExampleVerse, useVerse } from './study/verse'
+import { Note, Panel, WeekDots } from './path/blocks'
+import { Eyebrow, Sep } from '@/components/kit'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { PageHeader } from '@/components/kit'
@@ -55,14 +59,36 @@ function StepLine({ steps }: { steps?: LessonSteps }) {
   return (
     <p className="flex flex-wrap items-center text-body-md text-on-surface-variant">
       <span>{started ? t('Step {n} of {m}', { n: STEP_IDS.indexOf(steps.current) + 1, m: STEP_IDS.length }) : t('{n} steps', { n: STEP_IDS.length })}</span>
-      <Sep /><span className="inline-flex items-center gap-space-xs"><Icon name="schedule" size={16} />{t('About {n} min', { n: LESSON_MINUTES })}</span>
+      <Sep /><span>{t('About {n} min', { n: LESSON_MINUTES })}</span>
     </p>
   )
 }
 
-/** The inset panel at the heart of the Continue card. */
+/** The Continue card's message when there is no lesson to start (no inset: never a card in a card). */
 function Inset({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('flex flex-col gap-space-sm rounded-card bg-surface-container p-space-md', className)}>{children}</div>
+  return <div className={cn('flex flex-col gap-space-sm', className)}>{children}</div>
+}
+
+/** A row of "Also today": icon disc, title, one line under it, chevron. */
+function AlsoRow({ to, icon, title, children }: { to: string; icon: string; title: ReactNode; children?: ReactNode }) {
+  return (
+    <li>
+      <a href={to} className="flex min-h-16 items-center gap-space-sm-plus rounded-control p-space-sm text-on-surface no-underline transition-colors hover:bg-surface-container-low">
+        <span className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-container text-on-surface-variant"><Icon name={icon} size={20} /></span>
+        <span className="flex min-w-0 flex-1 flex-col gap-space-2xs">
+          <span className="text-body-lg font-semibold">{title}</span>
+          {children && <span className="text-body-md text-on-surface-variant">{children}</span>}
+        </span>
+        <Icon name="chevron_right" size={20} rtlFlip className="shrink-0 text-on-surface-variant" />
+      </a>
+    </li>
+  )
+}
+
+/** The lesson's anchor ayah on Today, its focus marked (docs/ux/refresh.md 9). */
+function TodayVerse({ ex }: { ex: Example }) {
+  const vs = useVerse(ex.verseKey)
+  return <div className="-my-space-sm"><ExampleVerse ex={ex} vs={vs} brackets={false} opening={false} /></div>
 }
 
 export default function Today() {
@@ -120,24 +146,28 @@ export default function Today() {
             : null
 
   const d = dates()
+  const unit = nextLesson ? unitOf(nextLesson.id) : undefined
+  const anchor = nextLesson?.examples.length ? exampleSets(nextLesson.examples).hear[0] : undefined
   return (
     <>
-    <PageHeader en="Today" ar="اليوم" detail={[
+    <PageHeader start en="Today" ar="اليوم" detail={[
       digits(d.gregorian),
       d.hijri && <span lang="ar" className="text-secondary">{d.hijri}</span>,
       d.late,
     ]} />
     <div className="grid items-start gap-space-lg lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:gap-gutter-md">
       <section aria-label={t('Continue')} className="flex min-w-0 flex-col gap-space-lg">
-        <Panel as="div" className="gap-space-lg shadow-card">
+        <Panel as="div" className="gap-space-sm">
           {q.sabaq && nextLesson ? (
             <>
               <div className="flex flex-col gap-space-xs">
+                {lessonEyebrow(nextLesson) && <Eyebrow>{lessonEyebrow(nextLesson)}{unit && unit.n > 0 && <><Sep />{t('Unit {n}', { n: unit.n })}</>}</Eyebrow>}
                 <p lang="ar" className="text-arabic-headline text-primary">{nextLesson.nameAr}</p>
                 {!isAr && <p className="text-body-lg font-semibold text-on-surface">{nextLesson.nameEn}</p>}
-                <StepLine steps={steps} />
               </div>
-              <LinkButton to={href('learn', nextLesson.id)} className="w-full">{resume ? t('Continue lesson') : t('Start lesson')}<Fwd /></LinkButton>
+              {anchor && <TodayVerse ex={anchor} />}
+              <StepLine steps={steps} />
+              <LinkButton to={href('learn', nextLesson.id)} className="mt-space-xs w-full">{resume ? t('Continue lesson') : t('Start lesson')}<Fwd /></LinkButton>
             </>
           ) : q.sabaqReason === 'finale' && finaleUnit ? (
             <>
@@ -148,7 +178,7 @@ export default function Today() {
                 <p lang="ar" className="text-arabic-headline text-primary">{finaleUnit.finale?.label ?? finaleUnit.nameAr}</p>
                 <p className="text-body-md text-on-surface"><Tx>{t('Every lesson of {u} is done. Recite {x} from start to end to open the next unit.', { u: finaleUnit.nameAr, x: finaleUnit.finale?.label ?? t('the passage') })}</Tx></p>
               </Inset>
-              <LinkButton to={href('unit', finaleUnit.id) + '?finale=1'} className="w-full">{t('Recite the finale')}<Fwd /></LinkButton>
+              <LinkButton to={href('unit', finaleUnit.id) + '?finale=1'} className="mt-space-xs w-full">{t('Recite the finale')}<Fwd /></LinkButton>
             </>
           ) : q.sabaqReason === 'pace' ? (
             <Inset>
@@ -164,7 +194,7 @@ export default function Today() {
                 <p className="text-body-lg font-medium text-on-surface">{t('Review first.')}</p>
                 <p className="text-body-md text-on-surface-variant">{tn('{n} reviews are due. New lessons resume when fewer than 15 are overdue.', '{n} reviews are due. New lessons resume when fewer than 15 are overdue.', dueManzil)}</p>
               </Inset>
-              <LinkButton to={href('review') + '?go=1'} className="w-full">{t('Review')}<Fwd /></LinkButton>
+              <LinkButton to={href('review') + '?go=1'} className="mt-space-xs w-full">{t('Review')}<Fwd /></LinkButton>
             </>
           ) : (
             <Inset className="items-center text-center">
@@ -182,46 +212,35 @@ export default function Today() {
           </Panel>
         )}
 
+        <section aria-labelledby="also-today" className="flex flex-col gap-space-sm">
+          <h2 id="also-today" className="px-space-xs text-label font-semibold tracking-wider text-on-surface-variant uppercase rtl:normal-case rtl:tracking-normal">{t('Also today')}</h2>
+          <Panel as="div" className="gap-0 p-space-sm sm:p-space-sm">
+            <ul className="flex flex-col">
+              <AlsoRow to={href('review') + (due > 0 ? '?go=1' : '')} icon="history_edu" title={t('Review')}>
+                {due > 0 ? <>{t('{n} due', { n: due })}{jali > 0 && <>{SEP}{tn('{n} correction due', '{n} corrections due', jali)}</>}</>
+                  : data.items.length ? t('Nothing due today.') : t('Nothing to review yet. Your first lesson starts it.')}
+                {due > 0 && reviewedToday > 0 && <span className="sr-only">{SEP}{t('Continue review')}</span>}
+              </AlsoRow>
+              {practice.map(p => (
+                <AlsoRow key={p.id} to={href('listen', rangeParam(p.closing!.from, p.closing!.to))} icon="record_voice_over"
+                  title={<bdi lang="ar">{rangeRef(p.closing!.from, p.closing!.to)}</bdi>}>
+                  <bdi lang="ar">{getLesson(p.id)?.nameAr}</bdi>
+                </AlsoRow>
+              ))}
+              {near && (
+                <AlsoRow to={near.session ? href('teacher', near.session.id) : href('teacher', 'new')} icon="school"
+                  title={isAr ? `الشيخ${SEP}${near.when === 'today' ? t('today') : t('tomorrow')}` : `Teacher ${near.when}`}>
+                  {data.settings.teacherName ? <Tx>{t('With {x}', { x: data.settings.teacherName })}</Tx> : t('Your session')}
+                  {plan[0] && <>{SEP}<Tx>{t('recite {x}', { x: rangeRef(plan[0].from, plan[0].to) })}</Tx></>}
+                  {openCorr > 0 && <>{SEP}{tn('{n} correction to re-check', '{n} corrections to re-check', openCorr)}</>}
+                </AlsoRow>
+              )}
+            </ul>
+          </Panel>
+        </section>
       </section>
 
       <aside className="flex min-w-0 flex-col gap-space-lg">
-        <Panel as="div" className="flex-row flex-wrap items-center gap-space-md">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface-container text-primary"><Icon name="history_edu" /></span>
-          <div className="flex min-w-0 flex-1 basis-48 flex-col gap-space-2xs">
-            <h2 className="flex flex-wrap items-baseline gap-x-space-sm">
-              <span className="text-body-lg font-semibold text-on-surface">{t('Review')}</span>
-              {!isAr && <span lang="ar" className="text-arabic-label text-on-surface-variant">المراجعة</span>}
-            </h2>
-            {due > 0 ? (
-              <>
-                <p className="text-body-md text-on-surface-variant">{t('{n} due', { n: due })}</p>
-                {jali > 0 && (isAr
-                  ? <p className="flex flex-wrap items-center gap-space-xs-plus text-body-md text-on-surface">{tn('{n} correction due', '{n} corrections due', jali)} <SeverityChip severity="jali" /></p>
-                  : <p className="flex flex-wrap items-center gap-space-xs-plus text-body-md text-on-surface">{jali} <SeverityChip severity="jali" /> {jali === 1 ? 'correction' : 'corrections'} due</p>)}
-              </>
-            ) : (
-              <p className="text-body-md text-on-surface-variant">{data.items.length ? t('Nothing due today.') : t('Nothing to review yet. Your first lesson starts it.')}</p>
-            )}
-          </div>
-          {due > 0 && <LinkButton variant="secondary" to={href('review') + '?go=1'} className="max-sm:w-full">{reviewedToday ? t('Continue review') : t('Review')}</LinkButton>}
-        </Panel>
-
-        {practice.length > 0 && (
-          <Panel title={isAr ? 'التلاوة' : 'Practice'} ar="التلاوة" icon="record_voice_over">
-            <p className="-mt-space-sm text-body-md text-on-surface-variant">{t('Recite your recent passages again: listen, recite, record, compare.')}</p>
-            <ul className="-mx-space-sm flex flex-col">
-              {practice.map(p => (
-                <LinkRow key={p.id} to={href('listen', rangeParam(p.closing!.from, p.closing!.to))}>
-                  <span className="flex flex-wrap items-baseline gap-x-space-sm">
-                    <bdi lang="ar" className="font-naskh text-body-lg font-semibold">{rangeRef(p.closing!.from, p.closing!.to)}</bdi>
-                    <bdi lang="ar" className="font-arabic text-label text-on-surface-variant">{getLesson(p.id)?.nameAr}</bdi>
-                  </span>
-                </LinkRow>
-              ))}
-            </ul>
-          </Panel>
-        )}
-
         {nudge === 'routine' && (
           <Panel title={t('Set up your routine')} icon="tune">
             <p className="-mt-space-sm text-body-md text-on-surface-variant">{t('Three choices make the course yours. You can change them any time in Settings.')}</p>
@@ -236,7 +255,7 @@ export default function Today() {
         {nudge === 'signin' && <SignInNudge />}
         {nudge === 'install' && (
           <Note icon="install_mobile" action={<Button variant="tertiary" onClick={() => setHowOpen(true)}>{t('How')}</Button>} onDismiss={() => dismiss('install')}>
-            {t("Install to home screen so your data is kept. Safari can clear sites you haven't opened for a week.")}
+            {t('Install the app to keep your data.')}
           </Note>
         )}
         {nudge === 'backup' && !user && (
@@ -245,25 +264,13 @@ export default function Today() {
           </Note>
         )}
 
-        <Panel title={t('This week')} icon="calendar_month">
+        <Panel className="gap-space-sm lg:-order-1">
+          <h2><Eyebrow>{t('This week')}</Eyebrow></h2>
           <WeekDots days={w.marks} today={w.todayIndex} />
           <p className="text-body-md text-on-surface-variant">
-            {w.count === 0 && data.settings.onboardedOn === day ? t('Your week starts today.') : `${tn('{n} day studied this week', '{n} days studied this week', w.count)}${SEP}${t('This month: {n}', { n: w.month })}`}
+            {w.count === 0 && data.settings.onboardedOn === day ? t('Your week starts today.') : tn('{n} day studied this week', '{n} days studied this week', w.count)}
           </p>
         </Panel>
-
-        {near && (
-          <Panel title={isAr ? `الشيخ${SEP}${near.when === 'today' ? t('today') : t('tomorrow')}` : `Teacher ${near.when}`} ar="الشيخ" icon="record_voice_over">
-            <p className="-mt-space-sm text-body-md text-on-surface">
-              {data.settings.teacherName ? <Tx>{t('With {x}', { x: data.settings.teacherName })}</Tx> : t('Your session')}
-              {plan[0] && <><Sep /><Tx>{t('recite {x}', { x: rangeRef(plan[0].from, plan[0].to) })}</Tx></>}
-              {openCorr > 0 && <><Sep />{tn('{n} correction to re-check', '{n} corrections to re-check', openCorr)}</>}
-            </p>
-            <LinkButton variant="secondary" to={near.session ? href('teacher', near.session.id) : href('teacher', 'new')}>
-              {near.session ? t('Open the plan') : t('Plan this session')}<Fwd />
-            </LinkButton>
-          </Panel>
-        )}
 
         {q.welcomeBack && (
           <Note icon="waving_hand">

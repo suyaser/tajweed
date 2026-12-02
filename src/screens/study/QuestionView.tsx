@@ -12,7 +12,7 @@ import { countsText } from '../../core/questions'
 import { isAr, pick, t } from '../../i18n'
 import { Tx } from './i18n'
 import { confusableHint } from './helpers'
-import { ExampleVerse, PlayButton, useVerse, type StudyAudio } from './verse'
+import { ExampleVerse, AudioButton, useVerse, type StudyAudio } from './verse'
 
 export type Mode = 'pretest' | 'check' | 'review' | 'relearn'
 
@@ -106,7 +106,7 @@ export function QuestionView({ q, mode, eyebrow, note, audio, onAnswer, onNext, 
         {q.example && (
           <ExampleVerse
             ex={q.example} vs={vs} size="focus"
-            actions={<PlayButton audio={audio} label={t('the ayah')} onClick={vs.verse && (() => audio.ayah(vs.verse!))} />}
+            actions={<AudioButton audio={audio} label={t('the ayah')} onClick={vs.verse && (() => audio.ayah(vs.verse!))} />}
           />
         )}
       </Panel>
@@ -166,7 +166,7 @@ function Feedback({ q, chosen, mode, audio, vs }: { q: Question; chosen: string;
       {hint && <Callout variant="note" title={t('Easy to mix up')}><Tx>{hint}</Tx></Callout>}
       {ex && <ExampleVerse ex={ex} vs={vs} spanOnly />}
       <div className="flex flex-wrap items-center gap-space-sm">
-        {ex && <PlayButton audio={audio} label={t('the example')} onClick={hear} text={t('Hear it')} />}
+        {ex && <AudioButton audio={audio} label={t('the example')} onClick={hear} text={t('Hear it')} />}
         <Button variant="tertiary" asChild><a href={href('rules', q.lessonId)}>{t('Open card')}<Icon name="chevron_right" size={20} rtlFlip /></a></Button>
       </div>
       {!correct && mode === 'review' && <p className="text-body-md text-on-surface-variant">{t('This comes back at the end.')}</p>}

@@ -7,7 +7,14 @@ const html = (el: JSX.Element) => renderToStaticMarkup(el)
 it('focusText highlights only that part of the focused words; falls back to whole words', () => {
   const t = 'وَقِيلَ مَنْ رَاقٍ'
   const out = html(<VerseBlock text={t} focus={[2, 3]} focusText="نْ رَ" />)
-  expect(out.match(/<mark class="focus">([^<]*)<\/mark>/g)).toEqual(['<mark class="focus">نْ</mark>', '<mark class="focus">رَ</mark>'])
+  // one box over the run: the part of مَنْ, the space, the part of رَاقٍ; a zero-width joiner on both sides of each cut
+  // inside a word, so the letters keep their joined forms across the box
+  const Z = '\u200d'
+  expect(out.match(/<mark class="focus"[^>]*>([^<]*)<\/mark>/g)).toEqual([
+    `<mark class="focus" data-je="true">${Z}نْ</mark>`, '<mark class="focus" data-js="true" data-je="true"> </mark>', `<mark class="focus" data-js="true">رَ${Z}</mark>`,
+  ])
+  expect(out).toContain(`مَ${Z}<mark`)
+  expect(out).toContain(`</mark>${Z}اقٍ`)
   expect(html(<VerseBlock text={t} focus={[2, 2]} focusText="xyz" />)).toMatch(/<mark class="focus"><span class="w">مَنْ<\/span>/)
 })
 

@@ -9,11 +9,11 @@ import { diffDays, today } from '../core/day'
 import { getLesson, lessons, pairs } from '../content'
 import { units } from '../content/course'
 import { href } from '../app/router'
-import { Callout, EmptyState, Sep } from '@/components/kit'
+import { BottomBar, Callout, EmptyState, PageHeader, Sep } from '@/components/kit'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
-import { isAr, locale, t } from '../i18n'
-import { Tx } from './study/i18n'
+import { isAr, locale, SEP, t } from '../i18n'
+import { tn, Tx } from './study/i18n'
 import { confusableHint, mem, spread } from './study/helpers'
 import { useStudyAudio } from './study/verse'
 import { QuestionView } from './study/QuestionView'
@@ -75,6 +75,9 @@ export default function Review({ params }: ScreenProps) {
   const [results, setResults] = useState<Result[]>(saved?.results ?? [])
   // Today's Review button (?go=1) goes straight to the review
   const [offer, setOffer] = useState(() => !params.go && !saved && !!run.q.sabaq && !extra && mem().skipSabaq !== run.day)
+  // what is due, listed before the run starts (docs/ux/refresh.md 1); a run in progress goes on where it was
+  const [begun, setBegun] = useState(() => !!saved || !!extra)
+  const [all, setAll] = useState(false)
   const { entries, day } = run
   useEffect(() => { saveRun({ day, extra, entries, idx, results }) }, [day, extra, entries, idx, results])
   const entry = entries[idx] as Entry | undefined
@@ -126,15 +129,68 @@ export default function Review({ params }: ScreenProps) {
   if (!entries.length) {
     const upcoming = data.items.filter(i => !i.deletedAt && (i.state === 'sabqi' || i.state === 'manzil') && i.dueOn > day).map(i => i.dueOn).sort()[0]
     return (
-      <EmptyState
-        className="mx-auto mt-space-lg max-w-lesson" icon="event_available"
-        title={data.items.length ? t('Nothing due today.') : t('Nothing to review yet.')}
-        action={<Button asChild><a href={href('today')}>{t('Back')}</a></Button>}
-      >
-        {upcoming
-          ? (diffDays(upcoming, day) === 1 ? t('Your next review is tomorrow.') : t('Your next review is on {day}.', { day: DAY_NAME(upcoming) }))
-          : !data.items.length ? t('Your first lesson starts it.') : null}
-      </EmptyState>
+      <div className={COLUMN}>
+        <PageHeader start en="Review" ar="المراجعة" />
+        <EmptyState
+          icon={data.items.length ? 'event_available' : 'inbox'}
+          title={data.items.length ? t('Nothing due today.') : t('Nothing to review yet.')}
+          action={<Button asChild><a href={href('today')}>{data.items.length ? t('Back to today') : t("Today's lesson")}</a></Button>}
+        >
+          {upcoming
+            ? (diffDays(upcoming, day) === 1 ? t('Your next review is tomorrow.') : t('Your next review is on {day}.', { day: DAY_NAME(upcoming) }))
+            : !data.items.length ? t('It starts with your first lesson.') : null}
+        </EmptyState>
+      </div>
+    )
+  }
+
+  // ---- what is due, then Start review ----
+  if (!begun && idx === 0) {
+    const groups: { key: string; title: string; n: number; sub?: string; to: string }[] = []
+    for (const e of entries) {
+      const corr = e.item.kind === 'correction'
+      const key = corr ? 'correction' : e.item.refId
+      const g = groups.find(x => x.key === key)
+      if (g) { g.n++; continue }
+      const learned = !corr && data.introductions.find(i => i.lessonId === key)?.on
+      groups.push({
+        key, n: 1, title: corr ? t('Corrections') : getLesson(key)?.nameAr ?? key,
+        sub: learned && diffDays(day, learned) === 1 ? t('learned yesterday') : undefined,
+        to: corr ? href('teacher') : href('rules', key),
+      })
+    }
+    const shown = all ? groups : groups.slice(0, 4)
+    return (
+      <div className={`${COLUMN} max-lg:min-h-[calc(100dvh/var(--zoom)-var(--spacing-topbar)-2*var(--spacing-space-lg))] max-lg:pb-0`}>
+        <PageHeader start en="Review" ar="المراجعة" detail={[t('{n} due', { n: entries.length })]} />
+        <section aria-labelledby="due-today" className="flex flex-col gap-space-sm">
+          <h2 id="due-today" className="px-space-xs text-label font-semibold tracking-wider text-on-surface-variant uppercase rtl:normal-case rtl:tracking-normal">{t('Due today')}</h2>
+          <ul className="flex flex-col rounded-card border border-outline-variant bg-surface-container-lowest p-space-sm">
+            {shown.map(g => (
+              <li key={g.key}>
+                <a href={g.to} className="flex min-h-16 items-center gap-space-sm-plus rounded-control p-space-sm text-on-surface no-underline transition-colors hover:bg-surface-container-low">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-control bg-surface-container text-on-surface-variant"><Icon name="history_edu" size={20} /></span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-space-2xs">
+                    <bdi lang="ar" className="font-arabic text-body-lg font-semibold">{g.title}</bdi>
+                    <span className="text-body-md text-on-surface-variant">{tn('{n} question', '{n} questions', g.n)}{g.sub && <>{SEP}{g.sub}</>}</span>
+                  </span>
+                  <Icon name="chevron_right" size={20} rtlFlip className="shrink-0 text-on-surface-variant" />
+                </a>
+              </li>
+            ))}
+            {groups.length > shown.length && (
+              <li>
+                <button type="button" onClick={() => setAll(true)} aria-expanded={false}
+                  className="flex min-h-target w-full cursor-pointer items-center justify-between gap-space-sm rounded-control p-space-sm text-start text-body-lg font-semibold text-on-surface hover:bg-surface-container-low">
+                  {tn('And {n} more rule', 'And {n} more rules', groups.length - shown.length)}
+                  <Icon name="chevron_right" size={20} rtlFlip className="text-on-surface-variant" />
+                </button>
+              </li>
+            )}
+          </ul>
+        </section>
+        <BottomBar className="mt-auto"><Button onClick={() => setBegun(true)}>{t('Start review')}<Icon name="arrow_forward" size={20} rtlFlip /></Button></BottomBar>
+      </div>
     )
   }
 

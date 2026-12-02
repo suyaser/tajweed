@@ -38,7 +38,7 @@ export function useStudyAudio() {
   const { settings } = useData()
   const reciter = RECITERS.find(r => r.id === settings.reciterId) ?? RECITERS[0]
   const { state, player } = usePlayer()
-  const [owner, setOwner] = useState<string | null>(null) // the PlayButton that started the current playback
+  const [owner, setOwner] = useState<string | null>(null) // the AudioButton that started the current playback
   const [loop, setLoopState] = useState(false)
   const loopRef = useRef(loop)
   loopRef.current = loop
@@ -97,7 +97,7 @@ export function usePlayToggle(audio: StudyAudio) {
  * ▶ Play with a visible word (`text`) or an icon-only round button named by `label`; ❚❚ Stop while it plays. Offline
  * it says so instead (design §5.3 states).
  */
-export function PlayButton({ label, onClick, audio, text, className }: {
+export function AudioButton({ label, onClick, audio, text, className }: {
   label: string; onClick?: () => void; audio: StudyAudio; text?: string; className?: string
 }) {
   const p = usePlayToggle(audio)
@@ -133,27 +133,29 @@ export const flat = (words: TajweedSegment[][]) => words.flatMap((w, i) => (i ? 
  * The example's ayah from the real text, the focus letters highlighted (docs/10 §2). Never tajweed colours.
  * `spanOnly` shows just the example words. Until the ayah loads, or offline, it shows the example's own words.
  */
-export function ExampleVerse({ ex, vs, spanOnly = false, size = 'inline', actions, reference = !spanOnly }: {
-  ex: Example; vs: VerseState; spanOnly?: boolean; size?: 'inline' | 'read' | 'focus'; actions?: ReactNode; reference?: boolean
+export function ExampleVerse({ ex, vs, spanOnly = false, size = 'inline', actions, reference = !spanOnly, brackets, opening = true }: {
+  ex: Example; vs: VerseState; spanOnly?: boolean; size?: 'inline' | 'read' | 'focus'; actions?: ReactNode; reference?: boolean; brackets?: boolean
+  /** Ayah 1: the surah title and basmala above it (off where only the ayah is wanted, Today). */
+  opening?: boolean
 }) {
   const v = vs.verse
   const ref = reference ? verseRef(ex.verseKey) : undefined
   if (!v) {
     const n = ex.text.split(' ').length
-    return <VerseBlock text={ex.text} focus={[1, n]} focusText={ex.focus} size={size} reference={ref} stopping={ex.stopping} actions={actions} tajweed={false} />
+    return <VerseBlock text={ex.text} focus={[1, n]} focusText={ex.focus} size={size} reference={ref} stopping={ex.stopping} actions={actions} tajweed={false} brackets={brackets} />
   }
   const words = wordSegments(v) as TajweedSegment[][]
   if (spanOnly) {
     const pauses = v.marks?.filter(m => m.after >= ex.wordFrom && m.after <= ex.wordTo).map(m => ({ ...m, after: m.after - ex.wordFrom + 1 }))
     return (
       <VerseBlock segments={flat(words.slice(ex.wordFrom - 1, ex.wordTo))} focus={[1, ex.wordTo - ex.wordFrom + 1]} focusText={ex.focus}
-        pauses={pauses} size={size} tajweed={false} reference={ref} stopping={ex.stopping} actions={actions} />
+        pauses={pauses} size={size} tajweed={false} reference={ref} stopping={ex.stopping} actions={actions} brackets={brackets} />
     )
   }
   return (
     <VerseBlock
-      segments={flat(words)} focus={[ex.wordFrom, ex.wordTo]} focusText={ex.focus} pauses={v.marks} verseKey={v.verseKey}
-      tajweed={false} size={size} reference={ref} stopping={ex.stopping} actions={actions}
+      segments={flat(words)} focus={[ex.wordFrom, ex.wordTo]} focusText={ex.focus} pauses={v.marks} verseKey={opening ? v.verseKey : undefined}
+      tajweed={false} size={size} reference={ref} stopping={ex.stopping} actions={actions} brackets={brackets}
     />
   )
 }
@@ -171,7 +173,7 @@ export function ExampleAudio({ ex, audio, played, onPlayed }: { ex: Example; aud
     return <Callout variant="note" icon="wifi_off"><span role="status">{t('Audio needs a connection. Read it aloud instead.')}</span></Callout>
   return (
     <>
-      <AudioControls playing={p.playing} disabled={!vs.verse} played={played}
+      <AudioControls playing={p.playing} disabled={!vs.verse}
         onPlay={() => p.tap(vs.verse && (() => audio.example(vs.verse!, ex, onPlayed)))}
         slow={audio.slow} onSlow={() => audio.setSlow(!audio.slow)} loop={audio.loop} onLoop={() => audio.setLoop(!audio.loop)} />
       <span className="sr-only" role="status">{played ? t('Played') : ''}</span>
@@ -197,9 +199,11 @@ export function stepperNav(sp: ReturnType<typeof useStepper>, audio: StudyAudio)
  * the audio row, and the whole ayah on request. `hidden` hides the words (Notice, by ear) while the audio works;
  * `audioRow={false}` leaves the audio to the caller (Say's numbered Listen card). `children` go under it.
  */
-export function ExampleCard({ ex, eyebrow, audio, played, onPlayed, hidden = false, audioRow = true, nav, children, className }: {
+export function ExampleCard({ ex, eyebrow, audio, played, onPlayed, hidden = false, audioRow = true, whole: canWhole = true, nav, children, className }: {
   ex: Example; eyebrow?: ReactNode; audio: StudyAudio; played: boolean; onPlayed: () => void; hidden?: boolean; audioRow?: boolean
-  nav?: ReturnType<typeof stepperNav>; children?: ReactNode; className?: string
+  /** "Show the whole ayah" under the controls (default on). */
+  whole?: boolean
+  nav?: Partial<ReturnType<typeof stepperNav>>; children?: ReactNode; className?: string
 }) {
   const vs = useVerse(ex.verseKey)
   const [whole, setWhole] = useState(false)
@@ -208,10 +212,10 @@ export function ExampleCard({ ex, eyebrow, audio, played, onPlayed, hidden = fal
   return (
     <KitExampleCard index={nav?.index ?? 0} total={nav?.total ?? 1} eyebrow={eyebrow} onPrev={nav?.onPrev} onNext={nav?.onNext} onPick={nav?.onPick} reached={nav?.reached} played={nav?.played} className={className}
       reference={!hide && <span lang="ar">{verseRef(ex.verseKey)}</span>}
-      controls={(audioRow || (!hide && vs.verse) || children) && (
+      controls={(audioRow || (canWhole && !hide && vs.verse) || children) && (
         <>
           {audioRow && <ExampleAudio ex={ex} audio={audio} played={played} onPlayed={onPlayed} />}
-          {!hide && vs.verse && (
+          {canWhole && !hide && vs.verse && (
             <div className="flex flex-col items-center gap-space-sm">
               <Button variant="tertiary" size="sm" aria-expanded={whole} onClick={() => setWhole(!whole)}>
                 {whole ? t('Hide the whole ayah') : t('Show the whole ayah')}<Icon name={whole ? 'expand_less' : 'expand_more'} size={20} />
@@ -226,7 +230,7 @@ export function ExampleCard({ ex, eyebrow, audio, played, onPlayed, hidden = fal
         <span className="grid size-20 place-items-center rounded-full bg-surface-container text-on-surface-variant"><Icon name="hearing" size={36} /></span>
       ) : (
         <>
-          <ExampleVerse ex={ex} vs={vs} spanOnly size="focus" reference={false} />
+          <ExampleVerse ex={ex} vs={vs} spanOnly size="focus" reference={false} brackets={false} />
           {ex.note && <p className="max-w-[50ch] text-body-md text-on-surface-variant"><Tx>{ex.note}</Tx></p>}
         </>
       )}

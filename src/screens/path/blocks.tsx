@@ -8,11 +8,10 @@ import { getLesson } from '../../content'
 import { href, navigate } from '../../app/router'
 import { today } from '../../core/day'
 import { digits, isAr, RIWAYAH, t } from '../../i18n'
-import { courseLesson, courseOrder, units } from '../../content/course'
+import { courseLesson, courseOrder } from '../../content/course'
 import { useData } from '../../core/store'
 import { getSteps, LESSON_MINUTES, STEP_IDS } from '../study/lessonSteps'
 import { dayLabel } from './helpers'
-import { tn } from '../study/i18n'
 import { Chip, PageHeader, SegmentedControl, Sep, StatusChip } from '@/components/kit'
 export { Panel } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
@@ -23,10 +22,10 @@ import { rangeRef } from '../study/helpers'
 /** The Path tab's header (Plan and Progress): units, lessons done, the riwayah. */
 export function PathHeader({ p }: { p: Progress }) {
   return (
-    <PageHeader en="Course path" ar="المسار" detail={[
-      tn('{n} unit', '{n} units', units.length),
+    <PageHeader start en="Course path" ar="المسار" detail={[
       t('{n} of {m} lessons done', { n: p.done.size, m: courseOrder.length }),
-    ]} place={RIWAYAH} />
+      <span lang="ar">{RIWAYAH}</span>,
+    ]} />
   )
 }
 
@@ -45,10 +44,10 @@ export function PathTabs({ value }: { value: 'plan' | 'progress' }) {
 /** A quiet notice (tip, install, backup) with an optional action and a dismiss ✕. */
 export function Note({ children, action, onDismiss, icon = 'info' }: { children: ReactNode; action?: ReactNode; onDismiss?: () => void; icon?: string }) {
   return (
-    <div role="note" className="flex flex-wrap items-center gap-x-space-sm rounded-card border border-outline-variant bg-surface-container py-space-xs ps-space-md pe-space-xs">
-      <Icon name={icon} size={20} className="shrink-0 text-primary" />
-      <p className="min-w-0 flex-1 basis-48 py-space-sm text-body-md text-on-surface">{children}</p>
-      <span className="ms-auto flex items-center">
+    <div role="note" className="flex items-center gap-x-space-sm rounded-card border border-outline-variant bg-surface-container py-space-xs ps-space-md pe-space-xs">
+      <Icon name={icon} size={20} className="shrink-0 text-on-surface" />
+      <p className="min-w-0 flex-1 py-space-sm text-body-md text-on-surface">{children}</p>
+      <span className="ms-auto flex shrink-0 items-center">
         {action}
         {onDismiss && (
           <Button variant="ghost" size="icon" onClick={onDismiss} aria-label={t('Dismiss')}><Icon name="close" size={20} /></Button>

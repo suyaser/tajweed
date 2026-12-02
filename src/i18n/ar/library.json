@@ -507,5 +507,11 @@
   "Memorise": "احفظ",
   "Say the second half from memory, then tap the line to check.": "قل الشطر الثاني من حفظك، ثم المس البيت لتتحقق.",
   "Checked against at least two sources and the muṣḥaf text. Not yet reviewed by a teacher.": "رُوجع على مصدرين على الأقل وعلى نص المصحف، ولم يراجعه شيخ بعد.",
-  "all letters except ب and م": "كل الحروف عدا الباء والميم"
+  "all letters except ب and م": "كل الحروف عدا الباء والميم",
+  "Backup": "النسخ الاحتياطي",
+  "Not backed up yet. Save a file from Your data.": "لم تُحفظ نسخة بعد. احفظ ملفًا من «بياناتك».",
+  "You'll meet it in unit {n} of the course.": "ستلقاه في الوحدة {n} من المسار.",
+  "The rule": "الحكم",
+  "Easy to mix up with": "يسهل الخلط بينه وبين",
+  "Sources and the matn ({n})": "المصادر والمتن ({n})"
 }

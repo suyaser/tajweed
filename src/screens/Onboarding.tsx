@@ -9,7 +9,8 @@ import { verseRef } from './study/helpers'
 import { useVerse } from './study/verse'
 import { Basics } from './guide/content'
 import { courseOrder } from '../content/course'
-import { Callout, Chip, Sep } from '@/components/kit'
+import { BottomBar, Callout, Chip, GoldDivider, SegmentedControl, Sep } from '@/components/kit'
+import { VerseBlock } from '../components'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -42,7 +43,7 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-narrow flex-col gap-space-lg">
+    <div className="mx-auto flex min-h-[calc(100dvh/var(--zoom)-2*var(--spacing-space-lg))] w-full max-w-narrow flex-col gap-space-lg">
       {step === 0 && <Welcome onNext={() => { setStep(1); window.scrollTo(0, 0) }} />}
       {step === 1 && <ReadingCheck onNext={() => { setStep(2); window.scrollTo(0, 0) }} />}
       {step === 2 && (
@@ -78,25 +79,20 @@ function Welcome({ onNext }: { onNext: () => void }) {
   }
   return (
     <>
-      <header className="flex flex-col items-center gap-space-xs pt-space-md text-center">
-        <span aria-hidden className="grid size-14 place-items-center rounded-full bg-secondary-container text-on-secondary-container"><Icon name="auto_stories" size={28} /></span>
-        <p lang="ar" className="mt-space-xs text-naskh-32 leading-[1.4] font-bold text-primary">مسار التجويد</p>
-        <p lang="en" className="text-label tracking-wordmark text-on-surface-variant uppercase">Tajweed Path</p>
-        <span aria-hidden className="mt-space-xs h-0.5 w-12 rounded-full bg-gold" />
-      </header>
-
-      <figure className="flex flex-col items-center gap-space-sm rounded-card border border-outline-variant bg-surface-container-lowest px-space-md py-space-lg text-center shadow-card">
-        {vs.verse
-          ? <p lang="ar" dir="rtl" className="text-quran text-on-surface">{vs.verse.text}</p>
-          : <Skeleton className="h-14 w-3/4" />}
-        <figcaption><Chip tone="gold" icon="bookmark"><span lang="ar">{verseRef('73:4')}</span></Chip></figcaption>
-      </figure>
-
       <LangChoice />
 
-      <section className="flex flex-col gap-space-md">
-        <Steps step={0} />
-        <h1 className="text-center text-headline-md text-on-surface">{t('A tajweed course on real Quran words, one lesson at a time.')}</h1>
+      <header className="flex flex-col items-center gap-space-xs text-center">
+        <p lang="ar" className="text-naskh-32 leading-[1.4] text-primary">مسار التجويد</p>
+        {!isAr && <p lang="en" className="text-label tracking-wordmark text-on-surface-variant uppercase">Tajweed Path</p>}
+        <GoldDivider />
+      </header>
+
+      {vs.verse
+        ? <VerseBlock text={vs.verse.text} size="read" brackets={false} reference={verseRef('73:4')} />
+        : <Skeleton className="h-14 w-3/4 self-end" />}
+
+      <section className="flex flex-col gap-space-lg">
+        <h1 className="text-center text-body-lg font-semibold text-on-surface">{t('A tajweed course on real Quran words, one lesson at a time.')}</h1>
         <ul className="flex flex-col gap-space-sm">
           {([
             ['headphones', t('Lessons are short (about 15 minutes): hear it, say it, then learn the rule')],
@@ -104,25 +100,26 @@ function Welcome({ onNext }: { onNext: () => void }) {
             ['history_edu', t('Brings rules back before you forget them')],
             ['record_voice_over', t("Keeps your teacher's corrections, if you have one")],
           ] as const).map(([icon, text]) => (
-            <li key={icon} className="flex items-center gap-space-md rounded-card border border-outline-variant bg-surface-container-lowest p-space-md">
-              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-container text-primary"><Icon name={icon} size={22} /></span>
-              <span className="text-body-lg text-on-surface">{text}</span>
+            <li key={icon} className="flex items-center gap-space-sm">
+              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-control bg-surface-container text-on-surface-variant"><Icon name={icon} size={20} /></span>
+              <span className="text-body-md text-on-surface">{text}</span>
             </li>
           ))}
         </ul>
-        <Callout variant="note" title={t('An honest note')}>
-          {t('It does not grade your recitation. Only a teacher can. Your recordings stay on this device.')}
-        </Callout>
+        <p className="flex items-start gap-space-xs text-label text-on-surface-variant">
+          <Icon name="info" size={16} className="mt-space-2xs shrink-0" />
+          <span><span className="sr-only">{t('An honest note')}: </span>{t('It does not grade your recitation. Only a teacher can. Your recordings stay on this device.')}</span>
+        </p>
       </section>
 
-      <div className="flex flex-col items-center gap-space-xs">
-        <Button size="lg" className="w-full" onClick={onNext}>
+      <BottomBar className="mt-auto lg:static">
+        <Button onClick={onNext}>
           {isAr ? 'ابدأ' : <>Begin<Sep /><span lang="ar">ابدأ</span></>}<Icon name="arrow_forward" size={20} rtlFlip />
         </Button>
-        <Button variant="ghost" onClick={() => file.current?.click()}><Icon name="history" size={20} />{t('I have a backup file')}</Button>
+        <Button variant="tertiary" size="sm" onClick={() => file.current?.click()}><Icon name="restart_alt" size={20} />{t('I have a backup file')}</Button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={e => onFile(e.target.files?.[0])} />
-        {err && <p role="alert" className="text-body-md text-error">{err}</p>}
-      </div>
+        {err && <p role="alert" className="text-center text-body-md text-error">{err}</p>}
+      </BottomBar>
     </>
   )
 }
@@ -178,17 +175,13 @@ function Choice({ on, onClick, children }: { on: boolean; onClick: () => void; c
 
 /** First thing on Welcome: the interface language (saved on the device; switching reloads into it). */
 function LangChoice() {
-  const choose = (l: Lang) => setLang(l, l !== lang)
   return (
-    <div role="group" aria-label="Language · اللغة" className="flex flex-col gap-space-sm">
-      <p className="flex items-center gap-space-xs-plus text-label text-on-surface-variant" aria-hidden>
-        <Icon name="translate" size={16} /><span lang="en">Language</span><Sep /><span lang="ar">اللغة</span>
+    <div className="flex items-center justify-between gap-space-sm">
+      <p className="flex items-center gap-space-xs text-arabic-label text-outline" aria-hidden>
+        <span lang="ar">اللغة</span>{!isAr && <><Sep /><span lang="en" className="text-label">Language</span></>}
       </p>
-      {/* the current interface language first */}
-      <div className={cn('flex gap-space-sm', lang === 'en' && 'flex-row-reverse justify-end')}>
-        <Choice on={lang === 'ar'} onClick={() => choose('ar')}><span lang="ar" className="font-arabic text-body-lg font-semibold">العربية</span></Choice>
-        <Choice on={lang === 'en'} onClick={() => choose('en')}><span lang="en" className="font-ui text-body-lg font-semibold">English</span></Choice>
-      </div>
+      <SegmentedControl size="sm" label="Language · اللغة" value={lang} onChange={(l: Lang) => setLang(l, l !== lang)} className="w-52"
+        options={[{ value: 'ar', label: <span lang="ar">العربية</span> }, { value: 'en', label: <span lang="en">English</span> }]} />
     </div>
   )
 }

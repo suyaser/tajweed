@@ -62,13 +62,16 @@ export function GoldDivider({ className }: { className?: string }) {
  * sits at the start with `actions` at the end. `place`: a gold line under the facts (the riwayah). `stacked`: the Arabic is the title and the English a gloss under it
  * (lessons). `eyebrow` and `actions` share the top row on phones. `plain`: no ornament and no divider (lesson steps).
  */
-export function PageHeader({ en, ar, eyebrow, detail, place, actions, stacked, plain, className }: {
-  en: string; ar?: string; eyebrow?: ReactNode; detail?: ReactNode[]; place?: ReactNode; actions?: ReactNode; stacked?: boolean; plain?: boolean; className?: string
+export function PageHeader({ en, ar, eyebrow, detail, place, actions, stacked, plain, start, className }: {
+  en: string; ar?: string; eyebrow?: ReactNode; detail?: ReactNode[]; place?: ReactNode; actions?: ReactNode; stacked?: boolean; plain?: boolean
+  /** Start-aligned at every width, no ornament or divider (Today). */
+  start?: boolean; className?: string
 }) {
+  plain ||= start
   const items = (detail ?? []).filter((x) => x != null && x !== false && x !== '')
   return (
-    <header className={cn('flex flex-col items-center gap-space-xs text-center lg:flex-row lg:items-end lg:justify-between lg:gap-space-lg lg:text-start', className)}>
-      <div className="flex w-full min-w-0 flex-col items-center gap-space-xs lg:w-auto lg:items-start">
+    <header className={cn('flex flex-col items-center gap-space-xs text-center lg:flex-row lg:items-end lg:justify-between lg:gap-space-lg lg:text-start', start && 'items-start text-start', className)}>
+      <div className={cn('flex w-full min-w-0 flex-col items-center gap-space-xs lg:w-auto lg:items-start', start && 'items-start')}>
         {(eyebrow || actions) && (
           <div className={cn('flex min-h-12 w-full items-center gap-space-sm lg:min-h-0', eyebrow ? 'justify-between' : 'justify-end lg:hidden')}>
             {eyebrow && <p className="text-label font-semibold tracking-widest text-secondary uppercase rtl:tracking-normal">{eyebrow}</p>}
@@ -82,19 +85,13 @@ export function PageHeader({ en, ar, eyebrow, detail, place, actions, stacked, p
             {!isAr && <p className="text-body-lg text-on-surface-variant">{en}</p>}
           </>
         ) : (
-          <h1 className="flex flex-wrap items-baseline justify-center gap-x-space-sm lg:justify-start">
-            {isAr ? (
-              <span className="text-arabic-headline text-on-surface">{ar ?? en}</span>
-            ) : (
-              <>
-                <span className="text-headline-lg text-on-surface">{en}</span>
-                {ar && <><Sep className="mx-0 self-center" /><span lang="ar" dir="rtl" className="text-naskh-22 leading-[1.4] font-semibold text-primary sm:text-naskh-26">{ar}</span></>}
-              </>
-            )}
+          // English UI: the heading in English only (docs/ux/refresh.md 7); the Arabic stays where it is the subject
+          <h1 className={cn('flex flex-wrap items-baseline justify-center gap-x-space-sm lg:justify-start', start && 'justify-start')}>
+            {isAr ? <span className="text-arabic-headline text-on-surface">{ar ?? en}</span> : <span className="text-headline-lg text-on-surface">{en}</span>}
           </h1>
         )}
         {items.length > 0 && (
-          <p className="flex flex-wrap items-center justify-center text-body-md text-on-surface-variant lg:justify-start">
+          <p className={cn('flex flex-wrap items-center justify-center text-body-md text-on-surface-variant lg:justify-start', start && 'justify-start')}>
             {items.map((x, i) => <span key={i} className="whitespace-nowrap">{i > 0 && <Sep />}{x}</span>)}{/* Sep + item never part: a line never ends on a bullet */}
           </p>
         )}
@@ -130,7 +127,7 @@ export function SectionCard({ n, en, ar, children, className }: { n?: number | s
 }
 
 const CALLOUT = {
-  'listen-for': { icon: 'hearing', box: 'bg-secondary-container/60', badge: 'bg-secondary-container text-on-secondary-container' },
+  'listen-for': { icon: 'hearing', box: 'bg-surface-container', badge: 'bg-surface-container-high text-on-surface-variant' },
   tip: { icon: 'lightbulb', box: 'bg-primary-container/60', badge: 'bg-primary-container text-on-primary-container' },
   note: { icon: 'info', box: 'bg-surface-container', badge: 'bg-surface-container-high text-on-surface-variant' },
 } as const

@@ -15,7 +15,7 @@ import { Icon } from '@/components/ui/icon'
 import { cn } from '@/lib/utils'
 import { tn, Tx } from './i18n'
 import { verseRef } from './helpers'
-import { ExampleCard, ExampleVerse, PlayButton, useVerse, type StudyAudio } from './verse'
+import { ExampleCard, ExampleVerse, AudioButton, useVerse, type StudyAudio } from './verse'
 
 const SHOW = 3
 
@@ -65,7 +65,7 @@ function MoreExample({ ex, audio }: { ex: Example; audio: StudyAudio }) {
   const vs = useVerse(ex.verseKey)
   return (
     <li className="flex items-center gap-space-sm rounded-control bg-surface-container px-space-sm">
-      <PlayButton audio={audio} label={verseRef(ex.verseKey)} onClick={vs.verse && (() => audio.example(vs.verse!, ex))} />
+      <AudioButton audio={audio} label={verseRef(ex.verseKey)} onClick={vs.verse && (() => audio.example(vs.verse!, ex))} />
       <div className="min-w-0 flex-1">
         <ExampleVerse ex={ex} vs={vs} spanOnly reference />
         {ex.note && <p className="pb-space-sm text-caption text-on-surface-variant"><Tx>{ex.note}</Tx></p>}
@@ -89,7 +89,7 @@ function MunfasilChoice() {
             <button key={n} type="button" aria-pressed={on} onClick={() => { updateSettings({ munfasilLength: n }); setChanged(true) }}
               className={cn('flex min-h-16 cursor-pointer flex-col items-center justify-center gap-space-xs-plus rounded-control border p-space-sm transition-colors',
                 on ? 'border-primary bg-primary-container text-on-primary-container' : 'border-outline-variant hover:bg-surface-container-low')}>
-              <CountBeats min={n} className="gap-space-xs [&>span]:size-6" />
+              <CountBeats min={n} />
               <span className="text-label font-semibold">{countsText(n)}</span>
             </button>
           )
