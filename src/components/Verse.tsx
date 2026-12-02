@@ -6,7 +6,7 @@ import { arDigits } from './bidi'
 import { isAr, t } from '../i18n'
 import { cn } from '@/lib/utils'
 import { Icon } from '@/components/ui/icon'
-import { Sep } from '@/components/kit'
+import { Sep, WordTile } from '@/components/kit'
 
 // Tailwind styling (docs/13), set once on the text block: words (.w), the focus highlight (mark.focus) and pause marks
 // keep their plain class names (other screens and tests hook on them).
@@ -20,11 +20,12 @@ const TEXT = cn(
   '[&_.w[data-mark=found]]:bg-success-container [&_.w[data-mark=found]]:shadow-[0_0_0_2px_var(--color-success)]',
   '[&_.w[data-mark=missed]]:outline-2 [&_.w[data-mark=missed]]:outline-offset-1 [&_.w[data-mark=missed]]:outline-dashed [&_.w[data-mark=missed]]:outline-gold',
   '[&_.w[data-mark=wrong]]:outline-2 [&_.w[data-mark=wrong]]:outline-offset-1 [&_.w[data-mark=wrong]]:outline-dotted [&_.w[data-mark=wrong]]:outline-outline',
-  '[&_mark.focus]:rounded-mark [&_mark.focus]:bg-focus-bg [&_mark.focus]:shadow-[0_0_0_0.12em_var(--color-focus-bg)] [&_mark.focus]:[box-decoration-break:clone] [&_mark.focus]:text-focus-ink [&_mark.focus]:[-webkit-text-stroke:0.025em_currentColor]',
+  '[&_mark.focus]:rounded-mark [&_mark.focus]:bg-focus-bg [&_mark.focus]:shadow-[0.12em_0_0_var(--color-focus-bg),-0.12em_0_0_var(--color-focus-bg)]',
+  '[&_mark.focus[data-js]]:rounded-s-none [&_mark.focus[data-je]]:rounded-e-none [&_mark.focus]:[box-decoration-break:clone] [&_mark.focus]:text-focus-ink [&_mark.focus]:[-webkit-text-stroke:0.025em_currentColor]',
   '[&_.pause]:text-[0.8em] [&_.pause]:text-secondary [&_.br]:text-[0.85em] [&_.br]:text-gold',
 )
-/** Find: each tappable word a chip on its own tinted tile. */
-const CHIPS = '[&_.br]:hidden [&_.w[role=button]]:mx-space-2xs [&_.w[role=button]]:my-space-xs-plus [&_.w[role=button]]:inline-block [&_.w[role=button]]:bg-surface-container-low [&_.w[role=button]]:px-space-sm [&_.w[role=button]]:leading-[1.9] [&_.w[role=button]]:hover:bg-surface-container'
+/** Find: each tappable word a WordTile. */
+const CHIPS = 'flex flex-wrap items-center gap-space-sm'
 /** Find results: a labelled badge under the word (in the flow, so nothing is clipped; never over the Quran text). */
 const BADGE: Partial<Record<WordMark, { icon: string; label: string; cls: string }>> = {
   found: { icon: 'check', label: 'Found', cls: 'bg-success-container text-on-success-container' },
@@ -99,18 +100,33 @@ interface WordTokenProps {
   isolate?: ColourKey | null
   onTap?: () => void
   tabbable?: boolean
-  /** Highlight only these UTF-16 offsets [start, end) of the word (focusText). */
-  q?: [number, number]
+  /** Highlight only these UTF-16 offsets [start, end) of the word (focusText); `js` / `je`: the highlight goes on
+   *  from the word before / into the word after (one box over the whole focus run). */
+  q?: [number, number, boolean?, boolean?]
+  /** Tappable word drawn as a WordTile (Find). */
+  chip?: boolean
 }
 
-/** `text` starting at word offset `off`, with the part inside `q` wrapped in the focus highlight. */
-function underline(text: string, off: number, q?: [number, number]): ReactNode {
-  const a = q ? Math.max(0, q[0] - off) : 0, b = q ? Math.min(text.length, q[1] - off) : 0
+const ZWJ = '\u200d'
+const MARK = /\p{M}/u
+/**
+ * `text` starting at word offset `off`, with the part inside `q` wrapped in the focus highlight. A cut inside the word
+ * gets a zero-width joiner on both sides, so the letters keep their joined forms across the box; a cut never parts a
+ * letter from its marks.
+ */
+function underline(text: string, off: number, q?: WordTokenProps['q']): ReactNode {
+  let a = q ? Math.max(0, q[0] - off) : 0, b = q ? Math.min(text.length, q[1] - off) : 0
   if (a >= b) return text
-  return <>{text.slice(0, a)}<mark className="focus">{text.slice(a, b)}</mark>{text.slice(b)}</>
+  while (a > 0 && MARK.test(text[a])) a--
+  while (b < text.length && MARK.test(text[b])) b++
+  const za = a > 0 ? ZWJ : '', zb = b < text.length ? ZWJ : ''
+  return (
+    <>{text.slice(0, a) + za}<mark className="focus" data-js={(a === 0 && q?.[2]) || undefined} data-je={(b === text.length && q?.[3]) || undefined}>
+      {za + text.slice(a, b) + zb}</mark>{zb + text.slice(b)}</>
+  )
 }
 
-export function WordToken({ parts, mark, tajweed = true, isolate, onTap, tabbable, q }: WordTokenProps) {
+export function WordToken({ parts, mark, tajweed = true, isolate, onTap, tabbable, q, chip }: WordTokenProps) {
   const word = parts.map((p) => p.text).join('')
   let off = 0
   // Uncoloured words get one highlight over the whole substring: a highlight per segment cut a letter off from its
@@ -127,6 +143,12 @@ export function WordToken({ parts, mark, tajweed = true, isolate, onTap, tabbabl
   })
   const badge = mark && BADGE[mark] && <MarkBadge mark={mark} />
   if (!onTap) return <span className="w" data-mark={mark}>{inner}{badge}</span>
+  if (chip) return (
+    <WordTile picked={mark === 'ring'} className="w flex-col" data-w="" data-mark={mark === 'ring' ? undefined : mark} role="button" tabIndex={tabbable ? 0 : -1}
+      aria-pressed={mark === 'ring'} aria-label={mark && mark !== 'ring' ? `${word}${t(', ')}${t(MARK_LABEL[mark])}` : word} onClick={onTap}>
+      {inner}{badge}
+    </WordTile>
+  )
   return (
     <span
       className="w"
@@ -168,7 +190,8 @@ interface WordsOpts {
   onWord?: (word: number, text: string) => void
   tabStop?: number
   pauses?: PauseMark[]
-  q?: Record<number, [number, number]>
+  q?: Record<number, NonNullable<WordTokenProps['q']>>
+  chip?: boolean
 }
 
 function tokens(segments: TajweedSegment[], o: WordsOpts, keyPrefix = '') {
@@ -184,17 +207,15 @@ function tokens(segments: TajweedSegment[], o: WordsOpts, keyPrefix = '') {
         tajweed={o.tajweed}
         isolate={o.isolate}
         tabbable={o.onWord && n === (o.tabStop ?? 1)}
+        chip={o.chip}
         onTap={o.onWord && (() => o.onWord!(n, parts.map((p) => p.text).join('')))}
       />
     )
     if (!ps?.length) return tok
     // NBSP: the mark is a combining sign shown on its own (as Tanzil writes it) and must not wrap away from its word.
-    return (
-      <Fragment key={keyPrefix + n}>
-        {tok}
-        {ps.map((p, j) => <span key={j} className="pause" role="img" aria-label={t(PAUSE_LABEL[p.mark] ?? 'pause mark')}>{'\u00a0' + p.mark}</span>)}
-      </Fragment>
-    )
+    const pause = ps.map((p, j) => <span key={j} className="pause" role="img" aria-label={t(PAUSE_LABEL[p.mark] ?? 'pause mark')}>{'\u00a0' + p.mark}</span>)
+    // a WordTile keeps its pause mark beside it (one flex item)
+    return o.chip ? <span key={keyPrefix + n} className="inline-flex items-center">{tok}{pause}</span> : <Fragment key={keyPrefix + n}>{tok}{pause}</Fragment>
   })
 }
 
@@ -203,13 +224,15 @@ function focusRanges(segments: TajweedSegment[], [from, to]: [number, number], t
   const words = toWords(segments).slice(from - 1, to).map((w) => w.map((p) => p.text).join(''))
   const i = words.join(' ').indexOf(text)
   if (i < 0 || !text) return undefined
-  const q: Record<number, [number, number]> = {}
+  const q: Record<number, [number, number, boolean, boolean]> = {}
   let off = 0
   words.forEach((w, k) => {
     const a = Math.max(i, off), b = Math.min(i + text.length, off + w.length)
-    if (a < b) q[from + k] = [a - off, b - off]
+    if (a < b) q[from + k] = [a - off, b - off, false, false]
     off += w.length + 1
   })
+  // the run crosses a space: the words on either side join one box
+  for (const n of Object.keys(q).map(Number)) { if (q[n + 1]) { q[n][3] = true; q[n + 1][2] = true } }
   return q
 }
 
@@ -241,19 +264,23 @@ export interface VerseBlockProps {
   actions?: ReactNode
   /** Tappable words (`onWord`) drawn as chips. */
   chips?: boolean
+  /** The ayah brackets ﴿ ﴾ around the text (default on; off for a lone example word). */
+  brackets?: boolean
 }
 
 export function VerseBlock({
-  text = '', segments, reference, size = 'inline', tajweed = true, focus, focusText, pauses, verseKey, current, marks, isolate, onWord, stopping, actions, chips,
+  text = '', segments, reference, size = 'inline', tajweed = true, focus, focusText, pauses, verseKey, current, marks, isolate, onWord, stopping, actions, chips, brackets = true,
 }: VerseBlockProps) {
   const capId = useId()
   const segs = segments ?? [{ text }]
   const q = focus && focusText ? focusRanges(segs, focus, focusText) : undefined
-  const toks = tokens(segs, { tajweed, isolate, current, marks, onWord, tabStop: current ?? focus?.[0], pauses, q })
+  const toks = tokens(segs, { tajweed, isolate, current, marks, onWord, tabStop: current ?? focus?.[0], pauses, q, chip: chips })
+  // between two highlighted words the space is highlighted too
+  const joinQ = (xs: ReactNode[]) => xs.flatMap((x, i) => (i ? [q?.[i]?.[3] ? <mark key={`g${i}`} className="focus" data-js data-je> </mark> : ' ', x] : [x]))
   const [surah, ayah] = (verseKey ?? '').split(':').map(Number)
   const body = focus && q
     ? [
-        ...join(toks.slice(0, focus[1])),
+        ...joinQ(toks.slice(0, focus[1])),
         <span key="q" className="sr-only">{t(' (highlighted: {x})', { x: focusText! })}</span>,
         focus[1] < toks.length ? ' ' : null,
         ...join(toks.slice(focus[1])),
@@ -274,8 +301,8 @@ export function VerseBlock({
   return (
     <figure className={`verse verse-${size} m-0 grid min-w-0 gap-space-xs py-space-sm`} lang="ar" dir="rtl" data-isolate={isolate ?? undefined} aria-describedby={hasCaption ? capId : undefined}>
       {ayah === 1 && <SurahOpening surah={surah} />}
-      <p className={cn(TEXT, SIZE[size], chips && CHIPS)} onKeyDown={onWord ? roving : undefined}>
-        <span className="br" aria-hidden="true">﴿</span>{'\u00A0'}{body}<span className="whitespace-nowrap">{'\u00A0'}<span className="br" aria-hidden="true">﴾</span></span>
+      <p className={cn(TEXT, SIZE[size], chips && CHIPS, !brackets && '[&_.br]:hidden')} onKeyDown={onWord ? roving : undefined}>
+        {chips ? body : <><span className="br" aria-hidden="true">﴿</span>{'\u00A0'}{body}<span className="whitespace-nowrap">{'\u00A0'}<span className="br" aria-hidden="true">﴾</span></span></>}
       </p>
       {hasCaption && (
         <figcaption id={capId} className={cn('flex flex-wrap items-center gap-space-sm-plus text-caption text-on-surface-variant', size === 'focus' && 'justify-center')}>

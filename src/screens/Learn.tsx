@@ -12,32 +12,28 @@ import { courseLesson, unitOf, units } from '../content/course'
 import { courseProgress } from '../core/course'
 import { findTargets } from '../content/rulemap'
 import { getVerse, wordSegments } from '../quran'
-import { href } from '../app/router'
+import { href, navigate } from '../app/router'
 import { VerseBlock, type TajweedSegment, type WordMark } from '../components'
-import { Callout, Chip, EmptyState, Panel, STEP_ICONS } from '@/components/kit'
+import { Callout, Chip, EmptyState, LessonHeader, Panel, StepBar } from '@/components/kit'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
 import { isAr, SEP, t } from '../i18n'
+import { RecordButton } from '@/components/kit'
 import { tn, Tx } from './study/i18n'
 import { rangeRef, verseRef } from './study/helpers'
-import { ExampleCard, flat, PlayButton, stepperNav, useStepper, useVerse, useStudyAudio, type StudyAudio } from './study/verse'
+import { AudioButton, ExampleCard, flat, stepperNav, useStepper, useVerse, useStudyAudio, type StudyAudio } from './study/verse'
 import { Drill } from './study/Drill'
 import { QuestionView } from './study/QuestionView'
 import { RuleBody } from './study/RuleBody'
 import { Teach } from './study/Teach'
 import videos from '../../content/videos.json'
-import { CompareControl, PassageRecite, RecordControl, Recorder, RowCard, useTakes } from './study/Recorder'
-import { BottomBar, DoneLine, Instruction, LessonHeader, StepNav, stepName, type StepState } from './study/LessonShell'
+import { PassageRecite, Recorder, useTakes } from './study/Recorder'
+import { BottomBar, DoneLine, Instruction, lessonEyebrow, stepItems, stepName, type StepState } from './study/LessonShell'
 import { checkScore, completeStep, freshSteps, getSteps, missingSteps, saveSteps, scoreCheck, STEP_IDS, visitStep, type LessonSteps, type StepId } from './study/lessonSteps'
 import { playMe } from '../audio/compare'
 
-const NEXT: Record<StepId, string> = {
-  hear: 'Next: Hear the examples', notice: 'Next: Notice the difference', learn: 'Next: Learn the rule', say: 'Next: Say it yourself',
-  find: 'Next: Find it in an ayah', check: 'Next: Check what you know', recite: 'Next: Recite the passage',
-}
 /** The course's "Listen for" note without its own leading "Listen to / for" (the label already says it). */
 export function listenFor(s: string) {
   const r = s.replace(/^\s*(listen\s+(to|for)|استمع\s+(إلى|ل)|انتبه\s+(إلى|ل))\s*:?\s*/i, '')
@@ -92,36 +88,28 @@ async function pickFindAyah(lesson: Lesson, closing?: string): Promise<FindPick 
   return fallback ?? (unknown ? undefined : null)
 }
 
-/** Steps with the rule card one tap away (review S1): worked example at hand, but never during Check (retrieval). */
-const RULE_SHEET: StepId[] = ['say', 'find', 'recite']
-const COLUMN = 'mx-auto flex w-full max-w-lesson min-w-0 flex-col gap-space-lg pt-space-sm lg:max-w-none'
-/** Gate and done screens: one centred column on desktop too. */
-const NARROW = `${COLUMN} lg:max-w-read-wide`
-/** One-column steps (Check, Recite) on desktop. */
-const SOLO = 'flex min-w-0 flex-col gap-space-lg max-lg:contents lg:mx-auto lg:w-full lg:max-w-read-wide'
+/** Steps without the rule card: Check (retrieval, review S1). Everywhere else it is one tap away in the header. */
+const NO_RULE: StepId[] = ['check']
+/** The lesson column (640 at every width): the header row, then the body; the bottom bar is sticky at its end. */
+const COLUMN = 'mx-auto flex max-lg:min-h-[calc(100dvh/var(--zoom))] w-full max-w-lesson min-w-0 flex-col lg:pt-space-lg'
+const BODY = 'flex min-w-0 flex-1 flex-col gap-space-md px-gutter lg:px-0'
 
-/**
- * From lg a step uses the width: `aside` (the word or ayah) at the start, sticky under the bar, and the step's work
- * beside it. On phones both wrappers are `contents`, so the children are one column in this order and the bottom bar
- * stays sticky as before.
- */
-function Split({ aside, children }: { aside: ReactNode; children: ReactNode }) {
-  return (
-    <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-gutter-md">
-      <div className="contents lg:sticky lg:top-24 lg:flex lg:min-w-0 lg:flex-col lg:gap-space-lg">{aside}</div>
-      <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-space-lg">{children}</div>
-    </div>
-  )
-}
 const Next = ({ children }: { children: ReactNode }) => <>{children}<Icon name="arrow_forward" size={20} rtlFlip /></>
+/** The bottom bar's button: the outlined secondary until the step asks nothing more, then the filled primary. Never a
+ *  grey disabled primary (refresh 1): while not `ready` it is aria-disabled and does nothing. */
+function StepButton({ ready, onClick, children }: { ready: boolean; onClick: () => void; children: ReactNode }) {
+  return <Button variant={ready ? 'primary' : 'secondary'} aria-disabled={!ready || undefined} onClick={ready ? onClick : undefined}>{children}</Button>
+}
 
 export default function Learn({ params }: ScreenProps) {
   const lesson = getLesson(params.lessonId)
   return lesson ? <LessonFlow key={lesson.id} lesson={lesson} /> : (
-    <EmptyState className="mt-space-lg" icon="search_off" title={t("This lesson isn't in the library.")}
-      action={<Button asChild><a href={href('today')}>{t('Back to today')}</a></Button>}>
-      {t('The link may be from an older version.')}
-    </EmptyState>
+    <div className={COLUMN}><div className={BODY}>
+      <EmptyState className="mt-space-lg" icon="search_off" title={t("This lesson isn't in the library.")}
+        action={<Button asChild><a href={href('today')}>{t('Back to today')}</a></Button>}>
+        {t('The link may be from an older version.')}
+      </EmptyState>
+    </div></div>
   )
 }
 
@@ -193,6 +181,17 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
     setFinished(true)
     window.scrollTo(0, 0)
   }
+  const header = (rule: boolean) => (
+    <LessonHeader eyebrow={lessonEyebrow(lesson)} title={lesson.nameAr} onClose={() => navigate('today')} onRule={rule ? () => setSheet(true) : undefined} />
+  )
+  const ruleSheet = (
+    <Sheet open={sheet} onOpenChange={setSheet}>
+      <SheetContent side="bottom" className="gap-0 overflow-y-auto" aria-describedby={undefined}>
+        <SheetHeader><SheetTitle lang="ar" className="text-arabic-headline">{lesson.nameAr}</SheetTitle></SheetHeader>
+        <div className="px-space-md pb-space-lg sm:px-space-lg">{sheet && <RuleBody lesson={lesson} audio={audio} />}</div>
+      </SheetContent>
+    </Sheet>
+  )
 
   if (gate) {
     const unit = unitOf(lesson.id)
@@ -205,25 +204,27 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
     const due = q.sabqi.length + q.manzil.length > 0 // never send them to an empty review (UX minor 8)
     const reviewFirst = gate === 'backlog' || (gate === 'pace' && due)
     return (
-      <div className={NARROW}>
-        <LessonHeader lesson={lesson} />
-        <EmptyState
-          icon={gate === 'pace' ? 'bedtime' : gate === 'backlog' ? 'history' : 'lock'}
-          title={gate === 'backlog' ? t('Review first.')
-            : gate === 'pace' ? t('Come back tomorrow for this lesson.')
-              : firstId ? <Tx>{t('Finish {x} first.', { x: firstName })}</Tx>
-                : unit ? (isAr ? t('This lesson opens later, in unit {n} · {name}.', { n: unit.n, name: unit.nameAr }) : <>This lesson opens later, in unit {unit.n}: <bdi lang="ar">{unit.nameAr}</bdi>.</>) : t('This lesson is not in the course yet.')}
-          action={
-            <div className="flex flex-col items-stretch gap-space-sm">
-              {reviewFirst && <Button asChild><a href={href('review') + '?go=1'}>{t('Review')}</a></Button>}
-              {firstId && <Button asChild><a href={href('learn', firstId)}><Tx>{t('Go to {x}', { x: firstName })}</Tx></a></Button>}
-              <Button variant={reviewFirst || firstId ? 'secondary' : 'primary'} asChild><a href={href('rules', lesson.id)}>{t('Read the card')}</a></Button>
-            </div>
-          }>
-          {gate === 'backlog' ? t('More than 15 reviews are overdue. New lessons resume when you catch up.')
-            : gate === 'pace' ? `${t('Two new lessons a day is the pace that sticks.')} ${due ? t('Do your review today.') : t('Nothing is due: recite your recent passages from Today, or come back tomorrow.')}`
-              : t("Lessons open one after another. You can read the card now; reading it doesn't add it to your reviews.")}
-        </EmptyState>
+      <div className={COLUMN}>
+        {header(false)}
+        <div className={BODY}>
+          <EmptyState
+            icon={gate === 'pace' ? 'bedtime' : gate === 'backlog' ? 'history' : 'lock'}
+            title={gate === 'backlog' ? t('Review first.')
+              : gate === 'pace' ? t('Come back tomorrow for this lesson.')
+                : firstId ? <Tx>{t('Finish {x} first.', { x: firstName })}</Tx>
+                  : unit ? (isAr ? t('This lesson opens later, in unit {n} · {name}.', { n: unit.n, name: unit.nameAr }) : <>This lesson opens later, in unit {unit.n}: <bdi lang="ar">{unit.nameAr}</bdi>.</>) : t('This lesson is not in the course yet.')}
+            action={
+              <div className="flex flex-col items-stretch gap-space-sm">
+                {reviewFirst && <Button asChild><a href={href('review') + '?go=1'}>{t('Review')}</a></Button>}
+                {firstId && <Button asChild><a href={href('learn', firstId)}><Tx>{t('Go to {x}', { x: firstName })}</Tx></a></Button>}
+                <Button variant={reviewFirst || firstId ? 'secondary' : 'primary'} asChild><a href={href('rules', lesson.id)}>{t('Read the card')}</a></Button>
+              </div>
+            }>
+            {gate === 'backlog' ? t('More than 15 reviews are overdue. New lessons resume when you catch up.')
+              : gate === 'pace' ? `${t('Two new lessons a day is the pace that sticks.')} ${due ? t('Do your review today.') : t('Nothing is due: recite your recent passages from Today, or come back tomorrow.')}`
+                : t("Lessons open one after another. You can read the card now; reading it doesn't add it to your reviews.")}
+          </EmptyState>
+        </div>
       </div>
     )
   }
@@ -233,21 +234,23 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
     const firstTime = data.introductions.find(i => i.lessonId === lesson.id)?.on === day
     const nextId = after.sabaq && after.sabaq !== lesson.id ? after.sabaq : null
     return (
-      <div className={NARROW}>
-        <LessonHeader lesson={lesson} />
-        <Panel className="items-center text-center">
-          <span className="grid size-16 place-items-center rounded-full bg-secondary-container text-on-secondary-container"><Icon name="star" size={32} fill /></span>
-          <h2 className="text-headline-md text-on-surface" tabIndex={-1}>
-            <Tx>{firstTime ? t('{x} is done. It comes back in your review tomorrow.', { x: lesson.nameAr }) : t('{x}: practised again.', { x: lesson.nameAr })}</Tx>
-          </h2>
-          <div className="flex flex-wrap justify-center gap-space-sm">
-            {course.closing && <Chip icon="verified"><Tx>{t('Recited {x}', { x: rangeRef(course.closing.from, course.closing.to) })}</Tx></Chip>}
-            {score.m > 0 && <Chip icon="fact_check" tone="primary">{t('Checks: {n} of {m}', score)}</Chip>}
+      <div className={COLUMN}>
+        {header(false)}
+        <div className={BODY}>
+          <Panel className="items-center text-center">
+            <span className="grid size-16 place-items-center rounded-full bg-secondary-container text-on-secondary-container"><Icon name="star" size={32} fill /></span>
+            <h2 className="text-headline-md text-on-surface" tabIndex={-1}>
+              <Tx>{firstTime ? t('{x} is done. It comes back in your review tomorrow.', { x: lesson.nameAr }) : t('{x}: practised again.', { x: lesson.nameAr })}</Tx>
+            </h2>
+            <div className="flex flex-wrap justify-center gap-space-sm">
+              {course.closing && <Chip icon="verified"><Tx>{t('Recited {x}', { x: rangeRef(course.closing.from, course.closing.to) })}</Tx></Chip>}
+              {score.m > 0 && <Chip icon="fact_check" tone="primary">{t('Checks: {n} of {m}', score)}</Chip>}
+            </div>
+          </Panel>
+          <div className="flex flex-col gap-space-sm">
+            {nextId && <Button size="lg" asChild><a href={href('learn', nextId)}><Next><Tx>{t('Next lesson: {x}', { x: getLesson(nextId)?.nameAr ?? '' })}</Tx></Next></a></Button>}
+            <Button size={nextId ? 'default' : 'lg'} variant={nextId ? 'secondary' : 'primary'} asChild><a href={href('today')}>{t('Back to today')}</a></Button>
           </div>
-        </Panel>
-        <div className="flex flex-col gap-space-sm">
-          {nextId && <Button size="lg" asChild><a href={href('learn', nextId)}><Next><Tx>{t('Next lesson: {x}', { x: getLesson(nextId)?.nameAr ?? '' })}</Tx></Next></a></Button>}
-          <Button size={nextId ? 'default' : 'lg'} variant={nextId ? 'secondary' : 'primary'} asChild><a href={href('today')}>{t('Back to today')}</a></Button>
         </div>
       </div>
     )
@@ -257,7 +260,7 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
     !exists(id) ? 'skipped' : id === step ? 'current' : id === 'find' && findOk === undefined ? 'pending' : st.done.includes(id) ? 'done' : st.visited.includes(id) ? 'visited' : 'new'
   const next = nextOf(step)
   // Find not known yet (first open, still loading): don't promise it
-  const nextLabel = !next ? t('Finish lesson') : next === 'find' && findOk === undefined ? t('Next') : t(NEXT[next])
+  const nextLabel = !next ? t('Finish lesson') : next === 'find' && findOk === undefined ? t('Next') : t('Next: {x}', { x: stepName(next) })
   const p: StepProps = { lesson, audio, nextLabel, onNext: advance, onDone: () => complete(step), wasDone: st.done.includes(step) }
   const n3 = Math.min(3, lesson.examples.length)
   const doneCopy: Record<StepId, ReactNode> = {
@@ -282,53 +285,48 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
 
   return (
     <div className={COLUMN} data-lesson="">
-      <LessonHeader step lesson={lesson} action={RULE_SHEET.includes(step) && (
-        <Chip icon="menu_book" tone="gold" onClick={() => setSheet(true)}>{t('Rule')}</Chip>
-      )} />
-      <StepNav stateOf={stateOf} onGo={id => { if (id !== step) go(id); setFocusTick(n => n + 1) }} />
-      {arrived && st.done.includes(arrived) && doneCopy[arrived] && <DoneLine key={arrived}>{doneCopy[arrived]}</DoneLine>}
-      {instruction[step] && <Instruction icon={STEP_ICONS[step]}>{instruction[step]}</Instruction>}
+      {header(!NO_RULE.includes(step))}
+      <div className={BODY}>
+        <StepBar label={t('Lesson steps')} steps={stepItems(stateOf)} onGo={k => { const id = k as StepId; if (id !== step) go(id); setFocusTick(n => n + 1) }} />
+        {arrived && st.done.includes(arrived) && doneCopy[arrived] && <DoneLine key={arrived}>{doneCopy[arrived]}</DoneLine>}
+        {instruction[step] && <Instruction gloss={lesson.nameEn}>{instruction[step]}</Instruction>}
 
-      {step === 'hear' && <Hear key="hear" {...p} exs={sets.hear} notice={notice} />}
-      {step === 'notice' && other && <Notice key="notice" {...p} other={other} ex={sets.notice} />}
-      {step === 'learn' && <LearnStep key="learn" {...p} ex={sets.learn} />}
-      {step === 'say' && <Say key="say" {...p} exs={sets.say} />}
-      {step === 'find' && (findPick ? <Find key="find" {...p} found={findPick} /> : (
-        <Panel as="div" role="status"><span className="sr-only">{t('Loading the ayah…')}</span>{[0, 1].map(i => <Skeleton key={i} className="h-10 w-full" />)}</Panel>
-      ))}
-      {step === 'check' && (
-        <Check key="check" {...p} qs={qs} onScore={r => setSt(s => scoreCheck(s, r, day))} />
-      )}
-      {step === 'recite' && (
-        <Recite key="recite" {...p} closing={course.closing}
-          missing={missing} onMissing={() => go(missing[0])} onFinish={finish} />
-      )}
-
-      <Sheet open={sheet} onOpenChange={setSheet}>
-        <SheetContent side="bottom" className="gap-0 overflow-y-auto" aria-describedby={undefined}>
-          <SheetHeader><SheetTitle lang="ar" className="text-arabic-headline">{lesson.nameAr}</SheetTitle></SheetHeader>
-          <div className="px-space-md pb-space-lg sm:px-space-lg">{sheet && <RuleBody lesson={lesson} audio={audio} />}</div>
-        </SheetContent>
-      </Sheet>
+        {step === 'hear' && <Hear key="hear" {...p} exs={sets.hear} notice={notice} />}
+        {step === 'notice' && other && <Notice key="notice" {...p} other={other} ex={sets.notice} />}
+        {step === 'learn' && <LearnStep key="learn" {...p} ex={sets.learn} />}
+        {step === 'say' && <Say key="say" {...p} exs={sets.say} />}
+        {step === 'find' && (findPick ? <Find key="find" {...p} found={findPick} /> : (
+          <Panel as="div" role="status"><span className="sr-only">{t('Loading the ayah…')}</span>{[0, 1].map(i => <Skeleton key={i} className="h-10 w-full" />)}</Panel>
+        ))}
+        {step === 'check' && (
+          <Check key="check" {...p} qs={qs} onScore={r => setSt(s => scoreCheck(s, r, day))} />
+        )}
+        {step === 'recite' && (
+          <Recite key="recite" {...p} closing={course.closing}
+            missing={missing} onMissing={() => go(missing[0])} onFinish={finish} />
+        )}
+      </div>
+      {ruleSheet}
     </div>
   )
 }
 
-/** Hear: three numbered example cards, one at a time; done when all have played. */
+/** Hear: three example cards, one at a time; done when all have played. */
 function Hear({ exs, audio, nextLabel, onNext, onDone, wasDone, notice }: StepProps & { exs: Example[]; notice: ReactNode }) {
   const sp = useStepper(exs.length)
   useEffect(() => { if (sp.allPlayed) onDone() }, [sp.allPlayed]) // eslint-disable-line react-hooks/exhaustive-deps
   const ex = exs[sp.at]
   const ok = sp.played(sp.at) || wasDone
   return (
-    <Split aside={<ExampleCard key={ex.id} ex={ex} audio={audio} nav={stepperNav(sp, audio)} played={sp.played(sp.at)} onPlayed={() => sp.markPlayed(sp.at)} />}>
+    <>
+      <ExampleCard key={ex.id} ex={ex} audio={audio} nav={{ index: sp.at, total: sp.n }} played={sp.played(sp.at)} onPlayed={() => sp.markPlayed(sp.at)} />
       {notice}
       <BottomBar hint={!ok && (sp.last ? tn('Play the word to continue.', 'Play all {n} words to continue.', exs.length) : t('Play this word to continue.'))}>
-        <Button size="lg" disabled={!ok} onClick={() => { if (sp.last) onNext(); else { audio.stop(); sp.go(sp.at + 1) } }}>
+        <StepButton ready={ok} onClick={() => { if (sp.last) onNext(); else { audio.stop(); sp.go(sp.at + 1) } }}>
           <Next>{sp.last ? nextLabel : t('Next word')}</Next>
-        </Button>
+        </StepButton>
       </BottomBar>
-    </Split>
+    </>
   )
 }
 
@@ -354,13 +352,13 @@ function Notice({ lesson, other, ex, audio, nextLabel, onNext, onDone, wasDone }
   const pick = (i: number) => { setPicked(i); onDone() }
   return (
     <>
-      <ol className="flex flex-col gap-space-md lg:grid lg:grid-cols-2 lg:items-start lg:gap-gutter-md">
+      <ol className="flex flex-col gap-space-md">
         {pair.map((ex, i) => (
           <li key={ex.id}>
-            <ExampleCard ex={ex} audio={audio} hidden={picked === null} played={played.includes(i)} onPlayed={() => setPlayed(p => (p.includes(i) ? p : [...p, i]))}
+            <ExampleCard ex={ex} audio={audio} hidden={picked === null} whole={false} played={played.includes(i)} onPlayed={() => setPlayed(p => (p.includes(i) ? p : [...p, i]))}
               eyebrow={<>{i === 0 ? t('Sound A') : t('Sound B')}{picked === i && t(' · your pick')}</>}>
               {picked === null ? (
-                <Button variant="secondary" disabled={!both} onClick={() => pick(i)}><Icon name="touch_app" size={20} />{t('This one')}</Button>
+                <Button variant="secondary" aria-disabled={!both || undefined} onClick={both ? () => pick(i) : undefined}><Icon name="touch_app" size={20} />{t('This one')}</Button>
               ) : i === answer ? (
                 <Callout variant="tip" icon="check_circle" title={t('Has the sound.')}><Tx>{t('This is {x}, the rule you learn next.', { x: lesson.nameAr })}</Tx></Callout>
               ) : (
@@ -374,20 +372,20 @@ function Notice({ lesson, other, ex, audio, nextLabel, onNext, onDone, wasDone }
         {picked !== null && (picked === answer ? t('Yes, you heard it.') : t('Not this time. Play both again now that you can see them.'))}
       </p>
       <BottomBar hint={picked === null && !wasDone && (both ? t('Pick the one with the sound to continue.') : t('Play both sounds, then pick one.'))}>
-        <Button size="lg" disabled={picked === null && !wasDone} onClick={onNext}><Next>{nextLabel}</Next></Button>
+        <StepButton ready={picked !== null || wasDone} onClick={onNext}><Next>{nextLabel}</Next></StepButton>
       </BottomBar>
     </>
   )
 }
 
-/** Learn: the rule in numbered sections, done when the primary is tapped. The rule card (the summary) is not repeated
- *  here: it is one tap away on Say, Find and Recite, and on the Rules tab. */
+/** Learn: the rule shown, then told, done when the primary is tapped. The rule card (the summary) is not repeated
+ *  here: it is one tap away in the header, and on the Rules tab. */
 function LearnStep({ lesson, ex, audio, nextLabel, onNext, onDone }: StepProps & { ex?: Example }) {
   return (
     <>
       <VideoLink lessonId={lesson.id} />
       <Teach lesson={lesson} anchor={ex} audio={audio} />
-      <BottomBar><Button size="lg" onClick={() => { onDone(); onNext() }}><Next>{nextLabel}</Next></Button></BottomBar>
+      <BottomBar><StepButton ready onClick={() => { onDone(); onNext() }}><Next>{nextLabel}</Next></StepButton></BottomBar>
     </>
   )
 }
@@ -407,44 +405,22 @@ function VideoLink({ lessonId }: { lessonId: string }) {
   )
 }
 
-/** Say's numbered cards for one example (keyed by it): 1 Record yourself, 2 Compare (once there is a take). The play
- *  button is on the word card. */
-function SayRows({ ex, audio }: { ex: Example; audio: StudyAudio }) {
-  const vs = useVerse(ex.verseKey)
-  const r = useTakes(`say:${ex.id}`, `say:${ex.id}`, audio)
-  return (
-    <>
-      <RowCard n={1} title={t('Record yourself')} status={r.last && !r.recording && <Chip tone="success" icon="check_circle" fill>{t('Recorded')}</Chip>}>
-        <RecordControl r={r} />
-        <p className="text-center text-caption text-on-surface-variant">{t('Recordings stay on this device.')}</p>
-      </RowCard>
-      {r.last && !r.recording && (
-        <RowCard n={2} title={t('Compare')}>
-          <CompareControl r={r}
-            reciter={() => vs.verse && audio.exampleThen(vs.verse, ex, () => {})}
-            model={take => vs.verse && audio.exampleThen(vs.verse, ex, () => playMe(audio.player, take))} />
-        </RowCard>
-      )}
-    </>
-  )
-}
-
-/** Say: listen, record, compare, rate yourself in the bottom bar (rating moves to the next word); letter drill for
- *  مخارج / صفات. */
+/** Say: play, record yourself on the word's card, rate yourself in the bottom bar (rating moves to the next word);
+ *  letter drill for مخارج / صفات. */
 function Say({ lesson, exs, audio, nextLabel, onNext, onDone, wasDone }: StepProps & { exs: Example[] }) {
   const sp = useStepper(exs.length)
   const [rated, setRated] = useState<Record<number, boolean>>({})
+  const recorded = useRef(new Set<number>()) // one attempt per word: a double tap (or a change of mind) never logs twice
   const drill = drillFor(lesson).length > 0
   const ex = exs[sp.at]
   if (!ex)
     return (
       <>
         {drill ? <Drill lesson={lesson} audio={audio} /> : <p className="text-body-lg">{t('Say the examples on the card aloud, slowly.')}</p>}
-        <BottomBar><Button size="lg" onClick={() => { onDone(); onNext() }}><Next>{nextLabel}</Next></Button></BottomBar>
+        <BottomBar><StepButton ready onClick={() => { onDone(); onNext() }}><Next>{nextLabel}</Next></StepButton></BottomBar>
       </>
     )
   const allRated = Object.keys(rated).length >= exs.length
-  const recorded = useRef(new Set<number>()) // one attempt per word: a double tap (or a change of mind) never logs twice
   const rate = (same: boolean) => {
     if (!recorded.current.has(sp.at)) recordAttempt({ kind: 'lesson', refId: lesson.id, source: 'selfrate', exampleId: ex.id, chosen: same ? 'same' : 'not-yet', correct: same, countsForSchedule: false })
     recorded.current.add(sp.at)
@@ -455,43 +431,63 @@ function Say({ lesson, exs, audio, nextLabel, onNext, onDone, wasDone }: StepPro
     if (!sp.last) { sp.go(sp.at + 1); window.scrollTo(0, 0) }
   }
   const prev = sp.at > 0 && rated[sp.at - 1] !== undefined ? rated[sp.at - 1] : undefined
-  const ok = sp.played(sp.at)
-  const mine = rated[sp.at]
-  const canGo = allRated || wasDone
   return (
-    <Split aside={<>
+    <>
       {drill && sp.at === 0 && (
         <section className="flex flex-col gap-space-sm">
           <p className="text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case">{t('Warm-up · say each one slowly')}</p>
           <Drill lesson={lesson} audio={audio} />
         </section>
       )}
-      {prev !== undefined && mine === undefined && (
+      {prev !== undefined && rated[sp.at] === undefined && (
         <DoneLine key={sp.at}>
           {t('Rated. Word {n} of {m}.', { n: sp.at + 1, m: exs.length })}
           {!prev && <> {t('Play the reciter again and listen for the highlighted part.')}</>}
         </DoneLine>
       )}
-      <ExampleCard key={ex.id} ex={ex} audio={audio} nav={stepperNav(sp, audio)} played={sp.played(sp.at)} onPlayed={() => sp.markPlayed(sp.at)} />
-    </>}>
-      <SayRows key={`rows:${ex.id}`} ex={ex} audio={audio} />
+      <SayWord key={ex.id} ex={ex} audio={audio} nav={{ index: sp.at, total: sp.n }} played={sp.played(sp.at)} onPlayed={() => sp.markPlayed(sp.at)}
+        canGo={allRated || wasDone} nextLabel={nextLabel} onNext={onNext} rate={rate} />
+    </>
+  )
+}
+
+/** One word of Say: its card with the record button under a hairline, and the bar. Before a take (or before playing)
+ *  the bar is "Sounds the same" outlined with its hint; after a take it is "Sounds the same" filled over "Not yet". */
+function SayWord({ ex, audio, nav, played, onPlayed, canGo, nextLabel, onNext, rate }: {
+  ex: Example; audio: StudyAudio; nav: { index: number; total: number }; played: boolean; onPlayed: () => void
+  canGo: boolean; nextLabel: string; onNext: () => void; rate: (same: boolean) => void
+}) {
+  const r = useTakes(`say:${ex.id}`, `say:${ex.id}`, audio)
+  const taken = !!r.last && !r.recording
+  const ready = played && (taken || r.off)
+  return (
+    <>
+      <ExampleCard ex={ex} audio={audio} nav={nav} whole={false} played={played} onPlayed={onPlayed}>
+        <div className="flex flex-col items-center gap-space-sm border-t border-outline-variant pt-space-sm">
+          {r.off ? <Callout variant="note" icon="mic_off">{t("Recording isn't available here. Say it aloud, then rate yourself.")}</Callout> : (
+            <RecordButton state={r.recording ? 'recording' : taken ? 'recorded' : 'idle'} seconds={r.seconds}
+              onClick={taken ? () => { audio.stop(); playMe(audio.player, r.last!) } : r.record} />
+          )}
+          {r.alert && <p className="text-body-md text-error" role="alert">{r.alert}</p>}
+        </div>
+      </ExampleCard>
       {canGo ? (
-        <BottomBar><Button size="lg" onClick={onNext}><Next>{nextLabel}</Next></Button></BottomBar>
-      ) : (
-        <BottomBar hint={<span id="say-rate">{ok ? t('Did it sound the same?') : t('Play the reciter first, then rate yourself.')}</span>}>
-          <div className="grid grid-cols-2 gap-space-sm" role="group" aria-labelledby="say-rate">
-            <Button variant="secondary" size="lg" disabled={!ok} aria-pressed={mine === false} onClick={() => rate(false)}
-              className={cn('h-auto min-h-control-lg whitespace-normal', mine === false && 'border-primary bg-surface-container')}>
-              <Icon name="replay" size={20} />{t('Not yet')}
-            </Button>
-            <Button size="lg" disabled={!ok} aria-pressed={mine === true} onClick={() => rate(true)}
-              className={cn('h-auto min-h-control-lg whitespace-normal', mine === true && 'ring-2 ring-primary ring-offset-2')}>
-              <Icon name="done_all" size={20} />{t('Sounds the same')}
-            </Button>
+        <BottomBar><StepButton ready onClick={onNext}><Next>{nextLabel}</Next></StepButton></BottomBar>
+      ) : ready ? (
+        <BottomBar>
+          <div className="flex flex-col gap-space-sm" role="group" aria-label={t('Did it sound the same?')}>
+            <Button onClick={() => rate(true)}><Icon name="check" size={20} />{t('Sounds the same')}</Button>
+            <Button variant="secondary" onClick={() => rate(false)}><Icon name="replay" size={20} />{t('Not yet')}</Button>
           </div>
         </BottomBar>
+      ) : (
+        <BottomBar hint={played ? t('Record yourself, then rate yourself.') : t('Play the reciter first, then rate yourself.')}>
+          <Button variant="secondary" aria-disabled={!played || undefined} onClick={played ? () => rate(true) : undefined}>
+            <Icon name="check" size={20} />{t('Sounds the same')}
+          </Button>
+        </BottomBar>
       )}
-    </Split>
+    </>
   )
 }
 
@@ -511,16 +507,16 @@ function Find({ found, audio, nextLabel, onNext, onDone }: StepProps & { found: 
   const extra = picked.filter(n => !targets.includes(n) && !neutral.includes(n)).length
   const toggle = (n: number) => !checked && setPicked(p => (p.includes(n) ? p.filter(x => x !== n) : [...p, n]))
   return (
-    <Split aside={
-      <Panel>
+    <>
+      <Panel className="gap-space-sm sm:p-space-md">
         <div className="flex flex-wrap items-center justify-between gap-space-sm">
-          <Chip icon="bookmark"><span lang="ar">{verseRef(v.verseKey)}</span></Chip>
-          <PlayButton audio={audio} label={verseRef(v.verseKey)} text={t('Play the ayah')} onClick={() => audio.ayah(v)} />
+          <Chip tone="outline" icon="bookmark"><span lang="ar">{verseRef(v.verseKey)}</span></Chip>
+          <AudioButton audio={audio} label={verseRef(v.verseKey)} text={t('Play the ayah')} onClick={() => audio.ayah(v)} />
         </div>
         <VerseBlock segments={flat(wordSegments(v) as TajweedSegment[][])} pauses={v.marks} verseKey={v.verseKey}
-          size="focus" tajweed={false} marks={marks} onWord={n => toggle(n)} chips />
+          size="read" tajweed={false} marks={marks} onWord={n => toggle(n)} chips />
         <p className="text-caption text-on-surface-variant">{t('Checked against tajweed data, which can miss a rule that depends on stopping.')}</p>
-      </Panel>}>
+      </Panel>
       <p role="status" className="flex items-center justify-center gap-space-xs text-center text-body-lg font-medium text-on-surface empty:hidden">
         {checked && (!missed && !extra ? t('All found.') : [missed && t('{n} missed', { n: missed }), extra && t('{n} not this one', { n: extra })].filter(Boolean).join(SEP))}
       </p>
@@ -529,10 +525,12 @@ function Find({ found, audio, nextLabel, onNext, onDone }: StepProps & { found: 
       )}
       <BottomBar hint={!checked && !picked.length && t('Tap at least one word to check.')}>
         {checked
-          ? <Button size="lg" onClick={onNext}><Next>{nextLabel}</Next></Button>
-          : <Button size="lg" disabled={!picked.length} onClick={() => { setChecked(true); onDone() }}><Icon name="fact_check" size={20} />{t('Check ({n} picked)', { n: picked.length })}</Button>}
+          ? <StepButton ready onClick={onNext}><Next>{nextLabel}</Next></StepButton>
+          : <StepButton ready={picked.length > 0} onClick={() => { setChecked(true); onDone() }}>
+              <Icon name="fact_check" size={20} />{picked.length ? t('Check ({n} picked)', { n: picked.length }) : t('Check')}
+            </StepButton>}
       </BottomBar>
-    </Split>
+    </>
   )
 }
 
@@ -544,8 +542,8 @@ function Check({ qs, audio, nextLabel, onNext, onScore }: StepProps & { qs: Retu
   if (!cq) return null
   const last = qi + 1 >= qs.length
   return (
-    <div className={SOLO}>
-      <Instruction icon="fact_check">{t('Question {n} of {m}. Read it, then choose one answer.', { n: qi + 1, m: qs.length })}</Instruction>
+    <>
+      <Instruction>{t('Question {n} of {m}. Read it, then choose one answer.', { n: qi + 1, m: qs.length })}</Instruction>
       <QuestionView
         key={`chk${qi}`} q={cq} mode="check" audio={audio} nextLabel={last ? nextLabel : t('Next question')}
         onAnswer={(chosen, correct) => {
@@ -557,7 +555,7 @@ function Check({ qs, audio, nextLabel, onNext, onScore }: StepProps & { qs: Retu
         }}
         onNext={() => (last ? onNext() : (audio.stop(), setQi(qi + 1), window.scrollTo(0, 0)))}
       />
-    </div>
+    </>
   )
 }
 
@@ -568,18 +566,18 @@ function Recite({ lesson, audio, wasDone, closing, missing, onMissing, onFinish 
   const [ready, setReady] = useState(wasDone)
   const markReady = () => setReady(true)
   return (
-    <div className={SOLO}>
+    <>
       {closing ? <PassageRecite from={closing.from} to={closing.to} audio={audio} onReady={markReady} /> : <SayAll lesson={lesson} audio={audio} onReady={markReady} />}
       {missing.length ? (
         <BottomBar hint={t('Finishing needs every required step.')}>
-          <Button size="lg" onClick={onMissing}><Next>{tn('{n} step left: {x}', '{n} steps left: {x}', missing.length, { x: missing.map(stepName).join(isAr ? '، ' : ', ') })}</Next></Button>
+          <StepButton ready onClick={onMissing}><Next>{tn('{n} step left: {x}', '{n} steps left: {x}', missing.length, { x: missing.map(stepName).join(isAr ? '، ' : ', ') })}</Next></StepButton>
         </BottomBar>
       ) : (
         <BottomBar hint={!ready && t('Listen or record first, then finish.')}>
-          <Button size="lg" disabled={!ready} onClick={onFinish}><Icon name="check_circle" size={20} />{t('Finish lesson')}</Button>
+          <StepButton ready={ready} onClick={onFinish}><Icon name="check_circle" size={20} fill />{t('Finish lesson')}</StepButton>
         </BottomBar>
       )}
-    </div>
+    </>
   )
 }
 

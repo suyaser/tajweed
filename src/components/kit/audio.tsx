@@ -4,6 +4,7 @@ import { digits, isAr, t } from '@/i18n'
 import { Icon } from '@/components/ui/icon'
 import { Chip, ToggleChip } from './controls'
 import { Sep } from './layout'
+import { PlayButton } from './lesson'
 
 const mmss = (s: number) => digits(`${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`)
 
@@ -65,10 +66,8 @@ export function AudioTransport(p: AudioTransportProps) {
         <button type="button" className={tbtn} onClick={p.onNext} aria-label={t('Next ayah')}>
           <Icon name="arrow_back" />{t('Next')}
         </button>
-        <button type="button" onClick={p.onPlayPause} disabled={!!p.unavailable} aria-label={`${p.playing ? t('Pause') : t('Play')} ${p.label}`}
-          className={cn('grid size-play-lg cursor-pointer place-items-center rounded-full bg-primary-fill text-on-primary shadow-card transition-transform hover:bg-primary-hover active:scale-95 disabled:cursor-default disabled:opacity-50', p.loading && 'animate-pulse')}>
-          <Icon name={p.playing ? 'pause' : 'play_arrow'} size={32} fill />
-        </button>
+        <PlayButton size="listen" playing={p.playing} loading={p.loading} onClick={p.onPlayPause} disabled={!!p.unavailable}
+          label={`${p.playing ? t('Pause') : t('Play')} ${p.label}`} />
         <button type="button" className={tbtn} onClick={p.onPrev} aria-label={t('Previous ayah')}>
           {t('Prev')}<Icon name="arrow_forward" />
         </button>
@@ -83,22 +82,27 @@ export function AudioTransport(p: AudioTransportProps) {
   )
 }
 
-export type RecordState = 'idle' | 'recording' | 'saved' | 'off'
+export type RecordState = 'idle' | 'recording' | 'recorded' | 'off'
 
-/** 56px record circle with a text label, never icon-only (design §6). */
-export function RecordButton({ state, seconds = 0, onClick, offReason }: { state: RecordState; seconds?: number; onClick: () => void; offReason?: string }) {
+/**
+ * Record yourself: a 64 round error-red button with its state in words under it (never icon-only). `recorded`: the
+ * take exists and a tap plays it (play icon). `label` replaces the default words (e.g. Listen's "Saved 0:04").
+ */
+export function RecordButton({ state, seconds = 0, onClick, offReason, label, ariaLabel }: {
+  state: RecordState; seconds?: number; onClick: () => void; offReason?: string; label?: ReactNode; ariaLabel?: string
+}) {
   if (state === 'off') return <p className="text-body-md text-on-surface-variant">{offReason ?? t('Recording is off.')}</p>
   const rec = state === 'recording'
+  const words = label ?? (rec ? t('Recording {time}', { time: mmss(seconds) }) : state === 'recorded' ? t('Your recitation is recorded. Tap to hear it.') : t('Tap to record'))
   return (
-    <div className="flex items-center gap-space-md">
-      <button type="button" data-state={state} onClick={onClick} aria-label={rec ? t('Stop recording') : t('Record')}
-        className={cn('grid size-play shrink-0 cursor-pointer place-items-center rounded-full border-2 transition-colors',
-          rec ? 'border-error bg-error text-on-error' : 'border-error/60 bg-surface-container-lowest text-error hover:bg-error-container')}>
-        <Icon name={rec ? 'stop' : 'mic'} size={28} fill />
+    <div className="flex flex-col items-center gap-space-sm">
+      <button type="button" data-state={state} onClick={onClick}
+        aria-label={ariaLabel ?? (rec ? t('Stop recording') : state === 'recorded' ? t('Play my recording') : t('Record'))}
+        className={cn('grid size-play-lg shrink-0 cursor-pointer place-items-center rounded-full bg-error text-on-error transition-transform active:scale-95',
+          rec && 'ring-4 ring-error-container motion-safe:animate-pulse')}>
+        <Icon name={rec ? 'stop' : state === 'recorded' ? 'play_arrow' : 'mic'} size={28} fill />
       </button>
-      <span className={cn('text-body-lg font-medium', rec ? 'text-error' : 'text-on-surface')} aria-live="polite">
-        {rec ? t('Recording {time}', { time: mmss(seconds) }) : state === 'saved' ? t('Saved · {time}', { time: mmss(seconds) }) : t('Record')}
-      </span>
+      <span className={cn('text-center text-body-md', rec ? 'text-error' : 'text-on-surface-variant')} aria-live="polite">{words}</span>
     </div>
   )
 }

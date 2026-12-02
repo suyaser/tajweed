@@ -130,7 +130,7 @@ export function SectionCard({ n, en, ar, children, className }: { n?: number | s
 }
 
 const CALLOUT = {
-  'listen-for': { icon: 'hearing', box: 'bg-secondary-container/60', badge: 'bg-secondary-container text-on-secondary-container' },
+  'listen-for': { icon: 'hearing', box: 'bg-surface-container', badge: 'bg-surface-container-high text-on-surface-variant' },
   tip: { icon: 'lightbulb', box: 'bg-primary-container/60', badge: 'bg-primary-container text-on-primary-container' },
   note: { icon: 'info', box: 'bg-surface-container', badge: 'bg-surface-container-high text-on-surface-variant' },
 } as const

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Settings } from '../core/types'
 import { href, navigate, type Route, type RouteName } from './router'
 import { today as studyDay } from '../core/day'
-import { getLesson } from '../content'
 import { isAr, locale, t } from '../i18n'
 import { cn } from '@/lib/utils'
 import { Icon } from '@/components/ui/icon'
@@ -103,9 +102,9 @@ export function Shell({ route, theme, textSize = 'm', tajweedPatterns = false, m
 
   const parent = route.name === 'session' && kind === 'focus' ? `teacher/${route.params.id}` : meta.parent ?? 'today'
   const hasNav = kind === 'tab' || kind === 'pushed'
-  // A lesson is a focus screen on phones and a normal page from lg: side rail, top bar with Back (docs/13 "Layouts").
-  const deskPage = kind === 'focus' && route.name === 'learn'
-  const rail = hasNav || deskPage
+  // A lesson draws its own header row (Close, its name, the Rule book) at every width, in its 640 column, no rail.
+  const ownChrome = route.name === 'learn'
+  const rail = hasNav
 
   return (
     <div data-kind={kind} className="min-h-[calc(100dvh/var(--zoom))] bg-background text-on-surface">
@@ -115,25 +114,16 @@ export function Shell({ route, theme, textSize = 'm', tajweedPatterns = false, m
       </a>
       {rail && <Rail active={meta.tab} current={route.name} />}
       <div className={cn('flex min-h-[calc(100dvh/var(--zoom))] min-w-0 flex-col', rail && 'lg:ps-rail')}>
-        {kind === 'focus' && (
-          <header className={cn(bar, deskPage && 'lg:hidden')}>
+        {kind === 'focus' && !ownChrome && (
+          <header className={bar}>
             <button type="button" className={cn(iconBtn, 'w-auto gap-space-xs px-space-sm')} onClick={() => navigate(parent)}>
               <Icon name="close" /><span className="text-label font-semibold">{t('Close')}</span>
             </button>
-            <FocusTitle route={route} ar={meta.ar} en={meta.en} />
+            <FocusTitle ar={meta.ar} en={meta.en} />
             <span className="min-w-12 text-end text-label text-on-surface-variant tabular-nums">{focusStatus}</span>
           </header>
         )}
         {kind === 'tab' && <TabBarTop />}
-        {deskPage && (
-          <header className={cn(bar, 'hidden lg:flex lg:ps-space-lg')}>
-            <a className={cn(iconBtn, 'flex w-auto items-center gap-space-xs px-space-sm')} href={href(parent)}>
-              <Icon name="arrow_back" rtlFlip /><span className="text-label font-semibold">{isAr ? META[parent as RouteName]?.ar ?? META.today.ar : META[parent as RouteName]?.en ?? META.today.en}</span>
-            </a>
-            <FocusTitle route={route} ar={meta.ar} en={meta.en} />
-            <span className="min-w-24 pe-space-sm text-end text-label text-on-surface-variant tabular-nums">{focusStatus}</span>
-          </header>
-        )}
         {kind === 'pushed' && (
           <header className={cn(bar, 'lg:ps-space-lg')}>
             <a className={iconBtn} href={href(parent)} aria-label={t('Back')}>
@@ -144,7 +134,7 @@ export function Shell({ route, theme, textSize = 'm', tajweedPatterns = false, m
         )}
         <main key={route.path} id="main" ref={mainRef} tabIndex={-1}
           className={cn('w-full flex-1 overflow-x-clip outline-none motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300',
-            hasNav && 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-space-xl', deskPage && 'lg:pb-space-xl')}>
+            hasNav && 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-space-xl')}>
           {children}
         </main>
         {hasNav && miniPlayer && (
@@ -196,7 +186,6 @@ function usePageHeading(key: string) {
   }, [key])
   return state
 }
-const useHeadingVisible = (key: string) => usePageHeading(key) === 'visible'
 
 /** A pushed screen's bar title: its <h1> when the page has none; when the page has its own header (PageHeader), the
  *  same words appear here only once that header has scrolled away, so the title is never on screen twice. */
@@ -211,18 +200,12 @@ function BarTitle({ path, ar, en }: { path: string; ar: string; en: string }) {
   )
 }
 
-/** The focus bar title. In a lesson: nothing while the page header (lesson name, step bar) is on screen, the lesson's
- *  name once it has scrolled away, so nothing is on screen twice. */
-function FocusTitle({ route, ar, en }: { route: Route; ar: string; en: string }) {
-  const lesson = route.name === 'learn' ? getLesson(route.params.lessonId) : undefined
-  const headerShown = useHeadingVisible(route.path)
-  if (lesson && headerShown) return <span className="min-w-0 flex-1" />
-  const title = lesson ? lesson.nameAr : ar
-  const sub = lesson ? (!isAr ? lesson.nameEn : '') : !isAr ? en : ''
+/** The focus bar title (review, listen, drill). */
+function FocusTitle({ ar, en }: { ar: string; en: string }) {
   return (
     <span className="flex min-w-0 flex-1 flex-col items-center text-center">
-      <span lang="ar" className="max-w-full truncate font-naskh text-body-lg leading-snug font-semibold text-on-surface">{title}</span>
-      {sub && <small className="max-w-full truncate text-caption text-on-surface-variant">{sub}</small>}
+      <span lang="ar" className="max-w-full truncate font-naskh text-body-lg leading-snug font-semibold text-on-surface">{ar}</span>
+      {!isAr && <small className="max-w-full truncate text-caption text-on-surface-variant">{en}</small>}
     </span>
   )
 }

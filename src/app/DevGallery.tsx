@@ -25,7 +25,8 @@ import {
   AudioControls, BottomBar, Callout, Chip, CountBeats, EmptyState, ExampleCard, LetterTile, Page, PageHeader,
   SectionCard, SegmentedControl, StatusChip, UnitPath, STEP_ICONS,
 } from '@/components/kit'
-import { StepNav, type StepState } from '../screens/study/LessonShell'
+import { StepBar } from '@/components/kit'
+import { stepItems, type StepState } from '../screens/study/LessonShell'
 import type { StepId } from '../screens/study/lessonSteps'
 
 // Dev only (#/dev/components): every ui + kit component. The page embeds four frames (EN/AR × light/dark);
@@ -89,13 +90,13 @@ function Frame() {
         <PageHeader en="Rules" ar="الأحكام" detail={['42 rules', '9 topics']}
           actions={<Button variant="ghost" size="icon" aria-label="Settings"><Icon name="settings" /></Button>} />
 
-        <Sec title="StepNav (current / done / visited / not started / skipped)">
-          <StepNav stateOf={(id) => (id === step ? 'current' : STEPS[id] === 'current' ? 'visited' : STEPS[id])} onGo={setStep} />
+        <Sec title="StepBar (current / done / visited / not started / skipped)">
+          <StepBar label="Lesson steps" steps={stepItems((id) => (id === step ? 'current' : STEPS[id] === 'current' ? 'visited' : STEPS[id]))} onGo={(k) => setStep(k as StepId)} />
         </Sec>
 
         <Sec title="kit · ExampleCard + AudioControls">
           <ExampleCard index={ex} total={3} reference="الناس ٤" onPrev={() => setEx(ex - 1)} onNext={() => setEx(ex + 1)} onPick={setEx}
-            controls={<AudioControls playing={playing} onPlay={() => setPlaying(!playing)} played={ex > 0 || playing} slow={slow} onSlow={() => setSlow(!slow)} loop={loop} onLoop={() => setLoop(!loop)} />}>
+            controls={<AudioControls playing={playing} onPlay={() => setPlaying(!playing)} slow={slow} onSlow={() => setSlow(!slow)} loop={loop} onLoop={() => setLoop(!loop)} />}>
             <p lang="ar" dir="rtl" className="text-quran">
               مِ<mark className="rounded-md bg-focus-bg px-space-xs-plus text-focus-ink">نْ</mark> شَرِّ
             </p>
@@ -121,7 +122,7 @@ function Frame() {
           <Row>
             <LetterTile letter="ن" name="nūn" /><LetterTile letter="م" name="mīm" selected /><LetterTile letter="ق" />
           </Row>
-          <Row><CountBeats min={2} /><CountBeats min={4} max={5} active={3} /><CountBeats min={2} max={6} /></Row>
+          <Row><CountBeats min={2} /><CountBeats min={4} max={5} label="4 or 5" /><CountBeats min={2} max={6} /></Row>
         </Sec>
 
         <Sec title="kit · UnitPath">

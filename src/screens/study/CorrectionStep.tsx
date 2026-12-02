@@ -15,7 +15,7 @@ import { RecordControl, RowCard, type Takes } from './Recorder'
 import { t } from '../../i18n'
 import { Tx } from './i18n'
 import { verseRef } from './helpers'
-import { PlayButton, useVerse, type StudyAudio } from './verse'
+import { AudioButton, useVerse, type StudyAudio } from './verse'
 
 export function CorrectionStep({ c, audio, onRate, onNext }: {
   c: Correction; audio: StudyAudio; onRate: (applied: boolean) => void; onNext: () => void
@@ -65,7 +65,7 @@ export function CorrectionStep({ c, audio, onRate, onNext }: {
       <RowCard n={1} title={t('Listen')}>
         {audio.offline
           ? <p className="text-body-md text-on-surface-variant">{t('Audio needs a connection, so skip listening today.')}</p>
-          : <PlayButton audio={audio} label={verseRef(c.verseKey)} text={t('Listen')} onClick={vs.verse && (() => audio.ayah(vs.verse!))} className="self-start" />}
+          : <AudioButton audio={audio} label={verseRef(c.verseKey)} text={t('Listen')} onClick={vs.verse && (() => audio.ayah(vs.verse!))} className="self-start" />}
       </RowCard>
       <RowCard n={2} title={t('Record yourself')}>
         <RecordControl r={r} offReason={rec.state.status === 'denied' ? t('The microphone is off. You can still rate yourself.') : t('Recording is not available here. You can still rate yourself.')} />

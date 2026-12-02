@@ -1,14 +1,14 @@
 // The Learn step's teaching (docs/16-teaching-strategy.md): plain words, new words, where it fits, what happens and
 // why, how to spot it in the muṣḥaf, common mistakes. Background words and words from other lessons
 // that the lesson uses are listed with their meaning, so a beginner never has to look elsewhere.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { Example, Lesson } from '../../core/types'
 import { getLesson } from '../../content'
 import { courseOrder } from '../../content/course'
-import { loadTeach, teachText, termsIn, type GlossaryEntry, type Teach as TeachT, type Term } from '../../content/teach'
+import { fold, loadTeach, teachText, termsIn, type GlossaryEntry, type Teach as TeachT, type Term } from '../../content/teach'
 import { href } from '../../app/router'
 import { digits, isAr, t } from '../../i18n'
-import { SectionCard } from '@/components/kit'
+import { Callout, CountBeats, LetterTile, Panel } from '@/components/kit'
 import { Icon } from '@/components/ui/icon'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tx } from './i18n'
@@ -76,9 +76,21 @@ function Glossary({ lesson, teach }: { lesson: Lesson; teach?: TeachT }) {
   )
 }
 
+/** One idea per card: a gold eyebrow heading, then the body. */
+function Card({ title, children }: { title: { en: string; ar: string }; children: ReactNode }) {
+  return (
+    <Panel className="gap-space-sm sm:p-space-md">
+      <h3 className="text-label font-semibold tracking-wider text-secondary uppercase rtl:normal-case rtl:tracking-normal">{isAr ? title.ar : title.en}</h3>
+      <div className="flex flex-col gap-space-sm text-body-md text-on-surface">{children}</div>
+    </Panel>
+  )
+}
+
 /**
- * The teaching sections, before the rule card. `anchor` is shown under "Spot it in the muṣḥaf" so the sign is seen on
- * the lesson's own word. Without a teaching text (not written yet) only the other-lesson words show.
+ * The teaching (docs/ux/refresh.md 5: show, then tell): the plain words with the rule's letters as tiles (the
+ * example's letter in focus colours) and its length as beats, then the new words, where it fits, what happens and
+ * why, how to spot it in the muṣḥaf (`anchor` shows the sign on the lesson's own word), and the common mistakes.
+ * Without a teaching text (not written yet) only the other-lesson words show.
  */
 export function Teach({ lesson, anchor, audio }: { lesson: Lesson; anchor?: Example; audio: StudyAudio }) {
   const { loading, teach } = useTeach(lesson.id)
@@ -87,53 +99,57 @@ export function Teach({ lesson, anchor, audio }: { lesson: Lesson; anchor?: Exam
   if (!teach) return <Glossary lesson={lesson} />
   const x = teachText(teach)
   const main = teach.terms.filter(term => !term.aside)
-  let n = 0
+  const letters = lesson.letters?.split(/\s+/).filter(Boolean) ?? []
+  const inFocus = fold(anchor?.focus ?? '')
   return (
     <div className="flex min-w-0 flex-col gap-space-md">
-      <SectionCard n={++n} {...bi('In plain words', 'بكلمات بسيطة')}>
-        <p className="text-body-lg leading-relaxed"><Tx>{x.plain}</Tx></p>
-      </SectionCard>
+      <Card title={bi('In plain words', 'بكلمات بسيطة')}>
+        <p className="text-body-lg"><Tx>{x.plain}</Tx></p>
+        {letters.length > 0 && (
+          <div className="flex flex-wrap gap-space-xs" dir="rtl" lang="ar">
+            {letters.map((l, i) => <LetterTile key={i} letter={l} focus={!!inFocus && inFocus.includes(fold(l))} />)}
+          </div>
+        )}
+        {lesson.counts && <CountBeats min={lesson.counts.min} max={lesson.counts.max} label={lesson.counts.note && <Tx>{lesson.counts.note}</Tx>} />}
+      </Card>
       {main.length > 0 && (
-        <SectionCard n={++n} {...bi('New words', 'كلمات جديدة')}>
+        <Card title={bi('New words', 'كلمات جديدة')}>
           <ul className="flex flex-col gap-space-sm">{main.map(term => <TermRow key={term.term} term={term} />)}</ul>
-        </SectionCard>
+        </Card>
       )}
-      <SectionCard n={++n} {...bi('Where it fits', 'أين يقع')}>
-        <p className="leading-relaxed"><Tx>{x.fits}</Tx></p>
-      </SectionCard>
-      <SectionCard n={++n} {...bi('What happens', 'ماذا يحدث')}>
+      <Card title={bi('Where it fits', 'أين يقع')}>
+        <p><Tx>{x.fits}</Tx></p>
+      </Card>
+      <Card title={bi('What happens', 'ماذا يحدث')}>
         <ol className="flex flex-col gap-space-sm">
           {x.how.map((s, i) => (
             <li key={i} className="flex gap-space-sm">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-container text-label font-semibold text-primary">{digits(i + 1)}</span>
-              <span className="min-w-0 leading-relaxed"><Tx>{s}</Tx></span>
+              <span className="w-space-md shrink-0 text-label font-semibold text-primary">{digits(i + 1)}</span>
+              <span className="min-w-0"><Tx>{s}</Tx></span>
             </li>
           ))}
         </ol>
-        <p className="mt-space-md rounded-control bg-surface-container p-space-md leading-relaxed">
-          <span className="font-semibold text-on-surface">{t('Why: ')}</span><Tx>{x.why}</Tx>
-        </p>
-      </SectionCard>
+        <Callout icon="lightbulb" title={t('Why')}><Tx>{x.why}</Tx></Callout>
+      </Card>
       {x.spot && (
-        <SectionCard n={++n} {...bi('Spot it in the muṣḥaf', 'كيف تعرفه في المصحف')}>
-          <p className="leading-relaxed"><Tx>{x.spot}</Tx></p>
-          {anchor && <ExampleCard ex={anchor} eyebrow={false} className="mt-space-sm rounded-control border-0 bg-surface-container" audio={audio} played={played} onPlayed={() => setPlayed(true)} />}
-        </SectionCard>
+        <Card title={bi('Spot it in the muṣḥaf', 'كيف تعرفه في المصحف')}>
+          <p><Tx>{x.spot}</Tx></p>
+          {anchor && <ExampleCard ex={anchor} eyebrow={false} whole={false} className="rounded-control border-0 bg-surface-container" audio={audio} played={played} onPlayed={() => setPlayed(true)} />}
+        </Card>
       )}
       {x.mistakes.length > 0 && (
-        <SectionCard n={++n} {...bi('Common mistakes', 'أخطاء شائعة')}>
-          <ul className="flex flex-col gap-space-sm">
+        <Card title={bi('Common mistakes', 'أخطاء شائعة')}>
+          <ul className="flex flex-col divide-y divide-outline-variant">
             {x.mistakes.map((m, i) => (
-              <li key={i} className="flex flex-col gap-space-xs rounded-control bg-surface-container p-space-md">
-                <span className="flex gap-space-xs text-on-surface-variant"><Icon name="close" size={18} className="mt-space-2xs shrink-0 text-error" /><Tx>{m.wrong}</Tx></span>
-                <span className="flex gap-space-xs text-on-surface"><Icon name="check" size={18} className="mt-space-2xs shrink-0 text-success" /><Tx>{m.right}</Tx></span>
+              <li key={i} className="flex flex-col gap-space-xs py-space-sm first:pt-0 last:pb-0">
+                <span className="flex gap-space-xs text-on-surface"><Icon name="close" size={18} className="mt-space-2xs shrink-0 text-error" /><Tx>{m.wrong}</Tx></span>
+                <span className="flex gap-space-xs text-on-surface-variant"><Icon name="check" size={18} className="mt-space-2xs shrink-0 text-success" /><Tx>{m.right}</Tx></span>
               </li>
             ))}
           </ul>
-        </SectionCard>
+        </Card>
       )}
       <Glossary lesson={lesson} teach={teach} />
     </div>
   )
 }
-

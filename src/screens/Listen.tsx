@@ -294,8 +294,9 @@ export default function Listen({ params }: ScreenProps) {
 
         <Panel aria-label={t('Record yourself')}>
           <RecordButton
-            state={recOff ? 'off' : recording ? 'recording' : saved != null ? 'saved' : 'idle'}
-            seconds={recording && rec.state.startedAt ? (now - rec.state.startedAt) / 1000 : (saved ?? 0) / 1000}
+            state={recOff ? 'off' : recording ? 'recording' : 'idle'}
+            seconds={recording && rec.state.startedAt ? (now - rec.state.startedAt) / 1000 : 0}
+            label={!recording && saved != null ? t('Saved · {time}', { time: digits(`${Math.floor(saved / 60000)}:${String(Math.floor((saved / 1000) % 60)).padStart(2, '0')}`) }) : undefined}
             onClick={onRecord}
             offReason={recOff}
           />
