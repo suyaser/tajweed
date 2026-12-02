@@ -133,14 +133,14 @@ await prefetch(frames.map((f) => f.node))
 const rows = []
 const line = (r) => `| ${id(r.f)} | ${r.score.toFixed(1)}${r.score < map.threshold ? ' ✗' : ''} | ${r.note ?? r.diff} |`
 console.log(`| frame | score | diff |\n|---|---|---|`)
+const run = async (f) => { try { return { f, ...(await (f.platform === 'mobile' ? mobile(f) : web(f))) } } catch (e) { return { f, score: 0, note: e.message } } }
+const failed = []
 for (const f of frames) {
-  let r
-  for (let i = 0; i < 2 && !r?.diff; i++) { // one retry: the first browser launch or a slow page can fail once
-    try { r = { f, ...(await (f.platform === 'mobile' ? mobile(f) : web(f))) } }
-    catch (e) { r = { f, score: 0, note: e.message } }
-  }
+  const r = await run(f)
+  if (!r.diff) { failed.push(f); continue } // retried at the end: a cold browser launch or a slow page can fail once
   rows.push(r); console.log(line(r)) // row by row, so a long run that is cut short still leaves its results
 }
+for (const f of failed) { const r = await run(f); rows.push(r); console.log(line(r)) }
 if (frames.some((f) => f.platform !== 'mobile')) await (await import('@uimatch/cli')).closeUiMatchBrowsers()
 
 const bad = rows.filter((r) => r.score < map.threshold).length
