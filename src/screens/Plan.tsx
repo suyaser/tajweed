@@ -110,27 +110,40 @@ function OpenUnit({ u, p }: { u: Unit; p: P }) {
 export default function Plan() {
   const d = useData()
   const p = courseProgress(d, units)
+  const current = units.find((u) => !(p.lessonsDone(u) && p.finaleDone(u)) && p.open(u))
   return (
-    <div className="flex flex-col gap-space-lg lg:mx-auto lg:w-full lg:max-w-lesson">
+    <div className="flex flex-col gap-space-lg">
       <PathHeader p={p} />
       <PathTabs value="plan" />
-      <ol className="flex flex-col gap-space-sm">
-        {units.map((u) => {
-          const passed = p.lessonsDone(u) && p.finaleDone(u)
-          const open = !passed && p.open(u)
-          return (
-            <li key={u.id}>
-              {passed ? (
-                <ul className="flex flex-col">
-                  <Row done to={href('unit', u.id)} icon="check" title={unitName(u)} sub={`${t('done')}${SEP}${tn('{n} lesson', '{n} lessons', u.lessonIds.length)}`} />
-                </ul>
-              ) : open ? <OpenUnit u={u} p={p} /> : (
-                <LockedUnit name={unitName(u)} when={t('Opens after unit {n}', { n: u.n - 1 })} />
-              )}
-            </li>
-          )
-        })}
-      </ol>
+      {/* from lg: the units list beside the open unit's card */}
+      <div className="flex flex-col gap-space-sm lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-space-lg">
+        <ol className="flex min-w-0 flex-col gap-space-sm">
+          {units.map((u) => {
+            const passed = p.lessonsDone(u) && p.finaleDone(u)
+            const open = !passed && p.open(u)
+            const n = u.lessonIds.filter((id) => p.done.has(id)).length
+            return (
+              <li key={u.id}>
+                {passed ? (
+                  <ul className="flex flex-col">
+                    <Row done to={href('unit', u.id)} icon="check" title={unitName(u)} sub={`${t('done')}${SEP}${tn('{n} lesson', '{n} lessons', u.lessonIds.length)}`} />
+                  </ul>
+                ) : open ? (
+                  <>
+                    <div className="lg:hidden"><OpenUnit u={u} p={p} /></div>
+                    <ul className="hidden lg:flex lg:flex-col">
+                      <Row to={href('unit', u.id)} icon="menu_book" title={unitName(u)} sub={t('{n} of {m} lessons', { n, m: u.lessonIds.length })} />
+                    </ul>
+                  </>
+                ) : (
+                  <LockedUnit name={unitName(u)} when={t('Opens after unit {n}', { n: u.n - 1 })} />
+                )}
+              </li>
+            )
+          })}
+        </ol>
+        {current && <div className="hidden min-w-0 lg:sticky lg:top-space-lg lg:block"><OpenUnit u={current} p={p} /></div>}
+      </div>
     </div>
   )
 }

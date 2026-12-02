@@ -5,8 +5,6 @@ import { Button } from '@/components/ui/button'
 import { hasBackend } from './supabase'
 import { useSync, type SyncState } from './sync'
 import { t } from '../i18n'
-import { cn } from '@/lib/utils'
-import { Icon } from '@/components/ui/icon'
 
 const DISMISS_KEY = 'tajweed-path:signin-nudge-dismissed'
 const WEEK = 7 * 24 * 3600 * 1000
@@ -60,20 +58,5 @@ export function SignInNudge() {
     >
       {t('Your progress is saved only on this device. Sign in to keep it safe and use it on any device.')}
     </Nudge>
-  )
-}
-
-/** Small mark: "Not backed up" / "Backed up" (with a dot), linking to the Account screen. Optional `detail` shows the sync time. */
-export function BackupBadge({ detail = false }: { detail?: boolean }) {
-  const s = useSync()
-  if (!hasBackend) return null
-  const ok = !!s.user && s.status !== 'error' && s.status !== 'choose'
-  return (
-    <a data-ok={ok} href="#/account"
-      className={cn('inline-flex min-h-7 w-fit items-center gap-space-xs-plus self-start rounded-control px-space-sm-plus text-label font-medium no-underline',
-        ok ? 'bg-success-container text-on-success-container' : 'bg-secondary-container text-on-secondary-container')}>
-      <Icon name={ok ? 'cloud_done' : 'cloud_off'} size={16} />
-      {detail ? syncLabel(s) : ok ? t('Backed up') : t('Not backed up')}
-    </a>
   )
 }
